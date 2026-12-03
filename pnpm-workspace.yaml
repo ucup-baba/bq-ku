@@ -1,0 +1,5 @@
+allowBuilds:
+  tesseract.js: true
+# Untuk pnpm 10 (versi yang dipakai Vercel untuk lockfile 9.0)
+onlyBuiltDependencies:
+  - tesseract.js
