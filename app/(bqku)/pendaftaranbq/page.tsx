@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Pendaftaran Santri Baru — Baitul Qowwam',
-  description: 'Pendaftaran santri baru Panti Asuhan Baitul Qowwam. Halaman ini sedang dalam perbaikan.',
+  description: 'Pendaftaran santri baru Baitul Qowwam. Halaman ini sedang dalam perbaikan.',
 };
 
 /** Isian yang nanti ada di formulir; di sini hanya digambar sebagai kertas kosong. */
@@ -15,7 +15,7 @@ export default function HalamanPendaftaran() {
       <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 py-6 sm:px-8 sm:py-10">
         <header className="flex items-center gap-3">
           <img src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
-          <p className="text-sm font-extrabold">Panti Asuhan Baitul Qowwam</p>
+          <p className="text-sm font-extrabold">Baitul Qowwam</p>
         </header>
 
         <div className="grid flex-1 items-center gap-12 py-10 md:grid-cols-[1.1fr_1fr] md:gap-16 md:py-0">
@@ -34,14 +34,14 @@ export default function HalamanPendaftaran() {
               Halaman pendaftaran sedang dalam perbaikan, jadi formulir belum bisa diisi untuk sementara. Silakan kembali lagi nanti.
             </p>
             <p className="mt-4 leading-relaxed text-bq-redup">
-              Butuh informasi pendaftaran sekarang? Tanyakan langsung kepada pengurus Panti Asuhan Baitul Qowwam.
+              Butuh informasi pendaftaran sekarang? Tanyakan langsung kepada pengurus Baitul Qowwam.
             </p>
           </section>
 
           <figure aria-hidden="true" className="relative mx-auto w-full max-w-[22rem] md:max-w-sm">
             <div className="-rotate-2 rounded-md border border-bq-garis bg-bq-surface p-6 shadow-angkat sm:p-7">
               <p className="text-sm font-extrabold">Formulir pendaftaran santri baru</p>
-              <p className="mt-0.5 text-xs text-bq-redup">Panti Asuhan Baitul Qowwam</p>
+              <p className="mt-0.5 text-xs text-bq-redup">Baitul Qowwam</p>
               <ul className="mt-6 space-y-5 opacity-60">
                 {ISIAN.map((isian) => (
                   <li key={isian}>
