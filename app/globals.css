@@ -81,6 +81,16 @@ body {
   animation: goyang 400ms ease-in-out;
 }
 
+/* Cap "Dalam perbaikan" di halaman pendaftaran: sekali ditekan ke kertas saat halaman dimuat. */
+@keyframes stempelMasuk {
+  from { opacity: 0; scale: 1.6; }
+  to { opacity: 0.92; scale: 1; }
+}
+.stempel-masuk {
+  opacity: 0.92;
+  animation: stempelMasuk 420ms cubic-bezier(0.34, 1.4, 0.64, 1) 350ms backwards;
+}
+
 .tanpa-scrollbar { scrollbar-width: none; }
 .tanpa-scrollbar::-webkit-scrollbar { display: none; }
 
