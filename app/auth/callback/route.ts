@@ -1,7 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerSupabase } from '@/lib/supabase/server';
-import { resolveLandingPath, ROOM_COOKIE } from '@/lib/auth/rooms';
-import type { UserRole } from '@/lib/auth/roles';
 import { gagalCallback, hostPerpus, tujuanCallback } from '@/lib/perpus/domain';
 
 export async function GET(req: NextRequest) {
@@ -19,15 +17,11 @@ export async function GET(req: NextRequest) {
     const supabase = await createServerSupabase();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      const { data: { user: authUser } } = await supabase.auth.getUser();
       let dest = next.startsWith('/') ? next : '/';
       if (perpus) {
+        const { data: { user: authUser } } = await supabase.auth.getUser();
         const { data: anggota } = await supabase.from('perpus_anggota').select('status').eq('userId', authUser?.id ?? '').maybeSingle();
         dest = tujuanCallback(next, !!anggota, accept);
-      } else if (dest === '/' && authUser) {
-        const { data: profile } = await supabase.from('profiles').select('roles, aktif').eq('id', authUser.id).maybeSingle();
-        const roles = (profile?.aktif ? profile.roles : []) as UserRole[] ?? [];
-        dest = resolveLandingPath(roles, req.cookies.get(ROOM_COOKIE)?.value ?? null) ?? '/';
       }
       const res = NextResponse.redirect(`${origin}${dest}`);
       res.cookies.delete('bq_next');

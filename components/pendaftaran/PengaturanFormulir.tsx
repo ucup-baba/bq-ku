@@ -1,0 +1,86 @@
+'use client';
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowSquareOut, Check, Copy, GearSix } from '@phosphor-icons/react';
+import { kelasKartu } from '@/components/ui/Kartu';
+import { LembarBawah } from '@/components/ui/LembarBawah';
+import { PesanGalat } from '@/components/ui/PesanGalat';
+import { TombolIkon, TombolUtama } from '@/components/ui/Tombol';
+import { tahunAjaran, type PengaturanPendaftaran } from '@/lib/pendaftaran/status';
+import { Isian } from './isian';
+import { GalatKirim, kirimApi, pesanGalat } from './kirim';
+
+const kelasTombol = 'tekan inline-flex h-11 items-center justify-center gap-2 rounded-2xl border border-bq-garis px-4 text-sm font-bold hover:border-bq-biru disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru';
+
+/** Keadaan formulir publik: dibuka/ditutup, tautannya, tahun ajaran, dan WhatsApp panitia. */
+export function PengaturanFormulir({ awal }: { awal: PengaturanPendaftaran }) {
+  const router = useRouter();
+  const [p, setP] = useState(awal);
+  const [dialog, setDialog] = useState(false);
+  const [tahun, setTahun] = useState(String(awal.tahunMasuk));
+  const [wa, setWa] = useState(awal.kontakWa ?? '');
+  const [fields, setFields] = useState<Record<string, string>>({});
+  const [galat, setGalat] = useState<string | null>(null);
+  const [sibuk, setSibuk] = useState(false);
+  const [tersalin, setTersalin] = useState(false);
+
+  const simpan = async (baru: { buka: boolean; tahunMasuk: number; kontakWa: string | null }) => {
+    setSibuk(true); setGalat(null); setFields({});
+    try {
+      setP(await kirimApi<PengaturanPendaftaran>('/api/pendaftaran/pengaturan', 'PUT', baru));
+      setDialog(false);
+      router.refresh();
+    } catch (e) {
+      setGalat(pesanGalat(e));
+      if (e instanceof GalatKirim) setFields(e.fields);
+    } finally { setSibuk(false); }
+  };
+  const salin = async () => {
+    const url = `${window.location.origin}/pendaftaranbq`;
+    try { await navigator.clipboard.writeText(url); setTersalin(true); setTimeout(() => setTersalin(false), 2500); }
+    catch { window.prompt('Salin tautan ini:', url); }
+  };
+  const bukaDialog = () => { setTahun(String(p.tahunMasuk)); setWa(p.kontakWa ?? ''); setGalat(null); setFields({}); setDialog(true); };
+
+  return (
+    <section aria-label="Formulir publik" className={kelasKartu('biasa', 'p-4 sm:p-5')}>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+        <div className="min-w-0 flex-1 basis-64">
+          <h2 className="flex items-center gap-2 text-base font-extrabold">
+            <span aria-hidden="true" className={`h-2.5 w-2.5 rounded-full ${p.buka ? 'bg-bq-hijau' : 'bg-slate-400'}`} />
+            {p.buka ? 'Pendaftaran dibuka' : 'Pendaftaran ditutup'}
+          </h2>
+          <p className="mt-0.5 text-sm text-bq-redup">
+            {p.buka ? `Wali bisa mendaftar untuk tahun ajaran ${tahunAjaran(p.tahunMasuk)}.` : 'Halaman publik menampilkan pemberitahuan bahwa pendaftaran belum dibuka.'}
+            {p.buka && !p.kontakWa && ' Nomor WhatsApp panitia belum diisi.'}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {p.buka ? (
+            <>
+              <button type="button" onClick={salin} className={kelasTombol}>
+                {tersalin ? <Check size={18} weight="bold" className="text-bq-hijau" aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+                <span aria-live="polite">{tersalin ? 'Tersalin' : 'Salin tautan'}</span>
+              </button>
+              <button type="button" disabled={sibuk} onClick={() => simpan({ ...p, buka: false })} className={kelasTombol}>Tutup pendaftaran</button>
+            </>
+          ) : <TombolUtama onClick={bukaDialog}>Buka pendaftaran</TombolUtama>}
+          <a href="/pendaftaranbq" target="_blank" rel="noopener" aria-label="Lihat halaman publik" title="Lihat halaman publik"
+            className="tekan inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-bq-garis hover:border-bq-biru"><ArrowSquareOut size={20} weight="bold" aria-hidden="true" /></a>
+          {p.buka && <TombolIkon ikon={GearSix} label="Pengaturan pendaftaran" onClick={bukaDialog} />}
+        </div>
+      </div>
+      {galat && !dialog && <PesanGalat pesan={galat} className="mt-3" />}
+
+      <LembarBawah buka={dialog} onTutup={() => { if (!sibuk) setDialog(false); }} judul={p.buka ? 'Pengaturan pendaftaran' : 'Buka pendaftaran'}>
+        <form noValidate className="space-y-5" onSubmit={e => { e.preventDefault(); simpan({ buka: true, tahunMasuk: Number(tahun), kontakWa: wa }); }}>
+          <Isian nama="tahunMasuk" label="Tahun masuk" nilai={tahun} onUbah={v => setTahun(v.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" galat={fields.tahunMasuk}
+            petunjuk={/^\d{4}$/.test(tahun) ? `Tampil sebagai tahun ajaran ${tahunAjaran(Number(tahun))}` : undefined} />
+          <Isian nama="kontakWa" label="WhatsApp panitia" opsional nilai={wa} onUbah={setWa} type="tel" inputMode="tel" galat={fields.kontakWa} petunjuk="Tampil di halaman publik untuk wali yang ingin bertanya" />
+          {galat && <PesanGalat pesan={galat} />}
+          <TombolUtama type="submit" disabled={sibuk} className="w-full">{sibuk ? 'Menyimpan…' : p.buka ? 'Simpan' : 'Buka pendaftaran'}</TombolUtama>
+        </form>
+      </LembarBawah>
+    </section>
+  );
+}

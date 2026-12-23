@@ -72,7 +72,7 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
     // Riwayat pinjaman menahan penghapusan (FK restrict); cek dulu agar profil tidak terhapus setengah jalan.
     const { count: pinjaman } = await admin.from('perpus_pinjaman').select('id', { head: true, count: 'exact' }).eq('anggotaId', id);
     if (pinjaman) {
-      return NextResponse.json({ error: 'Akun ini punya riwayat pinjaman perpus. Blokir di Ruang Perpus, jangan dihapus.' }, { status: 409 });
+      return NextResponse.json({ error: 'Akun ini punya riwayat pinjaman perpus. Blokir di menu Perpustakaan, jangan dihapus.' }, { status: 409 });
     }
 
     const { data: profile } = await admin.from('profiles').select('email').eq('id', id).maybeSingle();

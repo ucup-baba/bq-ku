@@ -40,6 +40,14 @@ describe('GET /api/lembaga/ringkasan', () => {
     expect(data.surat.belumTerkirim).toBe(1);
     expect(data.berkasLembaga).toEqual([{ id: 'bl1', label: 'Izin operasional', status: 'mendesak', sisaHari: 21 }]);
   });
+  it('calon santri dan yang tidak diterima tidak ikut dihitung', async () => {
+    const asli = tabel.santri as { data: object[] };
+    const baris = (id: string, statusPendaftaran: string) => ({ ...asli.data[0], id, statusPendaftaran });
+    tabel.santri = { data: [baris('a', 'DITERIMA'), baris('b', 'CALON'), baris('c', 'DITOLAK')], error: null };
+    const { data } = await (await GET(req('http://x/api/lembaga/ringkasan?periode=bulan-ini&hariIni=2026-09-25'))).json();
+    tabel.santri = asli;
+    expect(data.santri.total).toBe(1);
+  });
   it('tabel berkas lembaga belum ada (migrasi belum jalan) → ringkasan tetap jalan', async () => {
     tabel.berkas_lembaga = { data: null, error: { message: 'relation does not exist' } };
     const res = await GET(req('http://x/api/lembaga/ringkasan?periode=bulan-ini&hariIni=2026-09-25'));

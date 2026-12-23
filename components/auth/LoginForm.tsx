@@ -1,7 +1,10 @@
 'use client';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { BookOpen, GoogleLogo } from '@phosphor-icons/react';
+import Link from 'next/link';
+import { GoogleLogo } from '@phosphor-icons/react';
+import { PesanGalat } from '@/components/ui/PesanGalat';
+import { BingkaiMasuk } from './BingkaiMasuk';
 import { createBrowserSupabase } from '@/lib/supabase/client';
 
 export function LoginForm() {
@@ -25,19 +28,16 @@ export function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="w-full max-w-sm space-y-6 p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xl">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-teal-600 to-emerald-700 flex items-center justify-center text-white"><BookOpen size={24} weight="duotone" /></div>
-          <div><h1 className="font-extrabold text-lg leading-tight">Baitul Qowwam</h1><p className="text-xs text-slate-500">Masuk panitia administrasi</p></div>
-        </div>
-        {error && <p role="alert" className="text-sm text-rose-600 bg-rose-50 dark:bg-rose-900/20 rounded-xl px-3 py-2">{error}</p>}
-        <button type="button" onClick={signIn} disabled={busy}
-          className="w-full h-12 rounded-2xl border-2 border-slate-200 dark:border-slate-700 hover:border-teal-500 hover:bg-teal-50 dark:hover:bg-teal-950/40 disabled:opacity-60 font-bold flex items-center justify-center gap-3 transition-colors">
-          <GoogleLogo size={22} weight="bold" className="text-teal-600" /> {busy ? 'Mengalihkan ke Google…' : 'Masuk dengan Google'}
-        </button>
-        <p className="text-[11px] text-slate-500 text-center">Hanya email yang didaftarkan panitia yang dapat mengakses aplikasi.</p>
-      </div>
-    </div>
+    <BingkaiMasuk judul="Masuk ke Baitul Qowwam">
+      <p className="mt-3 leading-relaxed text-bq-redup">Untuk panitia dan pengurus. Gunakan email Google yang sudah didaftarkan.</p>
+      {error && <PesanGalat pesan={error} className="mt-6" />}
+      <button type="button" onClick={signIn} disabled={busy}
+        className="tekan mt-8 flex h-14 w-full items-center justify-center gap-3 rounded-2xl border border-bq-garis bg-bq-surface text-base font-bold shadow-kartu hover:border-bq-hijau disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru">
+        <GoogleLogo size={24} weight="bold" className="text-bq-hijau" aria-hidden="true" /> {busy ? 'Mengalihkan ke Google…' : 'Masuk dengan Google'}
+      </button>
+      <p className="mt-10 border-t border-bq-garis pt-5 text-sm text-bq-redup">
+        Ingin mendaftarkan calon santri? <Link href="/pendaftaranbq" className="inline-flex min-h-11 items-center font-bold text-bq-biru underline">Buka formulir pendaftaran</Link>
+      </p>
+    </BingkaiMasuk>
   );
 }

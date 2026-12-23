@@ -38,7 +38,7 @@ function BarisBerkas({ label, dok, onBuka }: { label: string; dok?: Dok; onBuka?
     : <div className="flex items-center gap-3 p-2.5">{isi}</div>;
 }
 
-export function TabBerkas({ santri }: { santri: { id: string; namaLengkap: string; documents?: Dok[] } }) {
+export function TabBerkas({ santri, bolehUbah = true }: { santri: { id: string; namaLengkap: string; documents?: Dok[] }; bolehUbah?: boolean }) {
   const docs = santri.documents ?? [];
   const [pratinjau, setPratinjau] = useState<{ judul: string; dok: Dok } | null>(null);
   const st = statusBerkas(docs);
@@ -50,7 +50,7 @@ export function TabBerkas({ santri }: { santri: { id: string; namaLengkap: strin
 
   return (
     <div className="space-y-4">
-      {!st.lengkap && !bacaSaja && (
+      {!st.lengkap && !bacaSaja && bolehUbah && (
         <TautanUtama href={`/santri/${santri.id}/edit?langkah=1`} className="w-full sm:w-auto">Lengkapi berkas</TautanUtama>
       )}
       <Kartu className="p-2">

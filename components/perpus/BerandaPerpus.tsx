@@ -12,7 +12,8 @@ import { rupiah } from './format';
 
 type Pratinjau = { buku: number; donasi: number; pengadaan: number; perluAudit: number; tidakCocok: { sumber: string; judul: string }[]; sudahAda: number };
 
-export function BerandaPerpus() {
+/** Ringkasan perpustakaan. `kepala` diisi Beranda (sapaan) bagi pustakawan yang hanya memegang bagian ini. */
+export function BerandaPerpus({ kepala }: { kepala?: { judul: string; sub: string } }) {
   const [r, setR] = useState<RingkasanPerpus | null>(null);
   const [pratinjau, setPratinjau] = useState<Pratinjau | null>(null);
   const [sibuk, setSibuk] = useState(false);
@@ -59,7 +60,7 @@ export function BerandaPerpus() {
 
   return (
     <div className="space-y-5">
-      <KepalaHalaman judul="Ruang Perpus" sub="Perpustakaan Baitul Qowwam" subTampilDiHp />
+      <KepalaHalaman judul={kepala?.judul ?? 'Perpustakaan'} sub={kepala?.sub ?? 'Antrean, pinjaman, dan koleksi buku'} subTampilDiHp />
       {galat && <PesanGalat pesan={galat} />}
       <AntrianPinjaman />
       {r && (

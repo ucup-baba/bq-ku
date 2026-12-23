@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser, authErrorResponse } from '@/lib/auth/session';
 import { getSantriById, updateSantri, deleteSantri, saveDocument, DuplicateNikError } from '@/lib/db/santri-repo';
+import { hapusFolderCalon } from '@/lib/db/pendaftaran-repo';
 import { santriUpdateSchema, documentInputSchema } from '@/lib/validation/santri';
 import { validationResponse } from '@/lib/validation/errors';
 
@@ -42,6 +43,7 @@ export async function DELETE(_req: NextRequest, ctx: Ctx) {
     const { id } = await ctx.params;
     const ok = await deleteSantri(supabase, id);
     if (!ok) return NextResponse.json({ error: 'Santri tidak ditemukan' }, { status: 404 });
+    await hapusFolderCalon(supabase, id).catch(e => console.error('Sisa berkas pendaftaran tidak terhapus:', e));
     return NextResponse.json({ success: true, message: 'Data santri berhasil dihapus' });
   } catch (error: any) {
     const authRes = authErrorResponse(error); if (authRes) return authRes;

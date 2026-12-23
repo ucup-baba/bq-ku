@@ -10,7 +10,7 @@ import { TombolPengingatWa } from '../TombolPengingatWa';
 
 type SantriPerlu = { id: string; namaLengkap: string; kontakWali?: string | null; documents?: DokRingkas[] };
 
-export function PerluDilengkapi({ santri, className }: { santri: SantriPerlu[]; className?: string }) {
+export function PerluDilengkapi({ santri, bolehUbah = true, className }: { santri: SantriPerlu[]; bolehUbah?: boolean; className?: string }) {
   return (
     <section aria-labelledby="judul-perlu-lengkap" className={twMerge('space-y-2', className)}>
       <h2 id="judul-perlu-lengkap" className="px-1 text-sm font-extrabold text-bq-tinta">
@@ -33,8 +33,8 @@ export function PerluDilengkapi({ santri, className }: { santri: SantriPerlu[]; 
                   {st.perluPerbaikan.length > 0 && <p className="truncate text-xs text-bq-jingga">Perlu perbaikan: {st.perluPerbaikan.join(', ')}</p>}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <TautanUtama href={`/santri/${s.id}?tab=berkas`} className="h-9 px-3 text-xs">Lengkapi</TautanUtama>
-                  <TombolPengingatWa santriId={s.id} nama={s.namaLengkap} kontakWali={s.kontakWali} docs={s.documents} />
+                  <TautanUtama href={`/santri/${s.id}?tab=berkas`} className="h-9 px-3 text-xs">{bolehUbah ? 'Lengkapi' : 'Lihat berkas'}</TautanUtama>
+                  {bolehUbah && <TombolPengingatWa santriId={s.id} nama={s.namaLengkap} kontakWali={s.kontakWali} docs={s.documents} />}
                 </div>
               </Kartu>
             );

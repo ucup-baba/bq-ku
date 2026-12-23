@@ -1,101 +1,120 @@
 import { describe, it, expect } from 'vitest';
-import { menuRail, slotHp, itemAktif, sembunyikanNavHp, type SlotHp } from '@/lib/nav/menu';
+import { aksiCepat, itemAktif, jumlahTugas, kelompokDari, ruangTunggal, samakanPath, sembunyikanNavHp, slotHp, susunMenu, type SlotHp } from '@/lib/nav/menu';
+import type { UserRole } from '@/lib/auth/roles';
+import { susunNotifikasi } from '@/lib/notifikasi/jenis';
 
+const kelompok = (...r: UserRole[]) => susunMenu(r).map(k => k.id);
+const href = (id: string, ...r: UserRole[]) => susunMenu(r).find(k => k.id === id)?.item.map(i => i.href);
 const hrefSlot = (s: SlotHp[]) => s.flatMap(x => (x.jenis === 'tautan' ? [x.item.href] : []));
-const dua = { canManageUsers: true, jumlahRuang: 2 };
 
-describe('menuRail', () => {
-  it('ruang donatur: Beranda, Donatur, Surat — tanpa Buat Surat (aksi utama ada di header halaman)', () => {
-    expect(menuRail('donatur', dua).map(i => i.href)).toEqual(['/donatur', '/donatur/daftar', '/donatur/surat']);
+describe('susunMenu', () => {
+  it('superadmin melihat semua bagian dalam satu menu', () => {
+    expect(kelompok('SUPERADMIN')).toEqual(['utama', 'santri', 'donatur', 'perpus', 'lembaga', 'pengaturan']);
   });
-  it('ruang santri: Beranda, Direktori, Santri baru, Surat — kelola pengguna cukup di halaman Akun', () => {
-    for (const canManageUsers of [true, false]) {
-      expect(menuRail('santri', { canManageUsers, jumlahRuang: 1 }).map(i => i.href)).toEqual(['/', '/santri', '/tambah', '/surat']);
-    }
+  it('tiap peran hanya melihat bagiannya', () => {
+    expect(kelompok('ADMIN_SANTRI')).toEqual(['utama', 'santri']);
+    expect(kelompok('ADMIN_DONATUR')).toEqual(['utama', 'donatur']);
+    expect(kelompok('PUSTAKAWAN')).toEqual(['utama', 'perpus']);
+    expect(kelompok('PENGURUS')).toEqual(['utama', 'lembaga']);
+    expect(kelompok()).toEqual(['utama']);
+  });
+  it('viewer hanya membaca data santri: tanpa Pendaftaran dan Surat', () => {
+    expect(href('santri', 'VIEWER')).toEqual(['/santri']);
+    expect(href('santri', 'ADMIN_SANTRI')).toEqual(['/santri', '/pendaftaran', '/surat']);
+  });
+  it('Lembaga tidak mengulang halaman yang sudah punya versi kerjanya', () => {
+    expect(href('lembaga', 'SUPERADMIN')).toEqual(['/lembaga', '/lembaga/berkas', '/lembaga/keuangan']);
+    expect(href('lembaga', 'PENGURUS')).toEqual(['/lembaga/santri', '/lembaga/donatur', '/lembaga/surat', '/lembaga/berkas', '/lembaga/keuangan']);
+    expect(href('lembaga', 'PENGURUS', 'ADMIN_SANTRI')).toEqual(['/lembaga', '/lembaga/donatur', '/lembaga/surat', '/lembaga/berkas', '/lembaga/keuangan']);
+  });
+  it('"Ringkasan" hanya ada bila Beranda berisi gabungan beberapa bagian', () => {
+    expect(href('donatur', 'ADMIN_DONATUR')).toEqual(['/donatur/daftar', '/donatur/surat']);
+    expect(href('donatur', 'ADMIN_DONATUR', 'ADMIN_SANTRI')![0]).toBe('/donatur');
+    expect(ruangTunggal(['ADMIN_DONATUR'])).toBe('donatur');
+    expect(ruangTunggal(['SUPERADMIN'])).toBeNull();
+  });
+  it('moderasi catatan perpus hanya untuk superadmin', () => {
+    expect(href('perpus', 'PUSTAKAWAN')).not.toContain('/perpus/catatan');
+    expect(href('perpus', 'SUPERADMIN')).toContain('/perpus/catatan');
+  });
+  it('tidak ada tujuan ganda di seluruh menu', () => {
+    const semua = susunMenu(['SUPERADMIN']).flatMap(k => k.item.map(i => i.href));
+    expect(new Set(semua).size).toBe(semua.length);
   });
 });
 
 describe('slotHp', () => {
-  it('donatur: 5 slot, tombol tengah Buat Surat, slot ke-4 Daftar Surat (pindah ruangan di halaman Akun)', () => {
-    for (const jumlahRuang of [1, 2]) {
-      const s = slotHp('donatur', { canManageUsers: false, jumlahRuang });
-      expect(s.map(x => x.jenis)).toEqual(['tautan', 'tautan', 'tautan', 'tautan', 'akun']);
-      expect(s[2]).toMatchObject({ jenis: 'tautan', utama: true, item: { href: '/donatur/surat/baru' } });
-      expect(s[3]).toMatchObject({ jenis: 'tautan', utama: false, item: { href: '/donatur/surat' } });
-    }
+  const peran: UserRole[][] = [['SUPERADMIN'], ['ADMIN_SANTRI'], ['ADMIN_DONATUR'], ['PUSTAKAWAN'], ['PENGURUS'], ['ADMIN_SANTRI', 'PUSTAKAWAN'], ['PENGURUS', 'ADMIN_SANTRI'], ['PENGURUS', 'SUPERADMIN']];
+  it.each(peran.map(r => [r.join('+'), r] as const))('%s: 5 slot, Beranda di kiri, tombol tengah, Menu di kanan, tanpa tujuan ganda', (_n, r) => {
+    const s = slotHp(r);
+    expect(s).toHaveLength(5);
+    expect(s[0]).toMatchObject({ jenis: 'tautan', item: { href: '/' } });
+    expect(s[2].jenis === 'aksi' || (s[2].jenis === 'tautan' && s[2].utama)).toBe(true);
+    expect(s[4]).toEqual({ jenis: 'menu' });
+    const h = hrefSlot(s);
+    expect(new Set(h).size).toBe(h.length);
   });
-  it('santri: slot ke-4 Surat Santri untuk semua admin', () => {
-    for (const canManageUsers of [true, false]) {
-      const s = slotHp('santri', { canManageUsers, jumlahRuang: 1 });
-      expect(s.map(x => x.jenis)).toEqual(['tautan', 'tautan', 'tautan', 'tautan', 'akun']);
-      expect(s[2]).toMatchObject({ utama: true, item: { href: '/tambah' } });
-      expect(s[3]).toMatchObject({ utama: false, item: { href: '/surat' } });
-    }
+  it('satu bagian: dua halaman utamanya mengapit tombol tengah', () => {
+    expect(hrefSlot(slotHp(['ADMIN_SANTRI']))).toEqual(['/', '/santri', '/pendaftaran']);
+    expect(hrefSlot(slotHp(['ADMIN_DONATUR']))).toEqual(['/', '/donatur/daftar', '/donatur/surat']);
+    expect(hrefSlot(slotHp(['PUSTAKAWAN']))).toEqual(['/', '/perpus/pinjaman', '/perpus/buku', '/perpus/anggota']);
+    expect(hrefSlot(slotHp(['PENGURUS']))).toEqual(['/', '/lembaga/santri', '/lembaga/berkas', '/lembaga/donatur']);
   });
-  it('tidak ada tujuan ganda dalam satu bottom nav', () => {
-    for (const room of ['donatur', 'santri', 'lembaga'] as const) {
-      for (const jumlahRuang of [1, 2]) {
-        const h = hrefSlot(slotHp(room, { canManageUsers: true, jumlahRuang }));
-        expect(new Set(h).size).toBe(h.length);
-      }
-    }
+  it('beberapa bagian: halaman pertama dari dua bagian teratas', () => {
+    expect(hrefSlot(slotHp(['SUPERADMIN']))).toEqual(['/', '/santri', '/donatur/daftar']);
   });
-  it('label pendek muat di HP dan tidak berawalan "+"', () => {
-    for (const room of ['donatur', 'santri', 'lembaga'] as const) {
-      for (const x of slotHp(room, dua)) {
-        if (x.jenis !== 'tautan') continue;
-        expect(x.item.labelPendek.length).toBeLessThanOrEqual(9);
-        expect(x.item.labelPendek.startsWith('+')).toBe(false);
-      }
-    }
+  it('viewer: Beranda, Data santri, Menu saja', () => {
+    expect(slotHp(['VIEWER']).map(s => s.jenis)).toEqual(['tautan', 'tautan', 'menu']);
   });
 });
 
-describe('itemAktif', () => {
-  it('beranda hanya aktif pada path persis', () => {
-    expect(itemAktif('/donatur', '/donatur')).toBe(true);
-    expect(itemAktif('/donatur/daftar', '/donatur')).toBe(false);
-    expect(itemAktif('/', '/')).toBe(true);
-    expect(itemAktif('/santri', '/')).toBe(false);
+describe('aksiCepat', () => {
+  it('mengikuti hak membuat data', () => {
+    expect(aksiCepat(['SUPERADMIN']).map(a => a.href)).toEqual(['/tambah', '/donatur/surat/baru']);
+    expect(aksiCepat(['VIEWER'])).toEqual([]);
+    expect(aksiCepat(['PENGURUS'])).toEqual([]);
   });
-  it('prefix dengan batas segmen', () => {
+});
+
+describe('itemAktif & kelompokDari', () => {
+  it('ringkasan hanya aktif pada path persis, lainnya per segmen', () => {
+    expect(itemAktif('/donatur/daftar', '/donatur')).toBe(false);
+    expect(itemAktif('/santri', '/')).toBe(false);
     expect(itemAktif('/donatur/daftar/abc', '/donatur/daftar')).toBe(true);
     expect(itemAktif('/santrikhusus', '/santri')).toBe(false);
   });
-  it('Daftar Surat tidak aktif di halaman Buat Surat, tetapi aktif di detail surat', () => {
+  it('Surat donatur tidak aktif di halaman buat surat, tetapi aktif di detail surat', () => {
     expect(itemAktif('/donatur/surat/baru', '/donatur/surat')).toBe(false);
     expect(itemAktif('/donatur/surat/123', '/donatur/surat')).toBe(true);
+  });
+  it('kelompok halaman', () => {
+    expect(kelompokDari('/')).toBe('utama');
+    expect(kelompokDari('/pendaftaran/abc')).toBe('santri');
+    expect(kelompokDari('/perpus/buku')).toBe('perpus');
+    expect(kelompokDari('/pengguna')).toBe('pengaturan');
+  });
+});
+
+describe('samakanPath & jumlahTugas', () => {
+  const daftar = susunNotifikasi({ perpusPengajuan: 2, perpusKlaim: 1, suratBelumTerkirim: 4 });
+  it('pustakawan: ringkasan perpus = Beranda, tugasnya menempel di Beranda', () => {
+    expect(samakanPath('/perpus', ['PUSTAKAWAN'])).toBe('/');
+    expect(jumlahTugas('/', daftar, ['PUSTAKAWAN'])).toBe(3);
+  });
+  it('superadmin: tugas menempel di menu halamannya, query diabaikan', () => {
+    expect(samakanPath('/perpus', ['SUPERADMIN'])).toBe('/perpus');
+    expect(jumlahTugas('/perpus', daftar, ['SUPERADMIN'])).toBe(3);
+    expect(jumlahTugas('/donatur/surat', daftar, ['SUPERADMIN'])).toBe(4);
+    expect(jumlahTugas('/', daftar, ['SUPERADMIN'])).toBe(0);
+  });
+  it('data santri tidak pernah dianggap Beranda', () => {
+    expect(samakanPath('/santri', ['ADMIN_SANTRI'])).toBe('/santri');
   });
 });
 
 describe('sembunyikanNavHp', () => {
-  it('di Buat Surat dan wizard santri saja', () => {
-    expect(sembunyikanNavHp('/donatur/surat/baru')).toBe(true);
-    expect(sembunyikanNavHp('/donatur/surat')).toBe(false);
-    expect(sembunyikanNavHp('/tambah')).toBe(true);
-    expect(sembunyikanNavHp('/santri/abc/edit')).toBe(true);
-    expect(sembunyikanNavHp('/santri/abc')).toBe(false);
-    expect(sembunyikanNavHp('/donatur/surat/abc/edit')).toBe(true);
-  });
-  it('label Ruang Santri: Santri baru', () => {
-    expect(menuRail('santri', dua).find(i => i.href === '/tambah')?.label).toBe('Santri baru');
-    expect(slotHp('santri', dua)[2]).toMatchObject({ item: { labelPendek: 'Santri' } });
-  });
-});
-
-describe('Ruang Lembaga', () => {
-  it('rail: Beranda, Santri, Donatur, Surat, Berkas lembaga, Keuangan', () => {
-    expect(menuRail('lembaga', dua).map(i => i.href)).toEqual(
-      ['/lembaga', '/lembaga/santri', '/lembaga/donatur', '/lembaga/surat', '/lembaga/berkas', '/lembaga/keuangan']);
-  });
-  it('bottom nav: 5 slot, tombol tengah Berkas lembaga', () => {
-    const s = slotHp('lembaga', dua);
-    expect(s.map(x => x.jenis)).toEqual(['tautan', 'tautan', 'tautan', 'tautan', 'akun']);
-    expect(s[2]).toMatchObject({ utama: true, item: { href: '/lembaga/berkas' } });
-    expect(s[3]).toMatchObject({ utama: false, item: { href: '/lembaga/donatur' } });
-  });
-  it('beranda lembaga hanya aktif di path persis', () => {
-    expect(itemAktif('/lembaga', '/lembaga')).toBe(true);
-    expect(itemAktif('/lembaga/santri', '/lembaga')).toBe(false);
+  it('hanya di layar satu tugas', () => {
+    for (const p of ['/donatur/surat/baru', '/tambah', '/santri/abc/edit', '/donatur/surat/abc/edit']) expect(sembunyikanNavHp(p)).toBe(true);
+    for (const p of ['/', '/donatur/surat', '/santri/abc', '/pendaftaran']) expect(sembunyikanNavHp(p)).toBe(false);
   });
 });

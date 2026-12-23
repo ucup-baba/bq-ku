@@ -152,7 +152,7 @@ export function PenggunaTable({ currentUserId }: { currentUserId: string }) {
       <KepalaHalaman judul="Kelola Pengguna" kembali={{ href: '/akun', label: 'Kembali ke Akun' }} sub="Izinkan email panitia, atur peran, blokir, atau hapus akun."
         aksi={<TombolIkon ikon={UserPlus} label="Tambah email yang diizinkan" varian="utama" onClick={() => setModal(true)} />} />
       <div className="flex flex-wrap items-center gap-2">
-        <ChipPilihan label="Filter ruangan" opsi={RUANGAN_FILTER} nilai={ruangan} onPilih={setRuangan} />
+        <ChipPilihan label="Filter bagian" opsi={RUANGAN_FILTER} nilai={ruangan} onPilih={setRuangan} />
         <TombolIkon ikon={ArrowsClockwise} label="Muat ulang" ukuran="sm" onClick={load} className={loading ? '[&_svg]:animate-spin' : ''} />
         <span className="text-xs text-bq-redup">{filteredRows.length} pengguna</span>
       </div>

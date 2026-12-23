@@ -72,7 +72,7 @@ export async function requireUser(roles?: UserRole[]): Promise<{ user: SessionUs
 export async function requireRoom(room: Room): Promise<{ user: SessionUser; supabase: SupabaseClient }> {
   const ctx = await requireUser();
   if (!roomsFor(ctx.user.roles).includes(room)) {
-    throw new AuthError(403, 'FORBIDDEN', 'Anda tidak memiliki akses ke ruangan ini');
+    throw new AuthError(403, 'FORBIDDEN', 'Anda tidak memiliki akses ke bagian ini');
   }
   return ctx;
 }

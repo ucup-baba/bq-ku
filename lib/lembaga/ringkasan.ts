@@ -1,3 +1,4 @@
+import type { StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { statusBerkas, type DokRingkas } from '@/lib/santri/ringkasan';
 import { isiBulanKosong, type PerBulan } from '@/lib/utils/rekap';
 import { toCsv } from '@/lib/utils/csv';
@@ -28,7 +29,10 @@ export function rentangSebelumnya(dari: string, sampai: string): { dari: string;
   return { dari: iso(new Date(y1, m1 - 1 - bulan, 1)), sampai: iso(new Date(y1, m1 - 1, 0)) };
 }
 
-export type BarisSantriRingkas = { id: string; namaLengkap: string; jenjang: string; jenisKelamin: string; statusSosial: string | null };
+export type BarisSantriRingkas = {
+  id: string; namaLengkap: string; jenjang: string; jenisKelamin: string; statusSosial: string | null;
+  statusPendaftaran?: StatusPendaftaran | null;
+};
 export type BarisDonasiRingkas = { donaturId: string; tanggal: string; bentuk: 'UANG' | 'BARANG'; nominal: number | null; jenis: string };
 export type BarisSuratRingkas = { tanggalSurat: string; terkirimWa: boolean };
 export type BarisBerkasLembagaRingkas = { id: string; jenis: string; namaLainnya: string | null; berlakuSampai: string | null };

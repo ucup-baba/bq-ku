@@ -27,7 +27,7 @@ function loggedIn(roles: string[], aktif = true) {
   maybeSingle.mockResolvedValue({ data: { roles, aktif } });
 }
 
-describe('proxy: penjaga ruangan', () => {
+describe('proxy: penjaga bagian', () => {
   it('ADMIN_SANTRI membuka /donatur → redirect ke /', async () => {
     loggedIn(['ADMIN_SANTRI']);
     const res = await proxy(req('/donatur'));
@@ -43,11 +43,26 @@ describe('proxy: penjaga ruangan', () => {
     expect(body.code).toBe('FORBIDDEN');
   });
 
-  it('ADMIN_DONATUR membuka /santri → redirect ke /donatur', async () => {
+  it('ADMIN_DONATUR membuka /santri → redirect ke / (beranda)', async () => {
     loggedIn(['ADMIN_DONATUR']);
     const res = await proxy(req('/santri'));
     expect(res.status).toBe(307);
-    expect(new URL(res.headers.get('location')!).pathname).toBe('/donatur');
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/');
+  });
+
+  it.each(['ADMIN_DONATUR', 'PENGURUS', 'PUSTAKAWAN'])('%s membuka / dan /akun → diteruskan, tanpa putaran redirect', async (peran) => {
+    loggedIn([peran]);
+    for (const p of ['/', '/akun']) {
+      const res = await proxy(req(p));
+      expect(res.status).toBe(200);
+      expect(res.headers.get('location')).toBeNull();
+    }
+  });
+
+  it('ADMIN_DONATUR tidak bisa membuka data pendaftaran calon santri', async () => {
+    loggedIn(['ADMIN_DONATUR']);
+    expect((await proxy(req('/pendaftaran'))).status).toBe(307);
+    expect((await proxy(req('/api/pendaftaran/abc'))).status).toBe(403);
   });
 
   it('ADMIN_DONATUR memanggil /api/notifikasi (path netral) → diteruskan, bukan 403', async () => {
@@ -57,17 +72,11 @@ describe('proxy: penjaga ruangan', () => {
     expect(res.headers.get('location')).toBeNull();
   });
 
-  it('ADMIN_DONATUR membuka /donatur/akun → diteruskan', async () => {
-    loggedIn(['ADMIN_DONATUR']);
-    const res = await proxy(req('/donatur/akun'));
-    expect(res.headers.get('location')).toBeNull();
-  });
-
-  it('PENGURUS membuka /santri → redirect ke /lembaga', async () => {
+  it('PENGURUS membuka /santri → redirect ke /', async () => {
     loggedIn(['PENGURUS']);
     const res = await proxy(req('/santri'));
     expect(res.status).toBe(307);
-    expect(new URL(res.headers.get('location')!).pathname).toBe('/lembaga');
+    expect(new URL(res.headers.get('location')!).pathname).toBe('/');
   });
 
   it('PENGURUS memanggil /api/donatur → 403', async () => {
@@ -75,11 +84,10 @@ describe('proxy: penjaga ruangan', () => {
     expect((await proxy(req('/api/donatur'))).status).toBe(403);
   });
 
-  it('PENGURUS membuka /lembaga → diteruskan, cookie bq_room=lembaga', async () => {
+  it('PENGURUS membuka /lembaga → diteruskan', async () => {
     loggedIn(['PENGURUS']);
     const res = await proxy(req('/lembaga'));
     expect(res.headers.get('location')).toBeNull();
-    expect(res.cookies.get('bq_room')?.value).toBe('lembaga');
   });
 
   it('ADMIN_SANTRI membuka /lembaga → redirect ke /', async () => {
@@ -94,11 +102,10 @@ describe('proxy: penjaga ruangan', () => {
     expect(new URL(res.headers.get('location')!).pathname).toBe('/');
   });
 
-  it('SUPERADMIN membuka /donatur → diteruskan, cookie bq_room=donatur diset', async () => {
+  it('SUPERADMIN membuka /donatur → diteruskan', async () => {
     loggedIn(['SUPERADMIN']);
     const res = await proxy(req('/donatur'));
     expect(res.headers.get('location')).toBeNull();
-    expect(res.cookies.get('bq_room')?.value).toBe('donatur');
   });
 
   it('pengguna tanpa peran membuka /donatur → redirect ke /, lalu / diteruskan tanpa loop', async () => {
@@ -188,7 +195,7 @@ describe('proxy: host perpus', () => {
     const res = await proxy(reqHost('/perpusbq/id', 'bq-ku.vercel.app'));
     expect(res.status).toBe(404);
   });
-  it('host bq-ku tetap memakai penjaga ruangan', async () => {
+  it('host bq-ku tetap memakai penjaga bagian', async () => {
     getClaims.mockResolvedValue({ data: { claims: null }, error: null });
     const res = await proxy(reqHost('/donatur', 'bq-ku.vercel.app'));
     expect(new URL(res.headers.get('location')!).pathname).toBe('/login');

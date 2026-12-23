@@ -2,6 +2,10 @@
 const nextConfig = {
   allowedDevOrigins: ['*.trycloudflare.com', 'localhost:3001', 'localhost:3000', 'perpus.localhost'],
   experimental: { globalNotFound: true },
+  async redirects() {
+    // Halaman Akun per ruangan sudah digabung; tautan & pintasan lama tetap berfungsi.
+    return ['donatur', 'lembaga', 'perpus'].map(r => ({ source: `/${r}/akun`, destination: '/akun', permanent: false }));
+  },
   async headers() {
     return [
       {

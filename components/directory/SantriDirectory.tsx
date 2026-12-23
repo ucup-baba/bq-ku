@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
-import { MagnifyingGlass, X, Funnel, Users, SquaresFour, ListBullets } from '@phosphor-icons/react';
+import { MagnifyingGlass, X, Funnel, Users, SquaresFour, ListBullets, Plus } from '@phosphor-icons/react';
 import { twMerge } from 'tailwind-merge';
 import type { Santri } from '@/lib/db/santri-repo';
 import { saringSantri, hitungGender, type FilterSantri } from '@/lib/santri/filter';
@@ -8,7 +8,7 @@ import { KepalaHalaman } from '@/components/ui/KepalaHalaman';
 import { Kartu } from '@/components/ui/Kartu';
 import { IkonUbin } from '@/components/ui/IkonUbin';
 import { ChipPilihan } from '@/components/ui/ChipPilihan';
-import { TombolIkon } from '@/components/ui/Tombol';
+import { TautanUtama, TombolIkon } from '@/components/ui/Tombol';
 import { LembarBawah } from '@/components/ui/LembarBawah';
 import { kelasInput } from '@/components/ui/kelas';
 import { BarisSantri } from '@/components/santri/BarisSantri';
@@ -22,7 +22,7 @@ const LABEL_JENJANG: Record<FilterSantri['jenjang'], string> = {
   SEMUA: 'Semua', SMP: 'SMP', SMA: 'SMA', SMK: 'SMK', ALUMNI: 'Alumni',
 };
 
-export function SantriDirectory({ initialSantriList }: { initialSantriList: Santri[] }) {
+export function SantriDirectory({ initialSantriList, bolehTambah = false }: { initialSantriList: Santri[]; bolehTambah?: boolean }) {
   const mode = useModeRuang();
   const [filter, setFilter] = useState<FilterSantri>({ q: '', gender: 'SEMUA', jenjang: 'SEMUA' });
   const [jenjangBuka, setJenjangBuka] = useState(false);
@@ -43,7 +43,8 @@ export function SantriDirectory({ initialSantriList }: { initialSantriList: Sant
 
   return (
     <div className="space-y-3 md:space-y-5">
-      <KepalaHalaman judul="Direktori Santri" sub="Cari santri, lihat CV & kelengkapan berkas." />
+      <KepalaHalaman judul="Direktori Santri" sub="Cari santri, lihat CV & kelengkapan berkas."
+        aksi={mode.bacaSaja || !bolehTambah ? undefined : <TautanUtama href="/tambah" ikon={Plus} className="hidden lg:inline-flex">Santri baru</TautanUtama>} />
 
       <div className="sticky top-0 z-20 -mx-4 space-y-2 bg-bq-bg/90 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="relative">

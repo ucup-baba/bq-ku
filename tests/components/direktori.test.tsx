@@ -15,8 +15,9 @@ const santri = [
 
 describe('SantriDirectory', () => {
   const h = renderToStaticMarkup(<SantriDirectory initialSantriList={santri} />);
-  it('tanpa tautan tambah santri (sudah ada di navigasi)', () => {
+  it('tombol Santri baru hanya untuk yang boleh menambah', () => {
     expect(h).not.toContain('href="/tambah"');
+    expect(renderToStaticMarkup(<SantriDirectory initialSantriList={santri} bolehTambah />)).toContain('href="/tambah"');
   });
   it('pencarian berlabel, chip gender berjumlah, baris santri', () => {
     expect(h).toContain('aria-label="Cari santri"');

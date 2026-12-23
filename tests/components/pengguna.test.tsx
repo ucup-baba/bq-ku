@@ -9,7 +9,7 @@ describe('PenggunaTable', () => {
     expect(h).toContain('aria-label="Tambah email yang diizinkan"');
   });
   it('filter ruangan memakai chip & tanpa teks di bawah 12px', () => {
-    expect(h).toContain('aria-label="Filter ruangan"');
+    expect(h).toContain('aria-label="Filter bagian"');
     expect(h).not.toMatch(/text-\[1[01]px\]/);
   });
 });

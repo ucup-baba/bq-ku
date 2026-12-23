@@ -1,83 +1,144 @@
-import type { Room } from '@/lib/auth/rooms';
+import { canEditSantri, canManageDonatur, canManageUsers, type UserRole } from '@/lib/auth/roles';
+import { roomOfPath, roomsFor, ROOM_HOME, ROOM_LABEL, type Room } from '@/lib/auth/rooms';
+import type { Notifikasi } from '@/lib/notifikasi/jenis';
 
-export type KunciIkon = 'beranda' | 'donatur' | 'surat' | 'direktori' | 'berkas' | 'pengguna' | 'tambah' | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek';
-export type WarnaMenu = 'hijau' | 'biru' | 'jingga' | 'ungu';
-export type ItemMenu = { href: string; label: string; labelPendek: string; ikon: KunciIkon; warna: WarnaMenu };
-export type OpsiMenu = { canManageUsers: boolean; jumlahRuang: number };
+export type KunciIkon = 'beranda' | 'ringkasan' | 'donatur' | 'surat' | 'direktori' | 'pendaftaran' | 'pengguna' | 'ai' | 'tambah'
+  | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek';
+export type ItemMenu = {
+  href: string; label: string; ikon: KunciIkon;
+  /** Halaman penanda fitur yang belum jadi. */
+  segera?: boolean;
+};
+export type IdKelompok = 'utama' | Room | 'pengaturan';
+export type KelompokMenu = { id: IdKelompok; label: string; item: ItemMenu[] };
+export type AksiCepat = { href: string; label: string; sub: string; ikon: KunciIkon; ruang: Room };
 
-const BERANDA_DONATUR: ItemMenu = { href: '/donatur', label: 'Beranda', labelPendek: 'Beranda', ikon: 'beranda', warna: 'hijau' };
-const DAFTAR_DONATUR: ItemMenu = { href: '/donatur/daftar', label: 'Daftar Donatur', labelPendek: 'Donatur', ikon: 'donatur', warna: 'biru' };
-const DAFTAR_SURAT: ItemMenu = { href: '/donatur/surat', label: 'Daftar Surat', labelPendek: 'Surat', ikon: 'surat', warna: 'jingga' };
-const BUAT_SURAT: ItemMenu = { href: '/donatur/surat/baru', label: 'Buat Surat', labelPendek: 'Surat', ikon: 'tambah', warna: 'hijau' };
+export const BERANDA: ItemMenu = { href: '/', label: 'Beranda', ikon: 'beranda' };
+const DIREKTORI: ItemMenu = { href: '/santri', label: 'Data santri', ikon: 'direktori' };
+const PENDAFTARAN: ItemMenu = { href: '/pendaftaran', label: 'Pendaftaran', ikon: 'pendaftaran' };
+const SURAT_SANTRI: ItemMenu = { href: '/surat', label: 'Surat santri', ikon: 'surat', segera: true };
 
-const BERANDA_SANTRI: ItemMenu = { href: '/', label: 'Beranda', labelPendek: 'Beranda', ikon: 'beranda', warna: 'hijau' };
-const DIREKTORI: ItemMenu = { href: '/santri', label: 'Direktori Santri', labelPendek: 'Direktori', ikon: 'direktori', warna: 'biru' };
-const INPUT_BERKAS: ItemMenu = { href: '/tambah', label: 'Santri baru', labelPendek: 'Santri', ikon: 'berkas', warna: 'jingga' };
-const TAMBAH_BERKAS: ItemMenu = { ...INPUT_BERKAS, ikon: 'tambah', warna: 'hijau' };
-const BERANDA_LEMBAGA: ItemMenu = { href: '/lembaga', label: 'Beranda', labelPendek: 'Beranda', ikon: 'beranda', warna: 'hijau' };
-const SANTRI_LEMBAGA: ItemMenu = { href: '/lembaga/santri', label: 'Santri', labelPendek: 'Santri', ikon: 'direktori', warna: 'biru' };
-const DONATUR_LEMBAGA: ItemMenu = { href: '/lembaga/donatur', label: 'Donatur', labelPendek: 'Donatur', ikon: 'donatur', warna: 'biru' };
-const SURAT_LEMBAGA: ItemMenu = { href: '/lembaga/surat', label: 'Surat', labelPendek: 'Surat', ikon: 'surat', warna: 'jingga' };
-const BERKAS_LEMBAGA: ItemMenu = { href: '/lembaga/berkas', label: 'Berkas lembaga', labelPendek: 'Berkas', ikon: 'folder', warna: 'ungu' };
-const KEUANGAN_LEMBAGA: ItemMenu = { href: '/lembaga/keuangan', label: 'Keuangan', labelPendek: 'Keuangan', ikon: 'keuangan', warna: 'hijau' };
+const RINGKASAN_DONATUR: ItemMenu = { href: '/donatur', label: 'Ringkasan donasi', ikon: 'ringkasan' };
+const DAFTAR_DONATUR: ItemMenu = { href: '/donatur/daftar', label: 'Daftar donatur', ikon: 'donatur' };
+const SURAT_DONATUR: ItemMenu = { href: '/donatur/surat', label: 'Surat donatur', ikon: 'surat' };
 
-const BERANDA_PERPUS: ItemMenu = { href: '/perpus', label: 'Beranda', labelPendek: 'Beranda', ikon: 'beranda', warna: 'hijau' };
-const BUKU_PERPUS: ItemMenu = { href: '/perpus/buku', label: 'Buku', labelPendek: 'Buku', ikon: 'buku', warna: 'jingga' };
-const DONASI_PERPUS: ItemMenu = { href: '/perpus/donasi', label: 'Donasi & pengadaan', labelPendek: 'Donasi', ikon: 'donatur', warna: 'biru' };
-const AUDIT_PERPUS: ItemMenu = { href: '/perpus/audit', label: 'Audit kode', labelPendek: 'Audit', ikon: 'audit', warna: 'ungu' };
-const PINJAMAN_PERPUS: ItemMenu = { href: '/perpus/pinjaman', label: 'Pinjaman', labelPendek: 'Pinjaman', ikon: 'pinjaman', warna: 'biru' };
-const PENULIS_PERPUS: ItemMenu = { href: '/perpus/penulis', label: 'Penulis', labelPendek: 'Penulis', ikon: 'penulis', warna: 'jingga' };
-const CATATAN_PERPUS: ItemMenu = { href: '/perpus/catatan', label: 'Catatan pembaca', labelPendek: 'Catatan', ikon: 'catatan', warna: 'hijau' };
-const CEK_PERPUS: ItemMenu = { href: '/perpus/cek', label: 'Cek bulanan', labelPendek: 'Cek', ikon: 'cek', warna: 'ungu' };
-const ANGGOTA_PERPUS: ItemMenu = { href: '/perpus/anggota', label: 'Anggota', labelPendek: 'Anggota', ikon: 'anggota', warna: 'ungu' };
+const RINGKASAN_PERPUS: ItemMenu = { href: '/perpus', label: 'Ringkasan perpus', ikon: 'ringkasan' };
+const PINJAMAN: ItemMenu = { href: '/perpus/pinjaman', label: 'Pinjaman', ikon: 'pinjaman' };
+const BUKU: ItemMenu = { href: '/perpus/buku', label: 'Buku', ikon: 'buku' };
+const ANGGOTA: ItemMenu = { href: '/perpus/anggota', label: 'Anggota', ikon: 'anggota' };
+const PENULIS: ItemMenu = { href: '/perpus/penulis', label: 'Penulis', ikon: 'penulis' };
+const DONASI_PERPUS: ItemMenu = { href: '/perpus/donasi', label: 'Donasi & pengadaan', ikon: 'keuangan' };
+const AUDIT: ItemMenu = { href: '/perpus/audit', label: 'Audit kode', ikon: 'audit' };
+const CEK: ItemMenu = { href: '/perpus/cek', label: 'Cek bulanan', ikon: 'cek' };
+const CATATAN: ItemMenu = { href: '/perpus/catatan', label: 'Catatan pembaca', ikon: 'catatan' };
 
-const SURAT_SANTRI: ItemMenu = { href: '/surat', label: 'Surat Santri', labelPendek: 'Surat', ikon: 'surat', warna: 'ungu' };
+const RINGKASAN_LEMBAGA: ItemMenu = { href: '/lembaga', label: 'Ringkasan yayasan', ikon: 'ringkasan' };
+const SANTRI_LEMBAGA: ItemMenu = { href: '/lembaga/santri', label: 'Santri', ikon: 'direktori' };
+const DONATUR_LEMBAGA: ItemMenu = { href: '/lembaga/donatur', label: 'Donatur', ikon: 'donatur' };
+const SURAT_LEMBAGA: ItemMenu = { href: '/lembaga/surat', label: 'Surat', ikon: 'surat' };
+const BERKAS_LEMBAGA: ItemMenu = { href: '/lembaga/berkas', label: 'Berkas lembaga', ikon: 'folder' };
+const KEUANGAN: ItemMenu = { href: '/lembaga/keuangan', label: 'Keuangan', ikon: 'keuangan', segera: true };
+
+const PENGGUNA: ItemMenu = { href: '/pengguna', label: 'Pengguna & peran', ikon: 'pengguna' };
+const AI: ItemMenu = { href: '/ai', label: 'AI & OCR', ikon: 'ai' };
+
+/** Pengguna dengan tepat satu bagian: Beranda sudah berisi ringkasan bagian itu. */
+export const ruangTunggal = (roles: UserRole[]): Room | null => {
+  const rooms = roomsFor(roles);
+  return rooms.length === 1 ? rooms[0] : null;
+};
 
 /**
- * Item rail desktop. Ruang Donatur sengaja tanpa "Buat Surat": aksi utama itu tampil
- * sebagai tombol di header halaman (spec §5.1) agar tidak ganda di satu layar.
+ * Pengguna satu bagian membuka ringkasan bagiannya lewat Beranda, jadi alamat ringkasannya
+ * (mis. /perpus dari notifikasi) dianggap Beranda. Direktori santri punya menunya sendiri.
  */
-export function menuRail(room: Room, o: OpsiMenu): ItemMenu[] {
-  if (room === 'perpus') {
-    return [BERANDA_PERPUS, PINJAMAN_PERPUS, BUKU_PERPUS, ANGGOTA_PERPUS, PENULIS_PERPUS, DONASI_PERPUS, AUDIT_PERPUS, CEK_PERPUS, ...(o.canManageUsers ? [CATATAN_PERPUS] : [])];
-  }
-  if (room === 'lembaga') return [BERANDA_LEMBAGA, SANTRI_LEMBAGA, DONATUR_LEMBAGA, SURAT_LEMBAGA, BERKAS_LEMBAGA, KEUANGAN_LEMBAGA];
-  if (room === 'donatur') return [BERANDA_DONATUR, DAFTAR_DONATUR, DAFTAR_SURAT];
-  return [BERANDA_SANTRI, DIREKTORI, INPUT_BERKAS, SURAT_SANTRI];
+export function samakanPath(path: string, roles: UserRole[]): string {
+  const r = ruangTunggal(roles);
+  return r && r !== 'santri' && path === ROOM_HOME[r] ? '/' : path;
+}
+
+/**
+ * Seluruh menu aplikasi untuk sekumpulan peran. Kelompok tanpa hak tidak ada. Salinan baca-saja di
+ * Lembaga (santri, donatur, surat) hanya muncul bila pengguna tidak punya halaman kerjanya.
+ */
+export function susunMenu(roles: UserRole[]): KelompokMenu[] {
+  const rooms = roomsFor(roles);
+  const banyak = rooms.length > 1;
+  const punya = (r: Room) => rooms.includes(r);
+  const jika = (syarat: boolean, ...item: ItemMenu[]) => (syarat ? item : []);
+  const editor = canEditSantri(roles);
+
+  const isi: Record<Room, ItemMenu[]> = {
+    santri: [DIREKTORI, ...jika(editor, PENDAFTARAN, SURAT_SANTRI)],
+    donatur: [...jika(banyak, RINGKASAN_DONATUR), DAFTAR_DONATUR, SURAT_DONATUR],
+    perpus: [...jika(banyak, RINGKASAN_PERPUS), PINJAMAN, BUKU, ANGGOTA, PENULIS, DONASI_PERPUS, AUDIT, CEK, ...jika(canManageUsers(roles), CATATAN)],
+    lembaga: [...jika(banyak, RINGKASAN_LEMBAGA), ...jika(!punya('santri'), SANTRI_LEMBAGA),
+      ...jika(!punya('donatur'), DONATUR_LEMBAGA, SURAT_LEMBAGA), BERKAS_LEMBAGA, KEUANGAN],
+  };
+  const urutan: Room[] = ['santri', 'donatur', 'perpus', 'lembaga'];
+  return [
+    { id: 'utama', label: 'Utama', item: [BERANDA] },
+    ...urutan.filter(punya).map(r => ({ id: r, label: ROOM_LABEL[r], item: isi[r] })),
+    ...(canManageUsers(roles) ? [{ id: 'pengaturan' as const, label: 'Pengaturan', item: [PENGGUNA, AI] }] : []),
+  ];
+}
+
+/** Tindakan membuat data baru yang boleh dilakukan peran ini. */
+export function aksiCepat(roles: UserRole[]): AksiCepat[] {
+  const out: AksiCepat[] = [];
+  if (canEditSantri(roles)) out.push({ href: '/tambah', label: 'Santri baru', sub: 'Isi data dan pindai berkas', ikon: 'direktori', ruang: 'santri' });
+  if (canManageDonatur(roles)) out.push({ href: '/donatur/surat/baru', label: 'Surat donatur', sub: 'Catat donasi dan buat ucapan terima kasih', ikon: 'surat', ruang: 'donatur' });
+  return out;
 }
 
 export type SlotHp =
   | { jenis: 'tautan'; item: ItemMenu; utama: boolean }
-  | { jenis: 'akun' };
+  /** Tombol + yang membuka pilihan bila tindakannya lebih dari satu. */
+  | { jenis: 'aksi'; aksi: AksiCepat[] }
+  | { jenis: 'menu' };
 
 /**
- * Susunan bottom nav HP (selalu 5 slot): 2 tautan, tombol utama di tengah, slot ke-4, lalu Akun.
- * Pindah ruangan, tema & kelola pengguna ada di halaman Akun, jadi slot ke-4 dipakai tujuan
- * yang sering dibuka: Daftar Surat (donatur) atau Surat Santri (santri).
- * Ruang Lembaga: Beranda, Santri, Berkas lembaga (tengah), Donatur, Akun.
+ * Bar bawah HP: Beranda, dua jalan pintas mengapit tombol tengah, lalu Menu (membuka semua bagian).
+ * Satu bagian → dua halaman utamanya; beberapa bagian → halaman pertama dari dua bagian teratas.
  */
-export function slotHp(room: Room, o: OpsiMenu): SlotHp[] {
-  const tautan = (item: ItemMenu, utama = false): SlotHp => ({ jenis: 'tautan', item, utama });
-  if (room === 'lembaga') {
-    return [tautan(BERANDA_LEMBAGA), tautan(SANTRI_LEMBAGA), tautan(BERKAS_LEMBAGA, true), tautan(DONATUR_LEMBAGA), { jenis: 'akun' }];
-  }
-  if (room === 'perpus') {
-    // Penulis, Donasi, Audit, Cek, & Catatan tetap terjangkau dari ubin Beranda.
-    return [tautan(BERANDA_PERPUS), tautan(PINJAMAN_PERPUS), tautan(BUKU_PERPUS, true), tautan(ANGGOTA_PERPUS), { jenis: 'akun' }];
-  }
-  const [a, b, tengah] = room === 'donatur'
-    ? [BERANDA_DONATUR, DAFTAR_DONATUR, BUAT_SURAT]
-    : [BERANDA_SANTRI, DIREKTORI, TAMBAH_BERKAS];
-  const keempat = room === 'donatur' ? DAFTAR_SURAT : SURAT_SANTRI;
-  return [tautan(a), tautan(b), tautan(tengah, true), tautan(keempat), { jenis: 'akun' }];
+export function slotHp(roles: UserRole[]): SlotHp[] {
+  const rooms = roomsFor(roles);
+  const editor = canEditSantri(roles);
+  const pintas: Record<Room, ItemMenu[]> = {
+    santri: [DIREKTORI, ...(editor ? [PENDAFTARAN] : [])],
+    donatur: [DAFTAR_DONATUR, SURAT_DONATUR],
+    perpus: [PINJAMAN, ANGGOTA],
+    lembaga: [...(rooms.includes('santri') ? [] : [SANTRI_LEMBAGA]), ...(rooms.includes('donatur') ? [] : [DONATUR_LEMBAGA])],
+  };
+  const urutan = (['santri', 'donatur', 'perpus', 'lembaga'] as Room[]).filter(r => rooms.includes(r) && pintas[r].length > 0);
+  const [a, b] = urutan.length > 1 ? [pintas[urutan[0]][0], pintas[urutan[1]][0]] : (pintas[urutan[0]] ?? []);
+
+  const aksi = aksiCepat(roles);
+  const tengah: SlotHp | null = aksi.length > 0 ? { jenis: 'aksi', aksi }
+    : rooms.includes('lembaga') ? { jenis: 'tautan', item: BERKAS_LEMBAGA, utama: true }
+      : rooms.includes('perpus') ? { jenis: 'tautan', item: BUKU, utama: true } : null;
+  const tautan = (item?: ItemMenu): SlotHp[] => (item ? [{ jenis: 'tautan', item, utama: false }] : []);
+  return [...tautan(BERANDA), ...tautan(a), ...(tengah ? [tengah] : []), ...tautan(b), { jenis: 'menu' }];
 }
 
-const BERANDA = new Set(['/', '/donatur', '/lembaga', '/perpus']);
+const HANYA_PERSIS = new Set(['/', '/donatur', '/lembaga', '/perpus']);
 
 export function itemAktif(pathname: string, href: string): boolean {
-  if (BERANDA.has(href)) return pathname === href;
+  if (HANYA_PERSIS.has(href)) return pathname === href;
   if (href === '/donatur/surat' && (pathname === '/donatur/surat/baru' || pathname.startsWith('/donatur/surat/baru/'))) return false;
   return pathname === href || pathname.startsWith(href + '/');
+}
+
+/** Kelompok menu tempat sebuah halaman berada (untuk membuka kelompoknya di sidebar). */
+export function kelompokDari(pathname: string): IdKelompok {
+  if (pathname === '/' || pathname === '/akun') return 'utama';
+  if (itemAktif(pathname, '/pengguna') || itemAktif(pathname, '/ai')) return 'pengaturan';
+  return roomOfPath(pathname);
+}
+
+/** Jumlah tugas yang menempel di sebuah item menu, dari notifikasi yang mengarah ke halamannya. */
+export function jumlahTugas(href: string, daftar: Notifikasi[] | null, roles: UserRole[]): number {
+  return (daftar ?? []).filter(n => samakanPath(n.href.split('?')[0], roles) === href).reduce((a, n) => a + n.jumlah, 0);
 }
 
 /** Layar satu tugas (Buat Surat, wizard santri) punya tombol aksi menempel di bawah sendiri. */

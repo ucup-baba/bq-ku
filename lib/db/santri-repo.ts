@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPaths } from '@/lib/storage/signed';
 import { storagePathFromUrl, isPathSuratDonatur } from '@/lib/storage/paths';
 import { escapeOrFilterValue } from '@/lib/db/filters';
+import { sudahSantri, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 
 export type StatusVerifikasi = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'NEED_FIX';
 
@@ -55,10 +56,17 @@ export type Santri = {
   fotoProfilUrl?: string | null;
   createdAt?: string | null;
   updatedAt?: string | null;
+  /** Kolom pendaftaran (migrasi 0020); tidak ada = santri lama yang sudah diterima. */
+  statusPendaftaran?: StatusPendaftaran;
+  nomorPendaftaran?: string | null;
+  tanggalDaftar?: string | null;
+  catatanPendaftaran?: string | null;
+  diputuskanAt?: string | null;
   documents?: SantriDocument[];
 };
 
-export type SantriInput = Omit<Santri, 'id' | 'createdAt' | 'updatedAt' | 'documents' | 'fotoFormalUrl' | 'fotoProfilUrl' | 'keahlian'> & {
+type KolomPendaftaran = 'statusPendaftaran' | 'nomorPendaftaran' | 'tanggalDaftar' | 'catatanPendaftaran' | 'diputuskanAt';
+export type SantriInput = Omit<Santri, 'id' | 'createdAt' | 'updatedAt' | 'documents' | 'fotoFormalUrl' | 'fotoProfilUrl' | 'keahlian' | KolomPendaftaran> & {
   keahlian?: string[] | string | null;
 };
 
@@ -150,7 +158,9 @@ export async function listSantri(client: SupabaseClient, filter?: SantriFilter):
   if (filter?.jenjang) q = q.eq('jenjang', filter.jenjang);
   const { data, error } = await q.order('createdAt', { ascending: false });
   if (error) throw new Error(`Gagal mengambil daftar santri: ${error.message}`);
-  return attachSignedUrls(client, (data || []) as Santri[]);
+  // Calon & yang ditolak punya halaman sendiri (/pendaftaran). Disaring di sini, bukan di query,
+  // supaya direktori tetap jalan bila migrasi 0020 belum dijalankan.
+  return attachSignedUrls(client, ((data || []) as Santri[]).filter(sudahSantri));
 }
 
 export async function updateSantri(client: SupabaseClient, id: string, patch: Partial<SantriInput>): Promise<Santri> {

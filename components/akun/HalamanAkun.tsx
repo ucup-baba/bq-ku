@@ -1,11 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import {
-  SignOut, Sun, Moon, CaretRight, WarningCircle, EnvelopeSimple, IdentificationBadge,
-  Bell, CheckCircle, PaperPlaneTilt, WhatsappLogo, UserCirclePlus, DeviceMobile, Export, PlusSquare, FolderSimple,
-  BookBookmark, ArrowUUpLeft, QrCode,
-} from '@phosphor-icons/react';
+import { SignOut, Sun, Moon, WarningCircle, EnvelopeSimple, DeviceMobile, Export, PlusSquare } from '@phosphor-icons/react';
 import { usePasangAplikasi } from '@/components/pwa/usePasangAplikasi';
 import { SaklarKelolaBerkas } from './SaklarKelolaBerkas';
 import { BarisAi } from './BarisAi';
@@ -13,30 +8,17 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { useTheme } from '@/components/theme/ThemeProvider';
 import { useNotifikasi } from '@/components/notifikasi/NotifikasiProvider';
 import { getRoleLabel } from '@/lib/auth/roles';
-import { ROOM_HOME, ROOM_LABEL, type Room } from '@/lib/auth/rooms';
-import { RUANG_TAMPILAN } from '@/components/layout/ikon-ruang';
-import type { Notifikasi } from '@/lib/notifikasi/jenis';
+import { BarisNotifikasi, SemuaBeres } from '@/components/notifikasi/BarisNotifikasi';
 import { KepalaHalaman } from '@/components/ui/KepalaHalaman';
 import { Kartu } from '@/components/ui/Kartu';
 import { IkonUbin } from '@/components/ui/IkonUbin';
 import { InisialUbin } from '@/components/ui/InisialUbin';
 
-const kelasBaris = 'goyang-saat-hover flex items-center justify-between gap-3 rounded-2xl border border-bq-garis p-3.5 transition-colors hover:border-bq-biru';
-const kelasJudulBagian = 'block px-1 text-xs font-extrabold uppercase tracking-wider text-bq-redup';
+const kelasJudulBagian = 'block px-1 text-sm font-extrabold text-bq-tinta';
 
-const IKON_NOTIF: Record<Notifikasi['id'], { ikon: typeof Bell; warna: 'hijau' | 'biru' | 'jingga' | 'ungu' }> = {
-  'surat-belum-terkirim': { ikon: PaperPlaneTilt, warna: 'jingga' },
-  'donatur-tanpa-wa': { ikon: WhatsappLogo, warna: 'hijau' },
-  'akun-menunggu': { ikon: UserCirclePlus, warna: 'ungu' },
-  'berkas-lembaga': { ikon: FolderSimple, warna: 'jingga' },
-  'perpus-pengajuan': { ikon: BookBookmark, warna: 'biru' },
-  'perpus-klaim': { ikon: ArrowUUpLeft, warna: 'hijau' },
-  'perpus-cek': { ikon: QrCode, warna: 'ungu' },
-};
-
-/** Halaman Akun (menggantikan laci akun): profil, notifikasi, pindah ruangan, tema, kelola pengguna, keluar. */
-export function HalamanAkun({ room }: { room: Room }) {
-  const { user, roles, rooms, canManageUsers, logout } = useAuth();
+/** Halaman Akun: profil, notifikasi, pasang aplikasi, pengaturan, tema, keluar. */
+export function HalamanAkun() {
+  const { user, roles, rooms, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { daftar, muatUlang } = useNotifikasi();
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
@@ -48,7 +30,6 @@ export function HalamanAkun({ room }: { room: Room }) {
   useEffect(() => { muatUlang(); }, [muatUlang]);
 
   const superadmin = roles.includes('SUPERADMIN');
-  const ruangLain = rooms.filter(r => r !== room);
   const gelap = theme === 'dark';
 
   const handleKeluar = async () => {
@@ -99,7 +80,7 @@ export function HalamanAkun({ room }: { room: Room }) {
                 <span className="truncate">{user?.email}</span>
               </p>
               <span className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${superadmin ? 'bg-emerald-50 text-[#0E9F54] dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-sky-50 text-[#0B5FA5] dark:bg-sky-950/40 dark:text-sky-300'}`}>
-                {roles.map(getRoleLabel).join(' · ')}
+                {roles.map(getRoleLabel).join(', ')}
               </span>
             </div>
           </Kartu>
@@ -113,41 +94,18 @@ export function HalamanAkun({ room }: { room: Room }) {
             {daftar === null ? (
               <div className="h-[72px] animate-pulse rounded-2xl bg-slate-200/60 dark:bg-slate-800/60" />
             ) : daftar.length === 0 ? (
-              <div className="flex items-center gap-3 rounded-2xl border border-dashed border-bq-garis p-3.5">
-                <IkonUbin ikon={CheckCircle} warna="hijau" />
-                <span>
-                  <span className="block text-sm font-bold text-bq-tinta">Semua beres</span>
-                  <span className="block text-xs text-bq-redup">Tidak ada yang perlu ditindaklanjuti.</span>
-                </span>
-              </div>
+              <SemuaBeres className="rounded-2xl border border-dashed border-bq-garis p-3.5" />
             ) : (
               <ul className="space-y-2.5">
-                {daftar.map(n => {
-                  const g = IKON_NOTIF[n.id];
-                  const beda = n.ruang !== 'akun' && n.ruang !== room;
-                  return (
-                    <li key={n.id}>
-                      <Link href={n.href} className={kelasBaris}>
-                        <span className="flex min-w-0 items-center gap-3">
-                          <IkonUbin ikon={g.ikon} warna={g.warna} />
-                          <span className="min-w-0">
-                            <span className="block truncate text-sm font-bold text-bq-tinta">{n.judul}</span>
-                            <span className="block truncate text-xs text-bq-redup">
-                              {beda && <span className="font-semibold">{ROOM_LABEL[n.ruang as Room]} · </span>}{n.sub}
-                            </span>
-                          </span>
-                        </span>
-                        <CaretRight size={16} weight="bold" className="shrink-0 text-bq-redup" aria-hidden="true" />
-                      </Link>
-                    </li>
-                  );
-                })}
+                {daftar.map(n => (
+                  <li key={n.id}><BarisNotifikasi n={n} denganBagian={rooms.length > 1} className="border border-bq-garis p-3.5 hover:border-bq-biru" /></li>
+                ))}
               </ul>
             )}
           </section>
 
           <section aria-labelledby="judul-pengaturan" className="space-y-2.5">
-            <h2 id="judul-pengaturan" className={kelasJudulBagian}>Akses &amp; pengaturan</h2>
+            <h2 id="judul-pengaturan" className={kelasJudulBagian}>Pengaturan</h2>
 
             {statusPasang !== 'tersembunyi' && (
               <div className="rounded-2xl border border-bq-garis p-3.5">
@@ -188,32 +146,6 @@ export function HalamanAkun({ room }: { room: Room }) {
                   </ol>
                 )}
               </div>
-            )}
-
-            {ruangLain.map(r => (
-              <Link key={r} href={ROOM_HOME[r]} className={kelasBaris}>
-                <span className="flex items-center gap-3">
-                  <IkonUbin ikon={RUANG_TAMPILAN[r].ikon} warna={RUANG_TAMPILAN[r].warna} />
-                  <span>
-                    <span className="block text-sm font-bold text-bq-tinta">Pindah ke {ROOM_LABEL[r]}</span>
-                    <span className="block text-xs text-bq-redup">Sekarang di {ROOM_LABEL[room]}</span>
-                  </span>
-                </span>
-                <CaretRight size={16} weight="bold" className="text-bq-redup" aria-hidden="true" />
-              </Link>
-            ))}
-
-            {canManageUsers && (
-              <Link href="/pengguna" className={kelasBaris}>
-                <span className="flex items-center gap-3">
-                  <IkonUbin ikon={IdentificationBadge} warna="ungu" />
-                  <span>
-                    <span className="block text-sm font-bold text-bq-tinta">Kelola pengguna</span>
-                    <span className="block text-xs text-bq-redup">Izinkan email panitia &amp; atur peran</span>
-                  </span>
-                </span>
-                <CaretRight size={16} weight="bold" className="text-bq-redup" aria-hidden="true" />
-              </Link>
             )}
 
             {superadmin && <BarisAi />}

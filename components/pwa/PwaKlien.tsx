@@ -66,7 +66,7 @@ export function PwaKlien() {
         </div>
       )}
       {menunggu && (
-        <div role="status" className="fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 md:bottom-6">
+        <div role="status" className="fixed inset-x-0 bottom-24 z-[60] flex justify-center px-4 lg:bottom-6">
           <div className="animate-halaman flex w-full max-w-sm items-center gap-3 rounded-2xl border border-bq-garis bg-bq-surface p-3 pl-4 shadow-angkat">
             <p className="min-w-0 flex-1 text-sm font-bold text-bq-tinta">Versi baru tersedia</p>
             <button type="button" onClick={perbarui}

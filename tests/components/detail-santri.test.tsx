@@ -33,6 +33,13 @@ describe('DetailSantri', () => {
   });
 });
 
+it('Viewer: berkas tetap bisa dilihat, tanpa Edit dan Lengkapi berkas', () => {
+  const h = renderToStaticMarkup(<DetailSantri santri={santri} bolehUbah={false} />);
+  expect(h).toContain('aria-label="Lihat Kartu Keluarga"');
+  expect(h).not.toContain('/edit');
+  expect(h).not.toContain('Lengkapi berkas');
+});
+
 describe('DetailSantri mode baca (Ruang Lembaga)', () => {
   const h = renderToStaticMarkup(<ModeRuangProvider mode="lembaga"><DetailSantri santri={santri} /></ModeRuangProvider>);
   it('tanpa Edit & Lengkapi berkas, kembali ke direktori Lembaga', () => {

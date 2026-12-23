@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireRoom, authErrorResponse } from '@/lib/auth/session';
 import { ambilStatusBerkas } from '@/lib/db/lembaga-repo';
+import { sudahSantri } from '@/lib/pendaftaran/status';
 import { isTanggalIso } from '@/lib/validation/query';
 import {
   hitungRingkasan, rentangLembaga, PERIODE_LEMBAGA, type PeriodeLembaga,
@@ -22,7 +23,7 @@ export async function GET(req: NextRequest) {
     const hariIni = hariIniParam ? new Date(`${hariIniParam}T00:00:00`) : new Date();
 
     const [santri, donasi, donatur, surat, statusBerkas, berkasLembaga] = await Promise.all([
-      supabase.from('santri').select('id, namaLengkap, jenjang, jenisKelamin, statusSosial'),
+      supabase.from('santri').select('*'),
       supabase.from('donasi').select('donaturId, tanggal, bentuk, nominal, jenis'),
       supabase.from('donatur').select('id', { head: true, count: 'exact' }),
       supabase.from('surat').select('tanggalSurat, terkirimWa'),
@@ -35,7 +36,7 @@ export async function GET(req: NextRequest) {
     const data = hitungRingkasan({
       hariIni,
       periode: rentangLembaga(periode, hariIni),
-      santri: (santri.data ?? []) as BarisSantriRingkas[],
+      santri: ((santri.data ?? []) as BarisSantriRingkas[]).filter(sudahSantri),
       statusBerkas,
       donasi: (donasi.data ?? []) as BarisDonasiRingkas[],
       jumlahDonatur: donatur.count ?? 0,

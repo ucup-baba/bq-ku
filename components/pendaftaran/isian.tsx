@@ -1,0 +1,60 @@
+'use client';
+import { useId } from 'react';
+import { kelasField } from '@/components/ui/kelas';
+
+type Dasar = { nama: string; label: string; galat?: string; petunjuk?: string; opsional?: boolean; className?: string };
+
+function Kepala({ id, label, opsional }: { id?: string; label: string; opsional?: boolean }) {
+  const isi = <>{label}{opsional && <span className="font-normal text-bq-redup"> (boleh kosong)</span>}</>;
+  return id
+    ? <label htmlFor={id} className="block text-sm font-bold text-bq-tinta">{isi}</label>
+    : <legend className="text-sm font-bold text-bq-tinta">{isi}</legend>;
+}
+
+function Kaki({ id, galat, petunjuk }: { id: string; galat?: string; petunjuk?: string }) {
+  if (galat) return <p id={id} role="alert" className="mt-1.5 text-sm font-semibold text-rose-600 dark:text-rose-400">{galat}</p>;
+  return petunjuk ? <p id={id} className="mt-1.5 text-sm text-bq-redup">{petunjuk}</p> : null;
+}
+
+/** Isian teks satu baris (atau beberapa baris bila `baris` diisi). */
+export function Isian({ nama, label, galat, petunjuk, opsional, className, nilai, onUbah, baris, ...rest }: Dasar & {
+  nilai: string; onUbah: (v: string) => void; baris?: number;
+} & Pick<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'inputMode' | 'autoComplete' | 'placeholder' | 'maxLength' | 'max' | 'onBlur'>) {
+  const id = useId();
+  const umum = {
+    id, name: nama, value: nilai, 'aria-invalid': !!galat || undefined, 'aria-describedby': galat || petunjuk ? `${id}-ket` : undefined,
+    className: `${kelasField(galat)} mt-1.5 md:text-base`,
+  };
+  return (
+    <div className={className}>
+      <Kepala id={id} label={label} opsional={opsional} />
+      {baris
+        ? <textarea {...umum} rows={baris} maxLength={500} placeholder={rest.placeholder} autoComplete={rest.autoComplete} onChange={e => onUbah(e.target.value)} />
+        : <input {...umum} {...rest} onChange={e => onUbah(e.target.value)} />}
+      <Kaki id={`${id}-ket`} galat={galat} petunjuk={petunjuk} />
+    </div>
+  );
+}
+
+/** Pilihan tunggal berbentuk kotak besar: semua pilihan terlihat, mudah diketuk. */
+export function Pilihan({ nama, label, galat, petunjuk, opsional, className, nilai, onUbah, opsi, kolom = 'grid-cols-2' }: Dasar & {
+  nilai: string; onUbah: (v: string) => void; opsi: { nilai: string; label: string; ket?: string }[]; kolom?: string;
+}) {
+  const id = useId();
+  return (
+    <fieldset className={className} aria-describedby={galat || petunjuk ? `${id}-ket` : undefined}>
+      <Kepala label={label} opsional={opsional} />
+      <div className={`mt-1.5 grid gap-2 ${kolom}`}>
+        {opsi.map(o => (
+          <label key={o.nilai} className={`tekan flex min-h-12 cursor-pointer flex-col justify-center rounded-2xl border px-4 py-2.5 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-bq-biru ${
+            nilai === o.nilai ? 'border-bq-hijau bg-emerald-50 ring-1 ring-bq-hijau dark:bg-emerald-950/40' : `${galat ? 'border-rose-400' : 'border-bq-garis'} bg-bq-surface hover:border-bq-hijau/60`}`}>
+            <input type="radio" name={nama} value={o.nilai} checked={nilai === o.nilai} onChange={() => onUbah(o.nilai)} className="sr-only" />
+            <span className="text-base font-bold leading-snug">{o.label}</span>
+            {o.ket && <span className="text-sm text-bq-redup">{o.ket}</span>}
+          </label>
+        ))}
+      </div>
+      <Kaki id={`${id}-ket`} galat={galat} petunjuk={petunjuk} />
+    </fieldset>
+  );
+}

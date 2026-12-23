@@ -1,3 +1,4 @@
+import { sudahSantri } from '@/lib/pendaftaran/status';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPaths } from '@/lib/storage/signed';
 import { isPathSuratDonatur } from '@/lib/storage/paths';
@@ -40,7 +41,7 @@ export async function listSantriLembaga(client: SupabaseClient): Promise<Santri[
     ambilStatusBerkas(client),
   ]);
   if (error) throw new Error(`Gagal mengambil daftar santri: ${error.message}`);
-  return lengkapi(client, (data || []) as Santri[], status);
+  return lengkapi(client, ((data || []) as Santri[]).filter(sudahSantri), status);
 }
 
 export async function getSantriLembaga(client: SupabaseClient, id: string): Promise<Santri | null> {
@@ -48,7 +49,7 @@ export async function getSantriLembaga(client: SupabaseClient, id: string): Prom
     client.from('santri').select('*').eq('id', id).maybeSingle(),
     ambilStatusBerkas(client),
   ]);
-  if (error || !data) return null;
+  if (error || !data || !sudahSantri(data as Santri)) return null;
   const [s] = await lengkapi(client, [data as Santri], status);
   return s;
 }

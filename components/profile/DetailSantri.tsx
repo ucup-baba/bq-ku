@@ -14,7 +14,7 @@ import { useModeRuang } from '@/components/ruang/ModeRuang';
 
 type Tab = 'cv' | 'berkas';
 
-export function DetailSantri({ santri }: { santri: Santri }) {
+export function DetailSantri({ santri, bolehUbah = true }: { santri: Santri; bolehUbah?: boolean }) {
   const router = useRouter();
   const mode = useModeRuang();
   const pathname = usePathname();
@@ -29,7 +29,7 @@ export function DetailSantri({ santri }: { santri: Santri }) {
       <div className="print:hidden space-y-3">
         <KepalaHalaman judul={santri.namaLengkap} kembali={{ href: mode.rute.santriDaftar, label: 'Kembali ke direktori' }}
           aksi={<>
-            {!mode.bacaSaja && <TautanUtama href={`/santri/${santri.id}/edit`} ikon={PencilSimple}>Edit</TautanUtama>}
+            {!mode.bacaSaja && bolehUbah && <TautanUtama href={`/santri/${santri.id}/edit`} ikon={PencilSimple}>Edit</TautanUtama>}
             <MenuSantri nama={santri.namaLengkap} />
           </>} />
         {!desktop && (
@@ -41,12 +41,12 @@ export function DetailSantri({ santri }: { santri: Santri }) {
         <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6">
           <SantriPosterCv santri={santri as never} />
           <aside className="sticky top-6 space-y-3 print:hidden" aria-label="Kelengkapan berkas">
-            <TabBerkas santri={santri} />
+            <TabBerkas santri={santri} bolehUbah={bolehUbah} />
           </aside>
         </div>
       ) : (
         <div key={tab} className="animate-halaman">
-          {tab === 'cv' ? <SantriPosterCv santri={santri as never} /> : <TabBerkas santri={santri} />}
+          {tab === 'cv' ? <SantriPosterCv santri={santri as never} /> : <TabBerkas santri={santri} bolehUbah={bolehUbah} />}
         </div>
       )}
     </div>

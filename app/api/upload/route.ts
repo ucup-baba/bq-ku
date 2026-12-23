@@ -116,6 +116,8 @@ export async function POST(req: NextRequest) {
       kategori,
       originalFileName: file.name,
       ext: targetExt,
+      // Dua santri bernama sama tidak boleh saling menimpa berkas.
+      suffix: crypto.randomUUID().slice(0, 8),
     });
 
     const mimeType = isImage ? 'image/webp' : (isPdf ? 'application/pdf' : (file.type || 'application/octet-stream'));

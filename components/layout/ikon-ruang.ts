@@ -1,11 +1,13 @@
-import { BookOpen, HandCoins, Buildings, Books, type Icon } from '@phosphor-icons/react';
+import { BookOpen, HandCoins, Buildings, Books, GearSix, House, type Icon } from '@phosphor-icons/react';
 import type { WarnaUbin } from '@/components/ui/IkonUbin';
-import type { Room } from '@/lib/auth/rooms';
+import type { IdKelompok } from '@/lib/nav/menu';
 
-/** Ikon & warna identitas tiap ruangan (header rail, tombol pindah ruangan). */
-export const RUANG_TAMPILAN: Record<Room, { ikon: Icon; warna: WarnaUbin }> = {
+/** Ikon & warna tetap tiap bagian: sama di sidebar, menu HP, dan kartu beranda. */
+export const RUANG_TAMPILAN: Record<IdKelompok, { ikon: Icon; warna: WarnaUbin }> = {
+  utama: { ikon: House, warna: 'hijau' },
   santri: { ikon: BookOpen, warna: 'hijau' },
   donatur: { ikon: HandCoins, warna: 'biru' },
   lembaga: { ikon: Buildings, warna: 'ungu' },
   perpus: { ikon: Books, warna: 'jingga' },
+  pengaturan: { ikon: GearSix, warna: 'abu' },
 };

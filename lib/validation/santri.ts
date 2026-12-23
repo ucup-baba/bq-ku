@@ -8,7 +8,7 @@ export function normalizeWa(s: string): string {
   return digits.replace(/^\+/, '');
 }
 
-const optionalText = z.string().trim().transform(v => (v === '' ? null : v)).nullable().optional();
+export const optionalText = z.string().trim().transform(v => (v === '' ? null : v)).nullable().optional();
 const digits = (n: number, label: string) =>
   z.string().trim().regex(new RegExp(`^\\d{${n}}$`), `${label} harus ${n} digit angka`);
 const optionalDigits = (n: number, label: string) =>
@@ -20,14 +20,14 @@ const isoDateNotFuture = z.string().trim()
   .refine(v => !Number.isNaN(Date.parse(v)), 'Tanggal tidak valid')
   .refine(v => Date.parse(v) <= Date.now(), 'Tanggal lahir tidak boleh di masa depan');
 
-const kelasCocokJenjang = (d: { jenjang: string; kelas: string }) => {
+export const kelasCocokJenjang = (d: { jenjang: string; kelas: string }) => {
   const n = parseInt(d.kelas, 10);
   if (d.jenjang === 'SMP') return n >= 7 && n <= 9;
   if (d.jenjang === 'SMA' || d.jenjang === 'SMK') return n >= 10 && n <= 12;
   return true; // ALUMNI bebas
 };
 
-const santriBase = z.object({
+export const santriBase = z.object({
   namaLengkap: z.string().trim().min(3, 'Nama lengkap minimal 3 huruf'),
   namaPanggilan: optionalText,
   nik: digits(16, 'NIK'),

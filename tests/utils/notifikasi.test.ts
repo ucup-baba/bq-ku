@@ -46,3 +46,10 @@ describe('notifikasi cek bulanan', () => {
     expect(n.judul).toBe('Cek buku November 2026 belum selesai: 120/232');
   });
 });
+
+describe('notifikasi calon santri', () => {
+  it('menuju halaman Pendaftaran dan tampil paling atas', () => {
+    const [n] = susunNotifikasi({ suratBelumTerkirim: 1, calonBaru: 3 });
+    expect(n).toMatchObject({ id: 'calon-baru', ruang: 'santri', href: '/pendaftaran', jumlah: 3, judul: '3 calon santri menunggu keputusan' });
+  });
+});

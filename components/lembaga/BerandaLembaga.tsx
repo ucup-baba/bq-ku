@@ -35,8 +35,8 @@ function Kerangka() {
   );
 }
 
-/** Beranda Ruang Lembaga: muat ringkasan per periode; data lama tetap tampil saat periode diganti. */
-export function BerandaLembaga({ namaDepan }: { namaDepan?: string }) {
+/** Ringkasan yayasan: muat ringkasan per periode; data lama tetap tampil saat periode diganti. */
+export function BerandaLembaga({ kepala }: { kepala?: { judul: string; sub: string } }) {
   const [periode, setPeriode] = useState<PeriodeLembaga>('bulan-ini');
   const [data, setData] = useState<Ringkasan | null>(null);
   const [galat, setGalat] = useState<string | null>(null);
@@ -62,7 +62,7 @@ export function BerandaLembaga({ namaDepan }: { namaDepan?: string }) {
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <KepalaHalaman judul="Ruang Lembaga" sub={namaDepan ? `Assalamu'alaikum, ${namaDepan}` : "Assalamu'alaikum"} subTampilDiHp />
+      <KepalaHalaman judul={kepala?.judul ?? 'Ringkasan yayasan'} sub={kepala?.sub ?? 'Santri, donasi, dan berkas dalam satu laporan'} subTampilDiHp />
       {galat && (
         <div className="space-y-2">
           <PesanGalat pesan={galat} />

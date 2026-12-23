@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { requireUser, authErrorResponse } from '@/lib/auth/session';
 import { roomsFor } from '@/lib/auth/rooms';
-import { canManageUsers } from '@/lib/auth/roles';
+import { canEditSantri, canManageUsers } from '@/lib/auth/roles';
 import { createAdminSupabase } from '@/lib/supabase/admin';
 import { susunNotifikasi } from '@/lib/notifikasi/jenis';
 import { bukanPeminjam } from '@/lib/perpus/pinjaman';
@@ -14,6 +14,13 @@ export async function GET() {
     const hitung: Parameters<typeof susunNotifikasi>[0] = {};
     const tugas: Promise<void>[] = [];
 
+    if (canEditSantri(user.roles)) {
+      tugas.push((async () => {
+        // Kolom belum ada (migrasi 0020) → abaikan.
+        const { count, error } = await supabase.from('santri').select('id', { head: true, count: 'exact' }).eq('statusPendaftaran', 'CALON');
+        if (!error) hitung.calonBaru = count ?? 0;
+      })());
+    }
     if (roomsFor(user.roles).includes('donatur')) {
       tugas.push((async () => {
         const [surat, tanpaWa] = await Promise.all([

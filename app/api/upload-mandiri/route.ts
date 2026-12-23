@@ -5,6 +5,8 @@ import { createAdminSupabase } from '@/lib/supabase/admin';
 import { uploadToBucket } from '@/lib/storage/upload';
 import { generateStandardizedFileName } from '@/lib/utils/file-naming';
 import { processOcrImage } from '@/lib/ocr/engine';
+import { bucketBerkas } from '@/lib/lembaga/konteks-berkas';
+import { sudahSantri } from '@/lib/pendaftaran/status';
 import { checkNameMatch } from '@/lib/utils/formatters';
 
 // GET: Validate token & return santri information and existing documents
@@ -20,7 +22,7 @@ export async function GET(req: NextRequest) {
 
     const tokenRecord = await getUploadTokenRecord(supabase, token);
     if (!tokenRecord) {
-      return NextResponse.json({ error: 'Tautan upload tidak ditemukan atau tidak valid' }, { status: 404 });
+      return NextResponse.json({ error: 'Tautan ini tidak dikenal. Mungkin tidak tersalin utuh, atau minta tautan baru ke panitia.' }, { status: 404 });
     }
 
     // Check expiry
@@ -31,7 +33,7 @@ export async function GET(req: NextRequest) {
     }
 
     const santri = await getSantriById(supabase, tokenRecord.santriId);
-    if (!santri) {
+    if (!santri || !sudahSantri(santri)) {
       return NextResponse.json({ error: 'Data santri tidak ditemukan' }, { status: 404 });
     }
 
@@ -85,7 +87,7 @@ export async function POST(req: NextRequest) {
     }
 
     const santri = await getSantriById(supabase, tokenRecord.santriId);
-    if (!santri) {
+    if (!santri || !sudahSantri(santri)) {
       return NextResponse.json({ error: 'Data santri tidak ditemukan' }, { status: 404 });
     }
 
@@ -121,6 +123,8 @@ export async function POST(req: NextRequest) {
       kategori,
       originalFileName: file.name,
       ext: targetExt,
+      // Dua santri bernama sama tidak boleh saling menimpa berkas.
+      suffix: crypto.randomUUID().slice(0, 8),
     });
 
     const { storagePath } = await uploadToBucket(supabase, fileName, finalBuffer, uploadMime);
@@ -138,6 +142,7 @@ export async function POST(req: NextRequest) {
       ) {
         const match = checkNameMatch(santri.namaLengkap, ocrResult.data.namaLengkap);
         if (!match.isMatch) {
+          await supabase.storage.from(bucketBerkas()).remove([storagePath]);
           return NextResponse.json({
             error: `Nama pada berkas (${ocrResult.data.namaLengkap}) tidak sesuai dengan nama santri (${santri.namaLengkap}). Mohon periksa kembali berkas yang diunggah.`,
             mismatch: true,

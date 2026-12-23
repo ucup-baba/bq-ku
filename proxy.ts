@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient, type SetAllCookies } from '@supabase/ssr';
 import { isPublicPath } from '@/lib/auth/public-paths';
-import { roomsFor, roomOfPath, pathNetral, ROOM_HOME, ROOM_COOKIE } from '@/lib/auth/rooms';
+import { roomsFor, roomOfPath, pathNetral } from '@/lib/auth/rooms';
 import type { UserRole } from '@/lib/auth/roles';
 import { identitasDari } from '@/lib/auth/identitas';
 import type { Bahasa } from '@/lib/perpus/ddc';
@@ -105,27 +105,13 @@ export async function proxy(request: NextRequest) {
     const rooms = roomsFor(roles);
     const target = roomOfPath(pathname);
 
-    if (rooms.length > 0 && !rooms.includes(target)) {
-      // Punya ruangan, tapi bukan ruangan yang dituju.
+    // Tanpa peran sama sekali (profil belum ada/nonaktif) path santri tetap dilewatkan: halaman
+    // "Akun belum diaktifkan" yang menangani, tanpa putaran redirect.
+    const ditolak = rooms.length > 0 ? !rooms.includes(target) : target !== 'santri';
+    if (ditolak) {
       if (pathname.startsWith('/api/')) {
         return withSessionCookies(NextResponse.json(
-          { error: 'Anda tidak memiliki akses ke ruangan ini', code: 'FORBIDDEN' },
-          { status: 403 },
-        ));
-      }
-      const url = request.nextUrl.clone();
-      url.pathname = ROOM_HOME[rooms[0]];
-      url.search = '';
-      return withSessionCookies(NextResponse.redirect(url));
-    }
-
-    if (rooms.length === 0 && target !== 'santri') {
-      // Tidak punya ruangan sama sekali (profil belum ada/nonaktif/gagal dimuat): ruang santri
-      // tetap dilewatkan (halaman "Akun belum diaktifkan" yang menangani, tanpa loop redirect),
-      // tapi ruang donatur & lembaga tetap ditolak.
-      if (pathname.startsWith('/api/')) {
-        return withSessionCookies(NextResponse.json(
-          { error: 'Anda tidak memiliki akses ke ruangan ini', code: 'FORBIDDEN' },
+          { error: 'Anda tidak memiliki akses ke bagian ini', code: 'FORBIDDEN' },
           { status: 403 },
         ));
       }
@@ -133,15 +119,6 @@ export async function proxy(request: NextRequest) {
       url.pathname = '/';
       url.search = '';
       return withSessionCookies(NextResponse.redirect(url));
-    }
-
-    if (rooms.includes(target)) {
-      response.cookies.set(ROOM_COOKIE, target, {
-        path: '/',
-        maxAge: 60 * 60 * 24 * 30,
-        sameSite: 'lax',
-        secure: process.env.NODE_ENV === 'production',
-      });
     }
   }
 
