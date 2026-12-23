@@ -42,9 +42,9 @@ export function UndangPenggunaModal({ open, onClose, onInvited }: { open: boolea
   };
 
   return (
-    <LembarBawah buka={open} onTutup={onClose} judul="Tambah email yang diizinkan">
+    <LembarBawah buka={open} onTutup={onClose} judul="Tambah pengguna">
       <form onSubmit={submit} className="space-y-4">
-        <p className="text-xs text-bq-redup">Pengguna masuk dengan akun Google beremail ini. Tidak ada email undangan yang dikirim.</p>
+        <p className="text-xs text-bq-redup">Orang ini bisa langsung masuk dengan akun Google beremail tersebut. Undangan tidak dikirim otomatis, jadi kabari sendiri.</p>
         {error && <PesanGalat pesan={error} />}
         <label className="block space-y-1">
           <span className={kelasLabel}>Nama</span>
@@ -61,7 +61,7 @@ export function UndangPenggunaModal({ open, onClose, onInvited }: { open: boolea
           {ALL_ROLES.map(role => (
             <label key={role} className="flex min-h-11 cursor-pointer items-center gap-3">
               <input type="checkbox" checked={roles.includes(role)} onChange={() => toggleRole(role)}
-                className="h-5 w-5 rounded border-slate-300 text-[#0E9F54] focus:ring-2 focus:ring-[#0B5FA5]" />
+                className="h-5 w-5 rounded border-slate-300 text-bq-hijau focus:ring-2 focus:ring-[#0B5FA5]" />
               <span className="text-sm text-bq-tinta">{getRoleLabel(role)}</span>
             </label>
           ))}

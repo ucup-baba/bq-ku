@@ -32,6 +32,8 @@ const config: Config = {
           hijau: token('hijau'),
           biru: token('biru'),
           jingga: token('jingga'),
+          /** Latar tombol & kartu hijau bertulisan putih (kontras 5:1, sama di mode gelap). */
+          tombol: { DEFAULT: token('tombol'), tekan: token('tombol-tekan') },
         },
       },
       fontFamily: {

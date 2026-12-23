@@ -15,7 +15,7 @@ export const OPSI_PERIODE_LEMBAGA: Array<{ value: PeriodeLembaga; label: string;
   { value: 'tahun-ini', label: 'Tahun ini', labelPendek: 'Tahun' },
 ];
 
-/** Kartu utama: satu kalimat ringkasan yayasan yang enak dibacakan saat rapat. */
+/** Kartu utama: tiga angka yayasan yang paling sering ditanyakan saat rapat. */
 export function HeroLembaga({ r, periode, onPeriode, onUnduh, className }: {
   r: Ringkasan; periode: PeriodeLembaga; onPeriode: (p: PeriodeLembaga) => void; onUnduh: () => void; className?: string;
 }) {
@@ -27,22 +27,28 @@ export function HeroLembaga({ r, periode, onPeriode, onUnduh, className }: {
         <DoodleCoretan className="h-8 w-20" />
       </DoodleGambar>
       <div className="relative flex flex-wrap items-center justify-between gap-2">
-        <h2 id="judul-ringkasan" className="text-xs font-bold uppercase tracking-wider text-white/90">{`Ringkasan yayasan · ${labelPeriode(r.periode)}`}</h2>
+        <h2 id="judul-ringkasan" className="text-sm font-bold text-white">{labelPeriode(r.periode)}</h2>
         <div className="flex items-center gap-1">
           <ChipPilihan<PeriodeLembaga> gaya="hero" label="Periode" opsi={OPSI_PERIODE_LEMBAGA} nilai={periode} onPilih={onPeriode} />
           <TombolIkon ikon={DownloadSimple} label="Unduh ringkasan (CSV)" ukuran="sm" varian="polos" onClick={onUnduh}
             className="text-white hover:bg-white/15 hover:text-white" />
         </div>
       </div>
-      <p className="relative mt-4 text-2xl font-black leading-snug tracking-tight md:mt-6 md:text-3xl">
-        {/* Spasi di sekitar pemisah = titik pindah baris; tiap frasa tetap utuh (nowrap). */}
-        <span className="whitespace-nowrap">{`${r.santri.aktif} santri aktif`}</span>
-        {' '}<span aria-hidden="true" className="text-white/50">·</span>{' '}
-        <span className="whitespace-nowrap">{`${rupiahRingkas(r.donasi.totalUang)} donasi`}</span>
-        {' '}<span aria-hidden="true" className="text-white/50">·</span>{' '}
-        <span className="whitespace-nowrap">{perhatian > 0 ? `${perhatian} hal perlu perhatian` : 'semua beres'}</span>
-      </p>
-      {keterangan && <p className="relative mt-auto pt-3 text-xs text-white/90">{keterangan}</p>}
+      <dl className="relative mt-5 grid grid-cols-2 gap-x-4 gap-y-4 md:mt-7">
+        <div className="col-span-2">
+          <dt className="text-sm font-semibold text-white/90">Donasi uang</dt>
+          <dd className="text-4xl font-black tabular-nums tracking-tight md:text-5xl">{rupiahRingkas(r.donasi.totalUang)}</dd>
+          {keterangan && <dd className="mt-0.5 text-xs text-white/90">{keterangan}</dd>}
+        </div>
+        <div>
+          <dt className="text-sm font-semibold text-white/90">Santri aktif</dt>
+          <dd className="text-2xl font-black tabular-nums">{r.santri.aktif}</dd>
+        </div>
+        <div>
+          <dt className="text-sm font-semibold text-white/90">Perlu perhatian</dt>
+          <dd className="text-2xl font-black tabular-nums">{perhatian > 0 ? `${perhatian} hal` : 'Semua beres'}</dd>
+        </div>
+      </dl>
     </section>
   );
 }

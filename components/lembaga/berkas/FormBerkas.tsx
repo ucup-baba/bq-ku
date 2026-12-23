@@ -114,7 +114,7 @@ export function FormBerkas({ m, jenisTerpakai, lihatRahasia, onSelesai }: {
             </label>
           </div>
           <label className="flex items-center gap-2 text-sm text-bq-tinta">
-            <input type="checkbox" checked={selamanya} onChange={e => setSelamanya(e.target.checked)} className="h-4 w-4 accent-[#0E9F54]" />
+            <input type="checkbox" checked={selamanya} onChange={e => setSelamanya(e.target.checked)} className="h-4 w-4 accent-bq-tombol" />
             Berlaku selamanya (mis. akta)
           </label>
           <Galat pesan={fields.berlakuSampai} />

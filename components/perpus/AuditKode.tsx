@@ -5,7 +5,8 @@ import type { Buku } from '@/lib/perpus/tipe';
 import { KELAS_DDC } from '@/lib/perpus/ddc';
 import { KepalaHalaman } from '@/components/ui/KepalaHalaman';
 import { Kartu } from '@/components/ui/Kartu';
-import { TombolUtama, kelasTombolUtama } from '@/components/ui/Tombol';
+import { KeadaanKosong } from '@/components/ui/KeadaanKosong';
+import { TombolLembut, TombolUtama, kelasTombolLembut } from '@/components/ui/Tombol';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { kelasInput } from '@/components/ui/kelas';
 
@@ -14,7 +15,7 @@ const UKURAN_BATCH = 10;
 const SEJALAN = 3;
 
 export function AuditKode() {
-  const [buku, setBuku] = useState<Buku[]>([]);
+  const [buku, setBuku] = useState<Buku[] | null>(null);
   const [pilihan, setPilihan] = useState<Record<string, string>>({});
   const [usulan, setUsulan] = useState<Record<string, Usulan>>({});
   const [centang, setCentang] = useState<Set<string>>(new Set());
@@ -28,6 +29,7 @@ export function AuditKode() {
     setBuku(d.data);
   };
   useEffect(() => { muat(); }, []);
+  const daftar = buku ?? [];
 
   /**
    * Hanya buku yang belum punya usulan; SEJALAN batch dikirim bersamaan. Batch yang gagal (mis. Gemini 503)
@@ -35,7 +37,7 @@ export function AuditKode() {
    */
   const usulkanSemua = async () => {
     setGalat(null);
-    const sisa = buku.filter(b => !usulan[b.id]);
+    const sisa = daftar.filter(b => !usulan[b.id]);
     const batch: Buku[][] = [];
     for (let i = 0; i < sisa.length; i += UKURAN_BATCH) batch.push(sisa.slice(i, i + UKURAN_BATCH));
     let selesai = 0, gagal = 0, berhenti: string | null = null;
@@ -67,7 +69,7 @@ export function AuditKode() {
     if (berhenti) setGalat(berhenti);
     else if (gagal) setGalat(`${gagal} buku belum mendapat usulan (AI sedang sibuk). Tekan "Usulkan" lagi untuk mencoba sisanya.`);
   };
-  const belumDiusulkan = buku.filter(b => !usulan[b.id]).length;
+  const belumDiusulkan = daftar.filter(b => !usulan[b.id]).length;
 
   const terapkan = async () => {
     const items = [...centang].filter(id => pilihan[id]).map(id => ({ id, kelasDdc: pilihan[id] }));
@@ -85,32 +87,42 @@ export function AuditKode() {
 
   return (
     <div className="space-y-4">
-      <KepalaHalaman judul="Audit kode" sub={`${buku.length} buku perlu dipindah ke DDC baku`} subTampilDiHp
-        aksi={/* <a> biasa: next/link akan mem-prefetch rute API */
-          <div className="flex gap-2">
-            <a href="/api/perpus/label" download className={kelasTombolUtama}><DownloadSimple size={18} weight="bold" aria-hidden /> Label CSV</a>
-            <a href="/api/perpus/label?format=pdf" download className={kelasTombolUtama}><DownloadSimple size={18} weight="bold" aria-hidden /> Label PDF</a>
-          </div>} />
-      <div className="flex flex-wrap gap-2">
-        <TombolUtama ikon={Sparkle} onClick={usulkanSemua} disabled={!!progres || !belumDiusulkan}>
-          {belumDiusulkan === buku.length ? 'Usulkan semua (AI)' : `Usulkan ${belumDiusulkan} sisanya (AI)`}
-        </TombolUtama>
-        <TombolUtama ikon={CheckCircle} onClick={terapkan} disabled={!!progres || !centang.size}>Terapkan {centang.size} terpilih</TombolUtama>
-        {progres && <span className="self-center text-sm text-bq-redup">{progres}</span>}
-      </div>
-      <p className="text-xs text-bq-redup">Usulan dengan keyakinan ≥ 80% otomatis dicentang. Periksa sisanya satu per satu.</p>
+      <KepalaHalaman judul="Audit kode" sub={buku ? `${buku.length} buku perlu dipindah ke kode DDC baku` : 'Memuat daftar buku…'} subTampilDiHp aksiTurun
+        aksi={/* <a> biasa: next/link akan mem-prefetch rute API */ <>
+          <a href="/api/perpus/label?format=pdf" download className={kelasTombolLembut}><DownloadSimple size={18} weight="bold" aria-hidden /> Label PDF</a>
+          <a href="/api/perpus/label" download className={kelasTombolLembut}><DownloadSimple size={18} weight="bold" aria-hidden /> Label CSV</a>
+        </>} />
+      {buku?.length === 0 && !galat && (
+        <KeadaanKosong ikon={CheckCircle} warna="hijau" doodle="bintang" judul="Semua kode buku sudah baku">
+          Label siap diunduh lewat tombol di atas. Buku baru yang kodenya belum baku akan muncul di sini.
+        </KeadaanKosong>
+      )}
+      {daftar.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {belumDiusulkan > 0 && (
+              <TombolLembut ikon={Sparkle} onClick={usulkanSemua} disabled={!!progres}>
+                {belumDiusulkan === daftar.length ? 'Usulkan kode dengan AI' : `Usulkan ${belumDiusulkan} sisanya`}
+              </TombolLembut>
+            )}
+            <TombolUtama ikon={CheckCircle} onClick={terapkan} disabled={!!progres || !centang.size}>{centang.size ? `Terapkan ${centang.size} buku` : 'Terapkan'}</TombolUtama>
+            {progres && <span role="status" className="text-sm text-bq-redup">{progres}</span>}
+          </div>
+          <p className="text-xs text-bq-redup">Usulan dengan keyakinan 80% ke atas dicentang otomatis. Periksa sisanya satu per satu.</p>
+        </div>
+      )}
       {galat && <PesanGalat pesan={galat} />}
       <div className="space-y-2">
-        {buku.map(b => (
+        {daftar.map(b => (
           <Kartu key={b.id} className="p-3 space-y-2">
-            <div className="flex items-start gap-3">
-              <input type="checkbox" className="mt-1" checked={centang.has(b.id)} onChange={e => ubahCentang(b.id, e.target.checked)} aria-label={`Pilih ${b.judul}`} />
+            <label className="flex cursor-pointer items-start gap-3">
+              <input type="checkbox" className="mt-0.5 h-5 w-5 shrink-0 accent-bq-tombol" checked={centang.has(b.id)} onChange={e => ubahCentang(b.id, e.target.checked)} aria-label={`Pilih ${b.judul}`} />
               <div className="min-w-0 flex-1">
                 <p className="font-bold text-bq-tinta">{b.judul}</p>
-                <p className="text-xs text-bq-redup">{b.penulis || '—'} · lama: <span className="font-mono">{b.nomorPanggilLama || '—'}</span>{b.catatanAudit ? ` · ${b.catatanAudit}` : ''}</p>
+                <p className="text-xs text-bq-redup">{b.penulis || 'Penulis belum diisi'} · kode lama: <span className="font-mono">{b.nomorPanggilLama || 'tidak ada'}</span>{b.catatanAudit ? ` · ${b.catatanAudit}` : ''}</p>
                 {usulan[b.id] && <p className="text-xs text-bq-redup">AI: {usulan[b.id].alasan} ({Math.round(usulan[b.id].yakin * 100)}%)</p>}
               </div>
-            </div>
+            </label>
             <select className={kelasInput} value={pilihan[b.id] ?? ''} aria-label={`Kelas ${b.judul}`}
               onChange={e => { setPilihan(p => ({ ...p, [b.id]: e.target.value })); ubahCentang(b.id, !!e.target.value); }}>
               <option value="">Pilih kelas…</option>

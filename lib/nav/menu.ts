@@ -6,6 +6,8 @@ export type KunciIkon = 'beranda' | 'ringkasan' | 'donatur' | 'surat' | 'direkto
   | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek';
 export type ItemMenu = {
   href: string; label: string; ikon: KunciIkon;
+  /** Nama pendek di bar bawah HP (maks. ±9 huruf). */
+  pendek?: string;
   /** Halaman penanda fitur yang belum jadi. */
   segera?: boolean;
 };
@@ -14,13 +16,13 @@ export type KelompokMenu = { id: IdKelompok; label: string; item: ItemMenu[] };
 export type AksiCepat = { href: string; label: string; sub: string; ikon: KunciIkon; ruang: Room };
 
 export const BERANDA: ItemMenu = { href: '/', label: 'Beranda', ikon: 'beranda' };
-const DIREKTORI: ItemMenu = { href: '/santri', label: 'Data santri', ikon: 'direktori' };
-const PENDAFTARAN: ItemMenu = { href: '/pendaftaran', label: 'Pendaftaran', ikon: 'pendaftaran' };
+const DIREKTORI: ItemMenu = { href: '/santri', label: 'Data santri', pendek: 'Santri', ikon: 'direktori' };
+const PENDAFTARAN: ItemMenu = { href: '/pendaftaran', label: 'Pendaftaran', pendek: 'Calon', ikon: 'pendaftaran' };
 const SURAT_SANTRI: ItemMenu = { href: '/surat', label: 'Surat santri', ikon: 'surat', segera: true };
 
 const RINGKASAN_DONATUR: ItemMenu = { href: '/donatur', label: 'Ringkasan donasi', ikon: 'ringkasan' };
-const DAFTAR_DONATUR: ItemMenu = { href: '/donatur/daftar', label: 'Daftar donatur', ikon: 'donatur' };
-const SURAT_DONATUR: ItemMenu = { href: '/donatur/surat', label: 'Surat donatur', ikon: 'surat' };
+const DAFTAR_DONATUR: ItemMenu = { href: '/donatur/daftar', label: 'Daftar donatur', pendek: 'Donatur', ikon: 'donatur' };
+const SURAT_DONATUR: ItemMenu = { href: '/donatur/surat', label: 'Surat donatur', pendek: 'Surat', ikon: 'surat' };
 
 const RINGKASAN_PERPUS: ItemMenu = { href: '/perpus', label: 'Ringkasan perpus', ikon: 'ringkasan' };
 const PINJAMAN: ItemMenu = { href: '/perpus/pinjaman', label: 'Pinjaman', ikon: 'pinjaman' };
@@ -36,7 +38,7 @@ const RINGKASAN_LEMBAGA: ItemMenu = { href: '/lembaga', label: 'Ringkasan yayasa
 const SANTRI_LEMBAGA: ItemMenu = { href: '/lembaga/santri', label: 'Santri', ikon: 'direktori' };
 const DONATUR_LEMBAGA: ItemMenu = { href: '/lembaga/donatur', label: 'Donatur', ikon: 'donatur' };
 const SURAT_LEMBAGA: ItemMenu = { href: '/lembaga/surat', label: 'Surat', ikon: 'surat' };
-const BERKAS_LEMBAGA: ItemMenu = { href: '/lembaga/berkas', label: 'Berkas lembaga', ikon: 'folder' };
+const BERKAS_LEMBAGA: ItemMenu = { href: '/lembaga/berkas', label: 'Berkas lembaga', pendek: 'Berkas', ikon: 'folder' };
 const KEUANGAN: ItemMenu = { href: '/lembaga/keuangan', label: 'Keuangan', ikon: 'keuangan', segera: true };
 
 const PENGGUNA: ItemMenu = { href: '/pengguna', label: 'Pengguna & peran', ikon: 'pengguna' };

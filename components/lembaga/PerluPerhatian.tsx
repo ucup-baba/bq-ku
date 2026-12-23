@@ -33,8 +33,8 @@ export function PerluPerhatian({ r, className }: { r: Ringkasan; className?: str
               <Link href={d.href} className={kelasBaris}>
                 <IkonUbin ikon={IKON[d.id].ikon} warna={IKON[d.id].warna} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-bold text-bq-tinta">{d.judul}</span>
-                  <span className="block truncate text-xs text-bq-redup">{d.sub}</span>
+                  <span className="block text-sm font-bold leading-snug text-bq-tinta">{d.judul}</span>
+                  <span className="block text-xs leading-snug text-bq-redup">{d.sub}</span>
                 </span>
                 <CaretRight size={16} weight="bold" className="shrink-0 text-bq-redup" aria-hidden="true" />
               </Link>

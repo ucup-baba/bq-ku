@@ -32,7 +32,7 @@ describe('notifikasi perpus', () => {
     const n = susunNotifikasi({ perpusPengajuan: 2, perpusKlaim: 1 });
     expect(n.map(x => x.id)).toEqual(['perpus-pengajuan', 'perpus-klaim']);
     expect(n[0]).toMatchObject({ ruang: 'perpus', href: '/perpus', judul: '2 pengajuan pinjaman baru' });
-    expect(n[1]).toMatchObject({ ruang: 'perpus', href: '/perpus', judul: '1 klaim pengembalian menunggu verifikasi' });
+    expect(n[1]).toMatchObject({ ruang: 'perpus', href: '/perpus', judul: '1 pengembalian buku perlu dicek' });
   });
 });
 

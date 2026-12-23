@@ -26,7 +26,7 @@ export function BarisNotifikasi({ n, denganBagian, className }: { n: Notifikasi;
       <IkonUbin ikon={g.ikon} warna={g.warna} />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-bold leading-snug text-bq-tinta">{n.judul}</span>
-        <span className="block truncate text-xs text-bq-redup">
+        <span className="block text-xs leading-snug text-bq-redup">
           {denganBagian && n.ruang !== 'akun' && <span className="font-semibold">{ROOM_LABEL[n.ruang]}: </span>}{n.sub}
         </span>
       </span>

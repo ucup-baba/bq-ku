@@ -22,10 +22,10 @@ describe('statistikDonatur', () => {
 
 describe('ringkasDonatur', () => {
   it('uang: total rupiah · jumlah donasi · tanggal terakhir', () => {
-    expect(ringkasDonatur(daftar[0])).toBe('Rp 750.000 · 2 donasi · 20 September 2026');
+    expect(ringkasDonatur(daftar[0])).toBe('Rp 750.000 dari 2 donasi, terakhir 20 Sep 2026');
   });
   it('hanya barang', () => {
-    expect(ringkasDonatur(daftar[1])).toBe('Donasi barang · 1 donasi · 10 Juli 2026');
+    expect(ringkasDonatur(daftar[1])).toBe('Donasi barang dari 1 donasi, terakhir 10 Jul 2026');
   });
   it('belum ada donasi', () => {
     expect(ringkasDonatur(daftar[2])).toBe('Belum ada donasi');

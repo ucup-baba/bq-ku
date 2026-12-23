@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { Check, MagnifyingGlassPlus, SpinnerGap, X, FilePdf } from '@phosphor-icons/react';
+import { Check, MagnifyingGlassPlus, SpinnerGap } from '@phosphor-icons/react';
+import { TombolLembut, TombolUtama } from '@/components/ui/Tombol';
 import { bukaPdf, gambarHalaman } from '@/lib/pdf/pdfjs-klien';
 import { ambilHalamanPdf, namaBerkasTerpilih } from '@/lib/pdf/halaman';
 
@@ -78,7 +79,7 @@ export function PilihHalamanPdf({ berkas, onBatal, onSelesai }: {
     return (
       <div className="space-y-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
         <p>{galat}</p>
-        <button type="button" onClick={onBatal} className="font-bold underline">Kembali</button>
+        <TombolLembut onClick={onBatal}>Kembali</TombolLembut>
       </div>
     );
   }
@@ -91,87 +92,73 @@ export function PilihHalamanPdf({ berkas, onBatal, onSelesai }: {
     );
   }
 
+  if (besar) {
+    const aktif = dipilih.has(besar.nomor);
+    return (
+      <div className="space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-sm font-bold text-bq-tinta">Halaman {besar.nomor} dari {total}</p>
+          <div className="flex gap-2">
+            <TombolLembut onClick={() => ubah(besar.nomor)} aria-pressed={aktif}>{aktif ? 'Jangan pakai' : 'Pakai halaman ini'}</TombolLembut>
+            <TombolUtama onClick={() => setBesar(null)}>Kembali</TombolUtama>
+          </div>
+        </div>
+        {besar.url
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={besar.url} alt={`Halaman ${besar.nomor}`} className="block h-auto w-full rounded-xl border border-bq-garis" />
+          : <span className="flex aspect-[3/4] items-center justify-center"><SpinnerGap size={28} className="animate-spin text-bq-redup" aria-hidden="true" /></span>}
+      </div>
+    );
+  }
+
   return (
-    <div className="relative space-y-3">
-      <div className="flex items-start gap-2">
-        <FilePdf size={20} weight="duotone" className="mt-0.5 shrink-0 text-teal-600" aria-hidden="true" />
-        <div className="min-w-0">
-          <h4 className="text-sm font-extrabold text-bq-tinta">Pilih halaman yang dipindai</h4>
-          <p className="truncate text-xs text-bq-redup" title={berkas.name}>{berkas.name}</p>
+    <div className="space-y-3">
+      <div>
+        <h4 className="text-sm font-bold text-bq-tinta">Halaman mana yang dipindai?</h4>
+        <p className="truncate text-xs text-bq-redup" title={berkas.name}>{berkas.name}</p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p className="text-bq-tinta" aria-live="polite"><b>{dipilih.size}</b> dari {total} halaman dipilih</p>
+        <div className="flex gap-1 font-bold">
+          <button type="button" onClick={() => setDipilih(new Set(semua))} className="min-h-10 rounded-xl px-2 text-bq-biru hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru">Pilih semua</button>
+          <button type="button" onClick={() => setDipilih(new Set())} className="min-h-10 rounded-xl px-2 text-bq-redup hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru">Kosongkan</button>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <p className="font-bold text-bq-tinta" aria-live="polite">
-          {dipilih.size} dari {total} halaman · {dipilih.size} pindai AI
-        </p>
-        <div className="flex gap-3 font-bold">
-          <button type="button" onClick={() => setDipilih(new Set(semua))} className="text-teal-700 hover:underline dark:text-teal-300">Pilih semua</button>
-          <button type="button" onClick={() => setDipilih(new Set())} className="text-bq-redup hover:underline">Kosongkan</button>
-        </div>
-      </div>
-
-      <ul className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {semua.map(n => {
           const aktif = dipilih.has(n);
           return (
             <li key={n} className="relative">
               <button type="button" onClick={() => ubah(n)} aria-pressed={aktif} aria-label={`Halaman ${n}${aktif ? ', dipilih' : ''}`}
-                className={`block w-full overflow-hidden rounded-xl border-2 bg-white transition ${aktif ? 'border-teal-500 shadow-sm' : 'border-bq-garis opacity-50 grayscale'}`}>
+                className={`block w-full overflow-hidden rounded-xl border-2 bg-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru ${aktif ? 'border-bq-tombol' : 'border-bq-garis opacity-60 grayscale'}`}>
                 {gambar[n]
                   // eslint-disable-next-line @next/next/no-img-element
                   ? <img src={gambar[n]} alt="" className="block h-auto w-full" />
                   : <span className="flex aspect-[3/4] items-center justify-center"><SpinnerGap size={18} className="animate-spin text-bq-redup" aria-hidden="true" /></span>}
-                <span className="absolute bottom-1.5 left-1.5 rounded-md bg-black/60 px-1.5 py-0.5 text-[11px] font-bold text-white">Hal {n}</span>
-                <span className={`absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-full border-2 ${aktif ? 'border-teal-500 bg-teal-500 text-white' : 'border-white bg-white/80 text-transparent'}`} aria-hidden="true">
-                  <Check size={14} weight="bold" />
+                <span className="absolute bottom-2 left-2 rounded-md bg-black/70 px-1.5 py-0.5 text-xs font-bold text-white">Hal {n}</span>
+                <span className={`absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-full border-2 ${aktif ? 'border-white bg-bq-tombol text-white' : 'border-slate-400 bg-white text-transparent'}`} aria-hidden="true">
+                  <Check size={16} weight="bold" />
                 </span>
               </button>
               <button type="button" onClick={() => perbesar(n)} aria-label={`Perbesar halaman ${n}`}
-                className="absolute left-1.5 top-1.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/55 text-white hover:bg-black/75">
-                <MagnifyingGlassPlus size={15} weight="bold" aria-hidden="true" />
+                className="absolute bottom-1.5 right-1.5 flex h-10 w-10 items-center justify-center rounded-full bg-black/70 text-white hover:bg-black/85 focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru">
+                <MagnifyingGlassPlus size={18} weight="bold" aria-hidden="true" />
               </button>
             </li>
           );
         })}
       </ul>
 
-      {galat && <p className="text-xs font-semibold text-rose-600">{galat}</p>}
+      {galat && <p role="alert" className="text-sm font-semibold text-rose-600 dark:text-rose-400">{galat}</p>}
 
-      <div className="flex flex-wrap justify-end gap-2 pt-1">
-        <button type="button" onClick={onBatal} disabled={menyusun}
-          className="rounded-2xl border border-bq-garis px-4 py-2.5 text-xs font-bold text-bq-redup hover:bg-slate-100 dark:hover:bg-slate-800">
-          Batal, jangan pakai PDF ini
-        </button>
-        <button type="button" onClick={lanjut} disabled={dipilih.size === 0 || menyusun}
-          className="inline-flex items-center gap-2 rounded-2xl bg-teal-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-teal-700 disabled:cursor-not-allowed disabled:opacity-50">
-          {menyusun && <SpinnerGap size={14} className="animate-spin" aria-hidden="true" />}
-          Pakai {dipilih.size} halaman
-        </button>
+      <div className="sticky bottom-0 -mb-2 flex gap-2 bg-bq-surface pb-2 pt-3">
+        <TombolLembut onClick={onBatal} disabled={menyusun}>Batal</TombolLembut>
+        <TombolUtama onClick={lanjut} disabled={dipilih.size === 0 || menyusun} className="flex-1">
+          {menyusun ? 'Menyiapkan…' : dipilih.size === 0 ? 'Pilih halaman dulu' : `Pakai ${dipilih.size} halaman`}
+        </TombolUtama>
       </div>
-
-      {besar && (
-        <div className="fixed inset-0 z-[70] flex flex-col bg-black/85 p-3" role="dialog" aria-modal="true" aria-label={`Halaman ${besar.nomor}`}>
-          <div className="flex items-center justify-between gap-2 pb-2 text-white">
-            <span className="text-sm font-bold">Halaman {besar.nomor} dari {total}</span>
-            <div className="flex items-center gap-2">
-              <button type="button" onClick={() => ubah(besar.nomor)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold ${dipilih.has(besar.nomor) ? 'bg-teal-500 text-white' : 'bg-white/15 text-white'}`}>
-                {dipilih.has(besar.nomor) ? '✓ Dipilih' : 'Pilih halaman ini'}
-              </button>
-              <button type="button" onClick={() => setBesar(null)} aria-label="Tutup" className="rounded-full bg-white/15 p-1.5 hover:bg-white/25">
-                <X size={18} weight="bold" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-          <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto">
-            {besar.url
-              // eslint-disable-next-line @next/next/no-img-element
-              ? <img src={besar.url} alt={`Halaman ${besar.nomor}`} className="max-h-full max-w-full object-contain" />
-              : <SpinnerGap size={28} className="animate-spin text-white" aria-hidden="true" />}
-          </div>
-        </div>
-      )}
     </div>
   );
 }

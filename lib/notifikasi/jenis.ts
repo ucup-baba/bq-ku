@@ -32,7 +32,7 @@ export function susunNotifikasi(h: { calonBaru?: number; suratBelumTerkirim?: nu
   });
   if (h.berkasLembaga) out.push({
     id: 'berkas-lembaga', ruang: 'lembaga', jumlah: h.berkasLembaga,
-    judul: `${h.berkasLembaga} berkas lembaga perlu diperpanjang`, sub: 'Masa berlaku ≤ 90 hari atau sudah lewat',
+    judul: `${h.berkasLembaga} berkas lembaga perlu diperpanjang`, sub: 'Habis dalam 90 hari atau sudah lewat',
     href: '/lembaga/berkas',
   });
   if (h.suratBelumTerkirim) out.push({
@@ -47,12 +47,12 @@ export function susunNotifikasi(h: { calonBaru?: number; suratBelumTerkirim?: nu
   });
   if (h.perpusPengajuan) out.push({
     id: 'perpus-pengajuan', ruang: 'perpus', jumlah: h.perpusPengajuan,
-    judul: `${h.perpusPengajuan} pengajuan pinjaman baru`, sub: 'ACC atau tolak di antrian',
+    judul: `${h.perpusPengajuan} pengajuan pinjaman baru`, sub: 'Setujui atau tolak',
     href: '/perpus',
   });
   if (h.perpusKlaim) out.push({
     id: 'perpus-klaim', ruang: 'perpus', jumlah: h.perpusKlaim,
-    judul: `${h.perpusKlaim} klaim pengembalian menunggu verifikasi`, sub: 'Periksa bukunya lalu verifikasi',
+    judul: `${h.perpusKlaim} pengembalian buku perlu dicek`, sub: 'Pastikan bukunya sudah diterima',
     href: '/perpus',
   });
   if (h.perpusCek) out.push({
@@ -60,7 +60,7 @@ export function susunNotifikasi(h: { calonBaru?: number; suratBelumTerkirim?: nu
     judul: h.perpusCek.dicek === null
       ? `Cek buku ${h.perpusCek.label} belum dimulai`
       : `Cek buku ${h.perpusCek.label} belum selesai: ${h.perpusCek.dicek}/${h.perpusCek.total ?? 0}`,
-    sub: 'Stok opname bulanan buku di rak', href: '/perpus/cek',
+    sub: 'Cocokkan buku di rak', href: '/perpus/cek',
   });
   if (h.akunMenunggu) out.push({
     id: 'akun-menunggu', ruang: 'akun', jumlah: h.akunMenunggu,

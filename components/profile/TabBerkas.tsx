@@ -11,7 +11,7 @@ import type { SantriDocument } from '@/lib/db/santri-repo';
 import { useModeRuang } from '@/components/ruang/ModeRuang';
 
 const STATUS: Record<string, { label: string; warna: WarnaUbin; teks: string }> = {
-  VERIFIED: { label: 'Terverifikasi', warna: 'hijau', teks: 'text-[#0E9F54]' },
+  VERIFIED: { label: 'Terverifikasi', warna: 'hijau', teks: 'text-bq-hijau' },
   PENDING: { label: 'Menunggu verifikasi', warna: 'biru', teks: 'text-bq-biru' },
   NEED_FIX: { label: 'Perlu perbaikan', warna: 'jingga', teks: 'text-bq-jingga' },
   REJECTED: { label: 'Ditolak', warna: 'abu', teks: 'text-rose-600' },

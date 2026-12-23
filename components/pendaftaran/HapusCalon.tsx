@@ -23,7 +23,7 @@ export function HapusCalon({ id, nama, nomor }: { id: string; nama: string; nomo
   };
   return (
     <>
-      <button type="button" onClick={() => setBuka(true)} className="tekan inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-sm font-bold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40">
+      <button type="button" onClick={() => setBuka(true)} className="tekan inline-flex h-11 items-center gap-2 rounded-2xl px-4 text-sm font-bold text-rose-700 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40">
         <Trash size={18} aria-hidden="true" /> Hapus pendaftaran ini
       </button>
       <LembarBawah buka={buka} onTutup={tutup} judul="Hapus pendaftaran ini?">

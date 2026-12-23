@@ -11,9 +11,11 @@
     --bq-garis: 228 235 224;
     --bq-tinta: 21 42 38;
     --bq-redup: 91 107 102;
-    --bq-hijau: 14 159 84;
+    --bq-hijau: 10 127 67;
     --bq-biru: 11 95 165;
-    --bq-jingga: 234 88 12;
+    --bq-jingga: 194 65 12;
+    --bq-tombol: 10 127 67;
+    --bq-tombol-tekan: 8 104 55;
   }
 
   /* Kontrol bawaan browser (scrollbar, ikon kalender, select) ikut gelap. */

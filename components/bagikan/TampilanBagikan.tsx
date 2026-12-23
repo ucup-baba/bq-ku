@@ -69,7 +69,7 @@ export function DaftarBerkasPublik({ token, t }: { token: string; t: TautanPubli
           ))}
         </ul>
         {berkas.length > 1 && (
-          <a href={`${dasar}/unduh-semua`} className="tekan flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-[#0E9F54] text-sm font-bold text-white hover:bg-[#0c8a49]">
+          <a href={`${dasar}/unduh-semua`} className="tekan flex h-11 w-full items-center justify-center gap-2 rounded-2xl bg-bq-tombol text-sm font-bold text-white hover:bg-bq-tombol-tekan">
             <FileZip size={18} weight="bold" aria-hidden="true" /> Unduh semua (ZIP)
           </a>
         )}

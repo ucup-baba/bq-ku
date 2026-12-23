@@ -19,7 +19,7 @@ function Saklar({ label, sub, nilai, onUbah }: { label: string; sub: string; nil
         <span className="block text-sm font-bold text-bq-tinta">{label}</span>
         <span className="block text-xs text-bq-redup">{sub}</span>
       </span>
-      <input type="checkbox" role="switch" checked={nilai} onChange={e => onUbah(e.target.checked)} className="h-5 w-5 accent-[#0E9F54]" />
+      <input type="checkbox" role="switch" checked={nilai} onChange={e => onUbah(e.target.checked)} className="h-5 w-5 accent-bq-tombol" />
     </label>
   );
 }
@@ -105,7 +105,7 @@ export function FormTautan({ berkas, onSelesai }: { berkas: BerkasDenganVersi[];
             {bisaDibagikan.map(b => (
               <li key={b.id}>
                 <label className="flex cursor-pointer items-center gap-2 rounded-xl p-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800/60">
-                  <input type="checkbox" checked={dipilih.has(b.id)} onChange={() => alih(b.id)} className="h-4 w-4 accent-[#0E9F54]" />
+                  <input type="checkbox" checked={dipilih.has(b.id)} onChange={() => alih(b.id)} className="h-4 w-4 accent-bq-tombol" />
                   <span className="font-bold text-bq-tinta">{label(b)}</span>
                   {b.nomorDokumen && <span className="truncate text-xs text-bq-redup">{b.nomorDokumen}</span>}
                 </label>
@@ -113,7 +113,7 @@ export function FormTautan({ berkas, onSelesai }: { berkas: BerkasDenganVersi[];
             ))}
           </ul>
         )}
-        <p className="text-[11px] text-bq-redup">Cap dan tanda tangan tidak bisa dibagikan.</p>
+        <p className="text-xs text-bq-redup">Cap dan tanda tangan tidak bisa dibagikan.</p>
       </fieldset>
       <label className="block space-y-1">
         <span className={kelasLabel}>Penerima</span>

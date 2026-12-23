@@ -75,7 +75,7 @@ function KelompokCiut({ k, urutan, aktif, ...menu }: PropsMenu & { k: KelompokMe
       <button type="button" aria-label={k.label} aria-expanded={buka} aria-haspopup="true" onClick={() => setBuka(true)}
         className={`relative flex h-12 w-12 items-center justify-center rounded-2xl transition-colors ${FOKUS} ${aktif ? AKTIF : DIAM}`}>
         <IkonUbin ikon={r.ikon} warna={r.warna} ukuran="sm" />
-        <Lencana jumlah={jumlah} className="absolute right-0 top-0 h-4 min-w-4 px-1 text-[10px] ring-2 ring-bq-surface" />
+        <Lencana jumlah={jumlah} className="absolute right-0 top-0 h-[18px] min-w-[18px] px-1 ring-2 ring-bq-surface" />
       </button>
       {buka && (
         <div className="absolute left-full z-10 pl-4" style={{ top: `min(0px, calc(100dvh - ${atas + tinggi + 12}px))` }}>
@@ -107,6 +107,15 @@ export function Sidebar({ ciutAwal = false }: { ciutAwal?: boolean }) {
   const menu: PropsMenu = { path, tugas: href => jumlahTugas(href, daftar, roles) };
   const beranda = utama.item[0];
   const diAkun = path === '/akun';
+  // Menu yang sedang dibuka selalu terlihat, juga bila letaknya di bawah batas gulir.
+  const gulir = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const w = gulir.current, a = w?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!w || !a || ciut) return;
+    const lewat = a.getBoundingClientRect().bottom - w.getBoundingClientRect().bottom + 16;
+    const kurang = a.getBoundingClientRect().top - w.getBoundingClientRect().top - 16;
+    if (lewat > 0) w.scrollTop += lewat; else if (kurang < 0) w.scrollTop += kurang;
+  }, [path, ciut, lipat]);
 
   const ubahCiut = () => {
     const baru = !ciut;
@@ -133,7 +142,7 @@ export function Sidebar({ ciutAwal = false }: { ciutAwal?: boolean }) {
           )}
         </Link>
 
-        <div className={`min-h-0 flex-1 px-3 py-3 ${ciut ? 'flex flex-col gap-1' : 'space-y-1 scrollbar-tipis overflow-y-auto'}`}>
+        <div ref={gulir} className={`min-h-0 flex-1 px-3 py-3 ${ciut ? 'flex flex-col gap-1' : 'space-y-1 scrollbar-tipis overflow-y-auto'}`}>
           <Link href="/" aria-label={ciut ? beranda.label : undefined} title={ciut ? beranda.label : undefined}
             aria-current={path === '/' ? 'page' : undefined}
             className={`flex shrink-0 items-center gap-3 rounded-2xl transition-colors ${FOKUS} ${ciut ? 'h-12 w-12 justify-center' : 'h-11 px-1.5'} ${path === '/' ? AKTIF : DIAM}`}>
@@ -153,7 +162,7 @@ export function Sidebar({ ciutAwal = false }: { ciutAwal?: boolean }) {
             className={`flex min-w-0 items-center gap-3 rounded-2xl transition-colors ${FOKUS} ${ciut ? 'h-12 w-12 justify-center' : 'h-12 flex-1 px-1.5'} ${diAkun ? AKTIF : DIAM}`}>
             <span aria-hidden="true" className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0B5FA5] text-sm font-extrabold text-white">
               {user?.nama?.trim().charAt(0).toUpperCase() || 'A'}
-              <Lencana jumlah={total} className="absolute -right-1.5 -top-1.5 h-4 min-w-4 px-1 text-[10px] ring-2 ring-bq-surface" />
+              <Lencana jumlah={total} className="absolute -right-1.5 -top-1.5 h-[18px] min-w-[18px] px-1 ring-2 ring-bq-surface" />
             </span>
             {!ciut && (
               <span className="min-w-0 leading-tight">

@@ -17,7 +17,7 @@ describe('DaftarSurat', () => {
   it('status awal dari ?status=BELUM', () => {
     expect(h).toMatch(/aria-pressed="true"[^>]*>.*Belum/);
   });
-  it('Buat Surat hanya tampil di desktop, tanpa teks "+"', () => {
+  it('Buat surat hanya tampil di desktop, tanpa teks "+"', () => {
     expect(h).toContain('hidden md:inline-flex');
     expect(h).not.toContain('+ Surat');
   });
@@ -25,8 +25,8 @@ describe('DaftarSurat', () => {
 
 describe('DaftarSurat mode baca', () => {
   const h = renderToStaticMarkup(<ModeRuangProvider mode="lembaga"><DaftarSurat /></ModeRuangProvider>);
-  it('tanpa Buat Surat & saklar otomatis tandai', () => {
-    expect(h).not.toContain('Buat Surat');
-    expect(h).not.toContain('Otomatis tandai WA');
+  it('tanpa Buat surat & saklar otomatis tandai', () => {
+    expect(h).not.toContain('Buat surat');
+    expect(h).not.toContain('Tandai otomatis');
   });
 });

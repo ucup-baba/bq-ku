@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowClockwise, WhatsappLogo, MapPin, NotePencil, HandCoins, Package, Plus } from '@phosphor-icons/react/dist/ssr';
+import { WhatsappLogo, MapPin, NotePencil, HandCoins, Package, Plus } from '@phosphor-icons/react/dist/ssr';
 import type { Donatur, Donasi } from '@/lib/db/donatur-repo';
 import { labelSapaan } from '@/lib/surat/data';
 import { formatDateIndonesian } from '@/lib/utils/formatters';
@@ -12,7 +12,7 @@ import { TautanUtama, TombolIkon } from '@/components/ui/Tombol';
 import { MenuDonatur } from './MenuDonatur';
 import { modeDari, type NamaMode } from '@/lib/ruang/mode';
 
-const kelasChip = 'inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs text-bq-tinta dark:bg-slate-800';
+const kelasChip = 'inline-flex max-w-full items-center gap-1.5 rounded-full bg-slate-100 px-3.5 min-h-10 text-sm text-bq-tinta dark:bg-slate-800';
 
 export function DetailDonatur({ donatur, mode: namaMode = 'kerja' }: { donatur: Donatur & { donasi: Donasi[] }; mode?: NamaMode }) {
   // Komponen server: mode dikirim lewat prop (context hanya terbaca di komponen klien).
@@ -24,8 +24,8 @@ export function DetailDonatur({ donatur, mode: namaMode = 'kerja' }: { donatur: 
         judul={`${labelSapaan(donatur.sapaan)} ${donatur.nama}`}
         kembali={{ href: mode.rute.donaturDaftar, label: 'Kembali ke daftar donatur' }}
         aksi={mode.bacaSaja ? undefined : <>
-          <TautanUtama href={`/donatur/surat/baru?donaturId=${donatur.id}`} ikon={ArrowClockwise} className="hidden sm:inline-flex">Donasi lagi</TautanUtama>
-          <TombolIkon href={`/donatur/surat/baru?donaturId=${donatur.id}`} ikon={ArrowClockwise} label="Donasi lagi" varian="utama" className="sm:hidden" />
+          <TautanUtama href={`/donatur/surat/baru?donaturId=${donatur.id}`} ikon={Plus} className="hidden sm:inline-flex">Donasi lagi</TautanUtama>
+          <TombolIkon href={`/donatur/surat/baru?donaturId=${donatur.id}`} ikon={Plus} label="Donasi lagi" varian="utama" className="sm:hidden" />
           <MenuDonatur donatur={donatur} jumlahDonasi={r.jumlah} />
         </>}
       />
@@ -33,11 +33,11 @@ export function DetailDonatur({ donatur, mode: namaMode = 'kerja' }: { donatur: 
       {/* Desktop: profil & angka di kiri (menempel), riwayat di kanan */}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-6">
       <Kartu className="space-y-3 p-4 lg:sticky lg:top-6">
-        <dl className="grid grid-cols-3 gap-2 text-center">
-          <div><dt className="text-xs text-bq-redup">Total uang</dt><dd className="truncate text-sm font-black text-bq-tinta">Rp {formatRupiah(r.totalUang)}</dd></div>
-          <div><dt className="text-xs text-bq-redup">Donasi</dt><dd className="text-sm font-black text-bq-tinta">{r.jumlah}</dd></div>
-          <div><dt className="text-xs text-bq-redup">Terakhir</dt><dd className="truncate text-sm font-black text-bq-tinta">{r.terakhir ? formatDateIndonesian(r.terakhir) : '-'}</dd></div>
-        </dl>
+        <div>
+          <p className="text-xs font-semibold text-bq-redup">Total donasi uang</p>
+          <p className="text-2xl font-black tabular-nums tracking-tight text-bq-tinta">Rp {formatRupiah(r.totalUang)}</p>
+          <p className="text-sm text-bq-redup">{r.terakhir ? `${r.jumlah} donasi, terakhir ${formatDateIndonesian(r.terakhir)}` : 'Belum pernah berdonasi'}</p>
+        </div>
         <div className="flex flex-wrap gap-2">
           {donatur.noWa
             ? <a href={`https://wa.me/${donatur.noWa}`} target="_blank" rel="noopener noreferrer" className={kelasChip}><WhatsappLogo size={14} weight="fill" className="text-emerald-600" aria-hidden="true" /><span className="truncate">{donatur.noWa}</span></a>
@@ -67,8 +67,8 @@ export function DetailDonatur({ donatur, mode: namaMode = 'kerja' }: { donatur: 
                     <span className="text-bq-redup">{formatDateIndonesian(d.tanggal)}</span>
                     <span className="font-bold text-bq-biru">{labelJenis(d.jenis)}</span>
                   </div>
-                  <p className="truncate text-sm font-bold text-bq-tinta">{formatNilaiDonasi(d)}</p>
-                  {d.keterangan && <p className="truncate text-xs text-bq-redup">{d.keterangan}</p>}
+                  <p className="text-sm font-bold text-bq-tinta">{formatNilaiDonasi(d)}</p>
+                  {d.keterangan && <p className="text-xs text-bq-redup">{d.keterangan}</p>}
                 </Kartu>
               </li>
             ))}

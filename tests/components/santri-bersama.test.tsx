@@ -14,7 +14,7 @@ const lengkap = ['KARTU_KELUARGA', 'AKTA_KELAHIRAN', 'KTP_ORTU', 'SKL_IJAZAH'].m
 describe('BadgeBerkas', () => {
   it('lengkap vs belum', () => {
     expect(renderToStaticMarkup(<BadgeBerkas docs={lengkap} />)).toContain('Lengkap');
-    expect(renderToStaticMarkup(<BadgeBerkas docs={lengkap.slice(0, 2)} />)).toContain('>2/4<');
+    expect(renderToStaticMarkup(<BadgeBerkas docs={lengkap.slice(0, 2)} />)).toContain('>Berkas 2/4<');
   });
 });
 

@@ -11,9 +11,9 @@ const LABEL: Record<string, string> = {
   REGULER: 'Reguler', YATIM: 'Yatim', PIATU: 'Piatu', YATIM_PIATU: 'Yatim piatu', DHUAFA: 'Dhuafa',
 };
 const WARNA: Record<string, string> = {
-  SMP: 'bg-[#0E9F54]', SMA: 'bg-[#0B5FA5]', SMK: 'bg-amber-500', ALUMNI: 'bg-slate-400',
+  SMP: 'bg-bq-tombol', SMA: 'bg-[#0B5FA5]', SMK: 'bg-amber-500', ALUMNI: 'bg-slate-400',
   IKHWAN: 'bg-[#0B5FA5]', AKHWAT: 'bg-rose-400',
-  REGULER: 'bg-slate-400', YATIM: 'bg-[#0E9F54]', PIATU: 'bg-teal-500', YATIM_PIATU: 'bg-violet-500', DHUAFA: 'bg-amber-500',
+  REGULER: 'bg-slate-400', YATIM: 'bg-bq-tombol', PIATU: 'bg-teal-500', YATIM_PIATU: 'bg-violet-500', DHUAFA: 'bg-amber-500',
 };
 
 function Batang({ judul, data }: { judul: string; data: Record<string, number> }) {
@@ -43,7 +43,7 @@ export function KomposisiSantri({ r, className }: { r: Ringkasan; className?: st
     <section aria-labelledby="judul-komposisi" className={kelasKartu('biasa', `space-y-4 p-4 md:p-5 ${className ?? ''}`)}>
       <div className="flex items-center justify-between gap-2">
         <h2 id="judul-komposisi" className="text-sm font-extrabold text-bq-tinta">{`Komposisi santri (${r.santri.total})`}</h2>
-        <Link href={MODE_LEMBAGA.rute.santriDaftar} className="text-xs font-bold text-bq-biru hover:underline">Lihat semua</Link>
+        <Link href={MODE_LEMBAGA.rute.santriDaftar} className="-my-2 inline-flex min-h-11 items-center text-xs font-bold text-bq-biru hover:underline">Lihat semua</Link>
       </div>
       {r.santri.total === 0 ? (
         <div className="flex flex-col items-center gap-2 py-6 text-center">

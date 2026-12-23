@@ -17,7 +17,7 @@ export const IKON_JENIS: Record<string, { ikon: Icon; warna: WarnaUbin }> = {
 
 export const TAMPILAN_STATUS: Record<StatusMasaBerlaku, { label: string; kelas: string }> = {
   'tanpa-batas': { label: 'Tanpa batas', kelas: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300' },
-  berlaku: { label: 'Berlaku', kelas: 'bg-emerald-50 text-[#0E9F54] dark:bg-emerald-950/40 dark:text-emerald-300' },
+  berlaku: { label: 'Berlaku', kelas: 'bg-emerald-50 text-bq-hijau dark:bg-emerald-950/40 dark:text-emerald-300' },
   segera: { label: 'Segera urus', kelas: 'bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300' },
   mendesak: { label: 'Mendesak', kelas: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' },
   kedaluwarsa: { label: 'Kedaluwarsa', kelas: 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900' },

@@ -4,7 +4,7 @@ import { ringkasanSantri, perluDilengkapi } from '@/lib/santri/ringkasan';
 import { fotoDinding } from '@/lib/santri/dinding-foto';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { HeroSantri } from './HeroSantri';
-import { CarouselAngkaSantri } from './CarouselAngkaSantri';
+import { AngkaSantri } from './AngkaSantri';
 import { PerluDilengkapi } from './PerluDilengkapi';
 import { SantriTerbaru } from './SantriTerbaru';
 
@@ -26,7 +26,7 @@ export async function BagianSantri({ tata, bolehUbah }: { tata: TataSantri; bole
   return (
     <>
       <HeroSantri className={tata.hero} ringkasan={ringkasan} foto={fotoDinding(daftar)} />
-      <CarouselAngkaSantri className={tata.angka} ringkasan={ringkasan} />
+      <AngkaSantri className={tata.angka} ringkasan={ringkasan} />
       <PerluDilengkapi className={tata.perlu} santri={perluDilengkapi(daftar)} bolehUbah={bolehUbah} />
       {tata.terbaru && <SantriTerbaru className={tata.terbaru} santri={daftar} />}
     </>

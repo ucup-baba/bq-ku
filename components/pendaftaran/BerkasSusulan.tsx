@@ -43,7 +43,7 @@ function Baris({ b, token, terkunci }: { b: BerkasCalon; token: string; terkunci
         </div>
         {!terkunci && b.status !== 'disetujui' && (
           <label htmlFor={id} className={`tekan inline-flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-2xl border px-4 text-sm font-bold has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-bq-biru ${sibuk ? 'pointer-events-none opacity-60' : ''} ${
-            b.status === 'perbaiki' || (b.status === 'belum' && info.wajib) ? 'border-[#0E9F54] bg-[#0E9F54] text-white' : 'border-bq-garis bg-bq-surface hover:border-bq-hijau'}`}>
+            b.status === 'perbaiki' || (b.status === 'belum' && info.wajib) ? 'border-bq-tombol bg-bq-tombol text-white' : 'border-bq-garis bg-bq-surface hover:border-bq-hijau'}`}>
             {sibuk && <CircleNotch size={16} weight="bold" className="animate-spin" aria-hidden="true" />}
             {sibuk ? 'Mengunggah…' : b.status === 'belum' ? 'Unggah' : 'Ganti'}<span className="sr-only"> {info.label}</span>
             <input id={id} type="file" disabled={sibuk} accept={b.kategori === 'PAS_FOTO' ? TERIMA_FOTO : TERIMA_BERKAS} onChange={pilih} className="sr-only" />

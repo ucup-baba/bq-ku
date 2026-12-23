@@ -7,7 +7,7 @@ import { TombolIkon } from './Tombol';
 import { useMedia } from './useMedia';
 
 /** Dialog di tengah layar untuk desktop (lembar bawah terasa kecil & menempel di dasar layar lebar). */
-function DialogTengah({ buka, onTutup, judul, children }: { buka: boolean; onTutup: () => void; judul: string; children: React.ReactNode }) {
+function DialogTengah({ buka, onTutup, judul, lebar, children }: { buka: boolean; onTutup: () => void; judul: string; lebar?: boolean; children: React.ReactNode }) {
   const idJudul = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   // Simpan onTutup di ref agar efek fokus hanya berjalan saat dialog dibuka, bukan tiap render induk.
@@ -27,7 +27,7 @@ function DialogTengah({ buka, onTutup, judul, children }: { buka: boolean; onTut
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-6" role="dialog" aria-modal="true" aria-labelledby={idJudul}>
       <button type="button" aria-label="Tutup dialog" tabIndex={-1} onClick={onTutup} className="absolute inset-0 cursor-default bg-slate-900/50 backdrop-blur-[2px]" />
-      <div ref={panelRef} className="animate-halaman relative flex max-h-[88vh] w-full max-w-lg flex-col rounded-[28px] border border-bq-garis bg-bq-surface shadow-angkat">
+      <div ref={panelRef} className={`animate-halaman relative flex max-h-[88vh] w-full ${lebar ? 'max-w-2xl' : 'max-w-lg'} flex-col rounded-[28px] border border-bq-garis bg-bq-surface shadow-angkat`}>
         <div className="flex items-center justify-between gap-3 px-6 pt-5">
           <h2 id={idJudul} className="text-lg font-extrabold text-bq-tinta">{judul}</h2>
           <TombolIkon ikon={X} label="Tutup" varian="polos" ukuran="sm" onClick={onTutup} />
@@ -40,11 +40,11 @@ function DialogTengah({ buka, onTutup, judul, children }: { buka: boolean; onTut
 }
 
 /** Lembar modal dari bawah di HP; di desktop (≥768px) berupa dialog di tengah layar. */
-export function LembarBawah({ buka, onTutup, judul, children }: {
-  buka: boolean; onTutup: () => void; judul: string; children: React.ReactNode;
+export function LembarBawah({ buka, onTutup, judul, lebar, children }: {
+  buka: boolean; onTutup: () => void; judul: string; /** Dialog lebih lebar di laptop. */ lebar?: boolean; children: React.ReactNode;
 }) {
   const desktop = useMedia('(min-width: 768px)');
-  if (desktop) return <DialogTengah buka={buka} onTutup={onTutup} judul={judul}>{children}</DialogTengah>;
+  if (desktop) return <DialogTengah buka={buka} onTutup={onTutup} judul={judul} lebar={lebar}>{children}</DialogTengah>;
   return (
     <Drawer.Root open={buka} onOpenChange={(o) => { if (!o) onTutup(); }}>
       <Drawer.Portal>

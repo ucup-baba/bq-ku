@@ -69,7 +69,7 @@ export function DetailBerkas({ b, hak, onGantiVersi, onUbah, onTerhapus }: {
             {b.versi.map((v, i) => (
               <li key={v.id} className="flex items-center gap-2 px-3 py-2 text-xs">
                 <span className="font-bold text-bq-tinta">{`v${v.versi}`}</span>
-                {i === 0 && <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-bold text-[#0E9F54] dark:bg-emerald-950/40">berlaku</span>}
+                {i === 0 && <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-bold text-bq-hijau dark:bg-emerald-950/40">berlaku</span>}
                 <span className="min-w-0 flex-1 truncate text-bq-redup">{`${formatDateIndonesian(v.createdAt.slice(0, 10))} · ${ukuranTeks(v.ukuran)}`}</span>
                 <a href={url(v.id)} aria-label={`Unduh versi ${v.versi}`} className="font-bold text-bq-biru hover:underline">Unduh</a>
               </li>

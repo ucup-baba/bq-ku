@@ -24,11 +24,11 @@ const tampil = (i: InputRingkasan, berkasNull = false) => {
 
 describe('BagianRingkasan', () => {
   const h = tampil(dasar);
-  it('kalimat ringkasan di kartu utama', () => {
-    expect(h).toContain('Ringkasan yayasan · Sep 2026');
-    expect(h).toContain('1 santri aktif');
-    expect(h).toContain('Rp 12,5 jt donasi');
-    expect(h).toContain('2 hal perlu perhatian');
+  it('tiga angka utama di kartu ringkasan', () => {
+    expect(h).toContain('Sep 2026');
+    expect(h).toMatch(/Santri aktif<\/dt><dd[^>]*>1</);
+    expect(h).toContain('Rp 12,5 jt');
+    expect(h).toContain('2 hal');
   });
   it('pilihan periode & unduh CSV ada di kartu utama', () => {
     expect(h).toContain('aria-label="Periode"');
@@ -58,7 +58,7 @@ describe('BagianRingkasan', () => {
   it('status berkas gagal dimuat → pesan, bagian lain tetap', () => {
     const t = tampil(dasar, true);
     expect(t).toContain('Status berkas tidak dapat dimuat');
-    expect(t).toContain('Rp 12,5 jt donasi');
+    expect(t).toContain('Rp 12,5 jt');
   });
   it('komposisi akad tidak menampilkan akad barang sebagai 0%', () => {
     const t = tampil({ ...dasar, donasi: [{ donaturId: 'p1', tanggal: '2026-09-05', bentuk: 'BARANG', nominal: null, jenis: 'LAINNYA' }] });

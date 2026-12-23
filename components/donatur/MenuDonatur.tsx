@@ -188,12 +188,12 @@ function FormGabung({ dari, nama, jumlahDonasi, onSelesai }: {
           return (
             <li key={d.id}>
               <button type="button" onClick={() => setTujuan(d)} aria-pressed={dipilih}
-                className={`tekan flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${dipilih ? 'border-[#0E9F54] bg-emerald-50 dark:bg-emerald-950/40' : 'border-bq-garis hover:border-bq-biru'}`}>
+                className={`tekan flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition-colors ${dipilih ? 'border-bq-tombol bg-emerald-50 dark:bg-emerald-950/40' : 'border-bq-garis hover:border-bq-biru'}`}>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-bold text-bq-tinta">{labelSapaan(d.sapaan)} {d.nama}</span>
                   <span className="block truncate text-xs text-bq-redup">{d.noWa || 'Tanpa WA'} · {ringkasDonatur(d)}</span>
                 </span>
-                {dipilih && <Check size={18} weight="bold" className="shrink-0 text-[#0E9F54]" aria-hidden="true" />}
+                {dipilih && <Check size={18} weight="bold" className="shrink-0 text-bq-hijau" aria-hidden="true" />}
               </button>
             </li>
           );

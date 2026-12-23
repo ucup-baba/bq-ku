@@ -43,7 +43,7 @@ export function SantriDirectory({ initialSantriList, bolehTambah = false }: { in
 
   return (
     <div className="space-y-3 md:space-y-5">
-      <KepalaHalaman judul="Direktori Santri" sub="Cari santri, lihat CV & kelengkapan berkas."
+      <KepalaHalaman judul="Data santri" sub="Cari santri, lihat CV & kelengkapan berkas."
         aksi={mode.bacaSaja || !bolehTambah ? undefined : <TautanUtama href="/tambah" ikon={Plus} className="hidden lg:inline-flex">Santri baru</TautanUtama>} />
 
       <div className="sticky top-0 z-20 -mx-4 space-y-2 bg-bq-bg/90 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">
@@ -66,7 +66,7 @@ export function SantriDirectory({ initialSantriList, bolehTambah = false }: { in
           <TombolIkon ikon={Funnel} label="Filter jenjang" ukuran="sm" onClick={() => setJenjangBuka(true)} aria-pressed={filter.jenjang !== 'SEMUA'} />
           {filter.jenjang !== 'SEMUA' && (
             <button type="button" onClick={() => ubah({ jenjang: 'SEMUA' })} aria-label={`Hapus filter jenjang ${LABEL_JENJANG[filter.jenjang]}`}
-              className="tekan inline-flex h-8 items-center gap-1 rounded-full bg-sky-50 px-3 text-xs font-bold text-[#0B5FA5] dark:bg-sky-950/40 dark:text-sky-300">
+              className="tekan inline-flex h-10 items-center gap-1 rounded-full bg-sky-50 px-3 text-xs font-bold text-[#0B5FA5] dark:bg-sky-950/40 dark:text-sky-300">
               {LABEL_JENJANG[filter.jenjang]} <X size={12} weight="bold" aria-hidden="true" />
             </button>
           )}

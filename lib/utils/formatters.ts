@@ -276,7 +276,7 @@ export function deriveEducationFromPreviousSchool(schoolName?: string | null): {
       kelas: `Lulus ${new Date().getFullYear()}`,
       sekolahSekarang: '',
       label: 'Alumni (Lulusan SMA/SMK)',
-      noticeText: `Terdeteksi lulusan SMA/SMK (${schoolName}): Jenjang otomatis disetel ke "ALUMNI".`,
+      noticeText: `Lulusan ${schoolName}, jadi jenjangnya diisi Alumni. Ubah bila tidak sesuai.`,
     };
   }
 
@@ -287,7 +287,7 @@ export function deriveEducationFromPreviousSchool(schoolName?: string | null): {
       kelas: '10',
       sekolahSekarang: '',
       label: 'Jenjang SMA (Kelas 10)',
-      noticeText: `Terdeteksi lulusan SMP/MTs (${schoolName}): Jenjang otomatis disetel ke "SMA" (Kelas 10).`,
+      noticeText: `Lulusan ${schoolName}, jadi jenjangnya diisi SMA kelas 10. Ubah bila tidak sesuai.`,
     };
   }
 
@@ -298,7 +298,7 @@ export function deriveEducationFromPreviousSchool(schoolName?: string | null): {
       kelas: '7',
       sekolahSekarang: '',
       label: 'Jenjang SMP (Kelas 7)',
-      noticeText: `Terdeteksi lulusan SD/MI (${schoolName}): Jenjang otomatis disetel ke "SMP" (Kelas 7).`,
+      noticeText: `Lulusan ${schoolName}, jadi jenjangnya diisi SMP kelas 7. Ubah bila tidak sesuai.`,
     };
   }
 

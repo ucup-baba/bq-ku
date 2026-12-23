@@ -50,7 +50,7 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
     alamat: initialData?.alamat || '',
     ringkasanTentang: initialData?.ringkasanTentang || '',
     riwayatTahfidz: initialData?.riwayatTahfidz || '',
-    keahlian: initialData?.keahlian ? (typeof initialData.keahlian === 'string' ? JSON.parse(initialData.keahlian) : initialData.keahlian) : ['Tahfidz Qur\'an', 'Bahasa Arab Dasar'],
+    keahlian: initialData?.keahlian ? (typeof initialData.keahlian === 'string' ? JSON.parse(initialData.keahlian) : initialData.keahlian) : [],
     fotoFormalUrl: initialData?.fotoFormalUrl || '',
     fotoProfilUrl: initialData?.fotoProfilUrl || '',
   });
@@ -143,7 +143,7 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
           setFormData(parsed.formData);
           if (parsed.pendingDocuments) setPendingDocuments(parsed.pendingDocuments);
           if (parsed.formData.jenisKelamin) setGenderTheme(parsed.formData.jenisKelamin);
-          setOcrAutoFilledNotice(`Draf pendaftaran untuk "${parsed.formData.namaLengkap}" berhasil dipulihkan!`);
+          setOcrAutoFilledNotice(`Isian ${parsed.formData.namaLengkap || 'santri'} yang belum disimpan sudah dikembalikan.`);
         }
       }
     } catch {}
@@ -272,22 +272,8 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
     setFormData(updated);
     setOcrFilledFields(newOcrTags);
 
-    const filledCount = Object.keys(newOcrTags).length;
-    if (customNoticeText) {
-      setOcrAutoFilledNotice(customNoticeText);
-    } else if (filledCount > 0) {
-      const categoryName = kategori.replace(/_/g, ' ');
-      setOcrAutoFilledNotice(`Formulir berhasil terisi otomatis dari berkas ${categoryName}! (${filledCount} kolom terisi dari OCR).`);
-    } else {
-      setOcrAutoFilledNotice(null);
-    }
-
-    setTimeout(() => {
-      const section = document.getElementById('santri-form-section');
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 150);
+    // Isian yang terbaca sudah disebut di baris berkasnya; di sini hanya kabar tambahan soal jenjang.
+    setOcrAutoFilledNotice(customNoticeText);
   };
 
   // Menerima data pendaftaran baru yang dibuka via DocumentGuardModal di tab baru
@@ -302,6 +288,7 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
             sessionStorage.removeItem('bq_pending_new_santri');
             if (parsed.extracted && parsed.fileUrl && parsed.kategori) {
               applyExtractedData(parsed.extracted, parsed.fileUrl, parsed.kategori);
+              setOcrAutoFilledNotice('Isian sudah terisi dari berkas tadi. Periksa lagi sebelum menyimpan.');
             }
           } catch (err) {
             console.error('Failed to parse pending new santri from guard:', err);
@@ -353,7 +340,7 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
     // Nama ketikan tak ada di KK (sesuaikanDenganSantri mengosongkan data pribadi): beri tahu, jangan diam-diam.
     if (kategori === 'KARTU_KELUARGA' && !extracted.namaLengkap && extracted.anggotaKeluarga?.length && formData.namaLengkap.trim()) {
       setOcrAutoFilledNotice(
-        `Nama "${formData.namaLengkap}" tidak ditemukan di Kartu Keluarga — periksa ejaannya. Data keluarga (No. KK, orang tua, alamat) tetap diisi.`,
+        `Nama ${formData.namaLengkap} tidak ditemukan di kartu keluarga. Periksa ejaannya. Nomor KK, orang tua, dan alamat tetap diisi.`,
       );
     }
   };
@@ -508,20 +495,13 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
     setOcrFilledFields(newOcrTags);
 
     setOcrAutoFilledNotice(
-      `✨ Multi-Scan Berhasil! ${addedDocs.length} berkas diproses & data formulir telah terisi otomatis.`
+      `${addedDocs.length} berkas terlampir dan isian formulir sudah terisi. Periksa lagi sebelum menyimpan.`
     );
-
-    setTimeout(() => {
-      const section = document.getElementById('santri-form-section');
-      if (section) {
-        section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    }, 200);
   };
 
   // Reset identitas dan berkas Kartu Keluarga jika ingin mengganti santri
   const handleResetKkAndName = () => {
-    if (confirm('Hapus nama santri dan berkas Kartu Keluarga untuk mengganti santri?')) {
+    if (confirm('Ganti santri? Nama, data keluarga, dan berkas kartu keluarga di formulir ini dikosongkan.')) {
       setFormData(prev => ({
         ...prev,
         namaLengkap: '',
@@ -549,7 +529,7 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
       });
       setIsNameLockedFromKk(false);
       setUploadBoxKey(prev => prev + 1);
-      setOcrAutoFilledNotice('Identitas nama dan berkas Kartu Keluarga telah dihapus. Silakan unggah berkas santri baru.');
+      setOcrAutoFilledNotice('Nama dan kartu keluarga sudah dikosongkan. Isi nama santri yang benar.');
     }
   };
 
@@ -557,7 +537,7 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
   const handleGuardCancel = () => {
     if (mismatchData) {
       setOcrAutoFilledNotice(
-        `Dokumen ditolak: Berkas "${mismatchData.fileName || 'baru'}" dibatalkan karena nama santri (${mismatchData.detectedName}) tidak sesuai dengan Kartu Keluarga.`
+        `Berkas tidak dimasukkan karena atas nama ${mismatchData.detectedName}, bukan ${mismatchData.currentName}.`
       );
     }
     setMismatchData(null);
@@ -577,7 +557,7 @@ export function useSantriForm({ initialData, isEditing = false, onSuccess, onGal
       );
       window.open('/tambah?from_guard=1', '_blank');
       setOcrAutoFilledNotice(
-        `Pendaftaran baru untuk "${data.detectedName}" telah dibuka di tab baru. Data formulir "${formData.namaLengkap}" tetap aman.`
+        `Formulir untuk ${data.detectedName} dibuka di tab baru. Isian ${formData.namaLengkap} di sini tidak berubah.`
       );
     } catch (e) {
       console.error(e);

@@ -30,7 +30,7 @@ export function KartuBerkas({ jenis, berkas, bolehUnggah, lihatRahasia, hariIni,
         </span>
         {bolehUnggah && (!rahasia || lihatRahasia) && (
           <button type="button" onClick={() => onUnggah(jenis)} aria-label={`Unggah ${judul}`}
-            className="tekan inline-flex h-9 items-center gap-1.5 rounded-xl border border-bq-garis px-3 text-xs font-bold text-bq-tinta hover:border-bq-biru hover:text-bq-biru">
+            className="tekan inline-flex h-10 items-center gap-1.5 rounded-xl border border-bq-garis px-3 text-xs font-bold text-bq-tinta hover:border-bq-biru hover:text-bq-biru">
             <UploadSimple size={14} weight="bold" aria-hidden="true" /> Unggah
           </button>
         )}
@@ -43,7 +43,7 @@ export function KartuBerkas({ jenis, berkas, bolehUnggah, lihatRahasia, hariIni,
   const sisa = berkas.berlakuSampai ? sisaHari(berkas.berlakuSampai, hariIni) : null;
   const keterangan = rahasia && !lihatRahasia
     ? 'Tersimpan · hanya Superadmin yang bisa membuka'
-    : [berkas.nomorDokumen, terbaru ? `v${terbaru.versi}` : null, jenis === 'TANDA_TANGAN' ? berkas.namaPenandatangan : null].filter(Boolean).join(' · ') || '—';
+    : [berkas.nomorDokumen, terbaru ? `v${terbaru.versi}` : null, jenis === 'TANDA_TANGAN' ? berkas.namaPenandatangan : null].filter(Boolean).join(' · ') || 'Nomor belum diisi';
 
   return (
     <button type="button" onClick={() => onBuka(berkas)} aria-label={`Detail ${judul}`}
@@ -54,8 +54,8 @@ export function KartuBerkas({ jenis, berkas, bolehUnggah, lihatRahasia, hariIni,
         <span className="block truncate text-xs text-bq-redup">{keterangan}</span>
         {status !== 'tanpa-batas' && berkas.berlakuSampai && (
           <span className="mt-1 flex flex-wrap items-center gap-1.5">
-            <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${st.kelas}`}>{st.label}</span>
-            <span className="text-[11px] text-bq-redup">
+            <span className={`rounded-full px-2 py-0.5 text-xs font-bold ${st.kelas}`}>{st.label}</span>
+            <span className="text-xs text-bq-redup">
               {status === 'kedaluwarsa' ? `sejak ${formatDateIndonesian(berkas.berlakuSampai)}`
                 : status === 'berlaku' ? `s.d. ${formatDateIndonesian(berkas.berlakuSampai)}` : `${sisa} hari lagi`}
             </span>

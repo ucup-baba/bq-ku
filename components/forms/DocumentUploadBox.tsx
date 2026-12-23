@@ -1,30 +1,17 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { 
-  FileText, 
-  Scan, 
-  UploadSimple, 
-  CheckCircle, 
-  WarningCircle, 
-  ArrowRight,
-  Sparkle,
-  Trash,
-  IdentificationCard,
-  GraduationCap,
-  Certificate,
-  Eye,
-  FilePdf,
-  Lightning,
-  ShieldCheck,
-  LockKey,
-  Camera
+import {
+  ArrowRight, ArrowsClockwise, Camera, CaretDown, CheckCircle, CircleDashed, CircleNotch, Eye, FilePdf, Files, LockKey, Scan, Trash,
+  UploadSimple, WarningCircle, X,
 } from '@phosphor-icons/react';
 import { createBrowserSupabase } from '@/lib/supabase/client';
 import type { ExtractedDocumentData } from '@/lib/ocr/parser';
-import { DoodleBadgeTape, DoodleSparkle } from '@/components/ui/DoodleStickers';
 import { sesuaikanDenganSantri } from '@/lib/ocr/anggota-santri';
+import { toTitleCase } from '@/lib/utils/formatters';
 import { DocumentPreviewModal } from '@/components/ui/DocumentPreviewModal';
+import { TombolLembut, TombolUtama } from '@/components/ui/Tombol';
+import { BagianForm } from './santri/bagian';
 import { BatchScanModal, BatchItemResult } from './BatchScanModal';
 
 
@@ -45,22 +32,16 @@ export interface DocumentUploadBoxProps {
 }
 
 export const DOCUMENT_CATEGORIES = [
-  { id: 'KARTU_KELUARGA', label: 'Kartu Keluarga (KK)', wajib: true, icon: FileText, desc: 'Scan KK asli/legalisir' },
-  { id: 'KTP_ORTU', label: 'KTP Orang Tua (Ayah/Ibu)', wajib: true, icon: IdentificationCard, desc: 'Salah satu ayah atau ibu' },
-  { id: 'AKTA_KELAHIRAN', label: 'Akta Kelahiran', wajib: true, icon: Certificate, desc: 'Akta kelahiran calon santri' },
-  { id: 'SKL_IJAZAH', label: 'SKL / Ijazah Terakhir', wajib: true, icon: GraduationCap, desc: 'Surat Keterangan Lulus' },
-  { id: 'KIP_PIP', label: 'KIP / PIP (Bansos)', wajib: false, icon: Sparkle, desc: 'Kartu Indonesia Pintar (jika ada)' },
-  { id: 'KRM_PKH_KKS', label: 'KRM / PKH / KKS', wajib: false, icon: FileText, desc: 'Kartu Rentan Miskin / PKH' },
-  { id: 'SKTM', label: 'Surat Keterangan Tidak Mampu', wajib: false, icon: FileText, desc: 'Dari Kelurahan/Desa' },
-  { id: 'SERTIFIKAT_PRESTASI', label: 'Sertifikat Prestasi/Tahfidz', wajib: false, icon: Certificate, desc: 'Piagam lomba atau syahadah' },
-  { id: 'LAINNYA', label: 'Formulir / Berkas Lainnya', wajib: false, icon: FileText, desc: 'Formulir pendaftaran / berkas tambahan' },
+  { id: 'KARTU_KELUARGA', label: 'Kartu keluarga (KK)', wajib: true, desc: 'Pindai ini dulu: nama, NIK, dan orang tua ikut terisi.' },
+  { id: 'KTP_ORTU', label: 'KTP orang tua', wajib: true, desc: 'Cukup salah satu, ayah atau ibu.' },
+  { id: 'AKTA_KELAHIRAN', label: 'Akta kelahiran', wajib: true, desc: 'Akta kelahiran santri.' },
+  { id: 'SKL_IJAZAH', label: 'SKL atau ijazah', wajib: true, desc: 'Surat keterangan lulus atau ijazah terakhir.' },
+  { id: 'KIP_PIP', label: 'KIP atau PIP', wajib: false, desc: 'Kartu Indonesia Pintar, bila punya.' },
+  { id: 'KRM_PKH_KKS', label: 'KRM, PKH, atau KKS', wajib: false, desc: 'Kartu bantuan sosial, bila punya.' },
+  { id: 'SKTM', label: 'Surat keterangan tidak mampu', wajib: false, desc: 'Dari kelurahan atau desa.' },
+  { id: 'SERTIFIKAT_PRESTASI', label: 'Sertifikat prestasi atau tahfidz', wajib: false, desc: 'Piagam lomba atau syahadah.' },
+  { id: 'LAINNYA', label: 'Berkas lainnya', wajib: false, desc: 'Formulir pendaftaran atau berkas tambahan.' },
 ];
-
-/** Nama berkas dari URL (tanpa query token tanda tangan). */
-function namaBerkasDariUrl(url: string): string {
-  const nama = url.split('?')[0].split('/').pop() || '';
-  try { return decodeURIComponent(nama) || 'Dokumen Terunggah'; } catch { return nama || 'Dokumen Terunggah'; }
-}
 
 const isUrlPdf = (url: string) => url.split('?')[0].toLowerCase().endsWith('.pdf');
 
@@ -76,7 +57,10 @@ export function DocumentUploadBox({
 }: DocumentUploadBoxProps) {
   const isNameEmpty = !targetNamaSantri || !targetNamaSantri.trim();
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false);
-  const [selectedKategori, setSelectedKategori] = useState('KARTU_KELUARGA');
+  // Baris yang sedang dibuka: mulai dari berkas wajib pertama yang belum ada (KK paling atas).
+  const [selectedKategori, setSelectedKategori] = useState(
+    () => DOCUMENT_CATEGORIES.find(c => c.wajib && !uploadedDocuments.some(d => d.kategori === c.id))?.id ?? '');
+  const [semuaKategori, setSemuaKategori] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
@@ -84,34 +68,18 @@ export function DocumentUploadBox({
   const [uploadedUrl, setUploadedUrl] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [enhanceDocument, setEnhanceDocument] = useState<boolean>(true);
-  const [modalPreview, setModalPreview] = useState<{
-    isOpen: boolean;
-    title: string;
-    fileUrl: string;
-    fileType?: string;
-    badge?: string;
-  }>({
-    isOpen: false,
-    title: '',
-    fileUrl: '',
-    fileType: undefined,
-    badge: undefined,
-  });
-  const [compressionStats, setCompressionStats] = useState<{
-    originalSize: number;
-    compressedSize: number;
-    savingsPercent: number;
-  } | null>(null);
-
+  const [lihat, setLihat] = useState<{ judul: string; url: string; pdf: boolean } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
 
     setSelectedFile(file);
+    setUploadedUrl(null);
     setErrorMessage(null);
     setExtractedResult(null);
 
@@ -133,12 +101,12 @@ export function DocumentUploadBox({
 
   const handleStartOcr = async () => {
     if (isNameEmpty) {
-      setErrorMessage('Silakan tulis Nama Lengkap Calon Santri pada Langkah 1 di atas terlebih dahulu.');
+      setErrorMessage('Isi nama santri di atas dulu.');
       return;
     }
 
     if (!selectedFile) {
-      setErrorMessage('Silakan pilih berkas dokumen terlebih dahulu.');
+      setErrorMessage('Pilih berkasnya dulu.');
       return;
     }
 
@@ -178,21 +146,13 @@ export function DocumentUploadBox({
           uploadJson = JSON.parse(uploadText);
         } catch {
           if (uploadRes.status === 413 || uploadText.includes('Request Entity Too Large')) {
-            throw new Error('Ukuran berkas melebihi batas upload (maks 4.5 MB). Silakan gunakan file yang lebih ringkas.');
+            throw new Error('Berkas terlalu besar (paling besar 4,5 MB). Foto ulang atau kecilkan dulu.');
           }
           throw new Error(uploadText || 'Gagal mengunggah berkas.');
         }
 
         if (!uploadRes.ok || !uploadJson.success) {
           throw new Error(uploadJson.error || 'Gagal mengunggah file.');
-        }
-
-        if (uploadJson.savingsPercent !== undefined) {
-          setCompressionStats({
-            originalSize: uploadJson.originalSize,
-            compressedSize: uploadJson.compressedSize,
-            savingsPercent: uploadJson.savingsPercent,
-          });
         }
 
         fileUrl = uploadJson.fileUrl;
@@ -215,7 +175,7 @@ export function DocumentUploadBox({
       try {
         ocrJson = JSON.parse(ocrText);
       } catch {
-        throw new Error('Gagal membaca hasil analisis OCR.');
+        throw new Error('Hasil pindai tidak terbaca. Coba lagi.');
       }
 
       if (ocrRes.status === 429 && ocrJson.code === 'BATAS_AI') {
@@ -225,7 +185,7 @@ export function DocumentUploadBox({
         return;
       }
       if (!ocrRes.ok || !ocrJson.success) {
-        throw new Error(ocrJson.error || 'Gagal memproses OCR.');
+        throw new Error(ocrJson.error || 'Berkas gagal dipindai. Coba lagi.');
       }
 
       // Data pribadi KK disesuaikan ke santri yang namanya sudah diketik (lihat sesuaikanDenganSantri).
@@ -235,19 +195,19 @@ export function DocumentUploadBox({
 
       // Auto-apply immediately to form so user doesn't need to manually click
       if (onDataExtracted && finalExtracted) {
-        onDataExtracted(finalExtracted, fileUrl, finalExtracted.kategori || selectedKategori, selectedFile?.name);
+        const jenis = finalExtracted.kategori || selectedKategori;
+        onDataExtracted(finalExtracted, fileUrl, jenis, selectedFile?.name);
+        // Isi berkas bisa menunjukkan jenis lain dari baris yang dibuka: ikuti jenis yang terbaca.
+        if (jenis !== selectedKategori && DOCUMENT_CATEGORIES.some(c => c.id === jenis)) {
+          setSelectedKategori(jenis);
+          if (!DOCUMENT_CATEGORIES.find(c => c.id === jenis)?.wajib) setSemuaKategori(true);
+        }
       }
     } catch (err: any) {
       console.error(err);
-      setErrorMessage(err.message || 'Terjadi kesalahan saat memproses OCR.');
+      setErrorMessage(err.message || 'Berkas gagal dipindai. Coba lagi.');
     } finally {
       setIsScanning(false);
-    }
-  };
-
-  const handleApplyToForm = () => {
-    if (extractedResult && uploadedUrl && onDataExtracted) {
-      onDataExtracted(extractedResult, uploadedUrl, extractedResult.kategori || selectedKategori, selectedFile?.name);
     }
   };
 
@@ -257,580 +217,161 @@ export function DocumentUploadBox({
     setExtractedResult(null);
     setUploadedUrl(null);
     setErrorMessage(null);
-    setCompressionStats(null);
-    setModalPreview(prev => ({ ...prev, isOpen: false }));
-    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const mandatoryCategories = DOCUMENT_CATEGORIES.filter(c => c.wajib);
-  const uploadedMandatoryCount = mandatoryCategories.filter(c => uploadedDocuments.some(d => d.kategori === c.id)).length;
-  const mandatoryPercent = Math.round((uploadedMandatoryCount / mandatoryCategories.length) * 100);
-  const currentExistingDoc = uploadedDocuments.find(d => d.kategori === selectedKategori);
+  const wajib = DOCUMENT_CATEGORIES.filter(c => c.wajib);
+  const tambahan = DOCUMENT_CATEGORIES.filter(c => !c.wajib);
+  const punya = (id: string) => uploadedDocuments.find(d => d.kategori === id);
+  const jumlahWajib = wajib.filter(c => punya(c.id)).length;
+  const berikut = wajib.find(c => !punya(c.id));
+  const tambahanAda = tambahan.filter(c => punya(c.id)).length;
+  const tampilTambahan = semuaKategori || tambahanAda > 0;
+
+  /** Isi baris yang terbuka: pilih berkas, lalu pindai, lalu hasilnya. */
+  const isiBaris = (cat: (typeof DOCUMENT_CATEGORIES)[number]) => {
+    const dok = punya(cat.id);
+    const terpasang = !!dok && !!uploadedUrl && dok.fileUrl === uploadedUrl;
+    if (selectedFile && !terpasang) {
+      const gambar = selectedFile.type.startsWith('image/');
+      return (
+        <div className="space-y-3">
+          <div className="flex items-center gap-3">
+            <button type="button" aria-label="Lihat berkas yang dipilih" onClick={() => setLihat({ judul: cat.label, url: filePreview ?? '', pdf: !gambar })}
+              className="flex h-20 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-bq-garis bg-slate-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru dark:bg-slate-800">
+              {gambar && filePreview ? <img src={filePreview} alt="" className="h-full w-full object-cover" /> : <FilePdf size={30} weight="fill" className="text-rose-600" aria-hidden="true" />}
+            </button>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-bq-tinta">{selectedFile.name}</p>
+              <p className="text-xs text-bq-redup">{selectedFile.size >= 1048576 ? `${(selectedFile.size / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(selectedFile.size / 1024))} KB`}</p>
+              {gambar && (
+                <label className="mt-1 inline-flex min-h-9 cursor-pointer items-center gap-2 text-sm text-bq-tinta">
+                  <input type="checkbox" checked={enhanceDocument} disabled={isScanning} onChange={e => setEnhanceDocument(e.target.checked)} className="h-4 w-4 accent-bq-tombol" />
+                  Perjelas tulisan
+                </label>
+              )}
+            </div>
+          </div>
+          {errorMessage && <Kabar ikon={WarningCircle} kelas="bg-rose-50 text-rose-800 dark:bg-rose-950/40 dark:text-rose-200">{errorMessage}</Kabar>}
+          {!extractedResult && (
+            <div className="flex flex-wrap gap-2">
+              <TombolUtama ikon={isScanning ? CircleNotch : Scan} onClick={handleStartOcr} disabled={isScanning} aria-busy={isScanning} className={isScanning ? '[&>svg]:animate-spin' : ''}>
+                {isScanning ? 'Membaca berkas…' : errorMessage ? 'Coba pindai lagi' : 'Pindai & isi formulir'}
+              </TombolUtama>
+              {!isScanning && <TombolLembut ikon={X} onClick={handleReset}>Batal</TombolLembut>}
+            </div>
+          )}
+        </div>
+      );
+    }
+    const terbaca = terpasang && extractedResult ? ringkasTerbaca(extractedResult) : '';
+    return (
+      <div className="space-y-3">
+        {terpasang && extractedResult && (terbaca
+          ? <Kabar ikon={CheckCircle} kelas="bg-emerald-50 text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-100">Terbaca: {terbaca}. Isiannya sudah masuk ke formulir, periksa lagi sebelum menyimpan.</Kabar>
+          : <Kabar ikon={WarningCircle} kelas="bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">Berkas sudah terlampir, tetapi tulisannya tidak terbaca. Isi formulirnya sendiri, atau foto ulang lebih dekat dan terang.</Kabar>)}
+        {terpasang && errorMessage && <Kabar ikon={WarningCircle} kelas="bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">{errorMessage}</Kabar>}
+        {!dok && <p className="text-sm text-bq-redup">{cat.desc}</p>}
+        <div className="flex flex-wrap gap-2">
+          {terpasang && berikut && <TombolUtama ikon={ArrowRight} onClick={() => { handleReset(); setSelectedKategori(berikut.id); }}>Berikutnya: {berikut.label}</TombolUtama>}
+          {dok && <TombolLembut ikon={Eye} onClick={() => setLihat({ judul: cat.label, url: dok.fileUrl, pdf: isUrlPdf(dok.fileUrl) })}>Lihat</TombolLembut>}
+          {/* Foto langsung hanya di HP; di laptop kamera sama saja dengan memilih berkas. */}
+          {dok ? (
+            <>
+              <TombolLembut ikon={Camera} className="md:hidden" onClick={() => cameraInputRef.current?.click()}>Foto ulang</TombolLembut>
+              <TombolLembut ikon={ArrowsClockwise} onClick={() => fileInputRef.current?.click()}>Ganti berkas</TombolLembut>
+            </>
+          ) : (
+            <>
+              <TombolUtama ikon={Camera} className="md:hidden" onClick={() => cameraInputRef.current?.click()}>Foto berkas</TombolUtama>
+              <TombolLembut ikon={UploadSimple} className="md:hidden" onClick={() => fileInputRef.current?.click()}>Pilih foto atau PDF</TombolLembut>
+              <TombolUtama ikon={UploadSimple} className="hidden md:inline-flex" onClick={() => fileInputRef.current?.click()}>Pilih foto atau PDF</TombolUtama>
+            </>
+          )}
+          {dok && onRemoveDocument && <TombolLembut ikon={Trash} className="text-rose-700 dark:text-rose-300" onClick={() => { handleReset(); onRemoveDocument(cat.id); }}>Hapus</TombolLembut>}
+        </div>
+      </div>
+    );
+  };
+
+  const daftar = (isi: typeof DOCUMENT_CATEGORIES) => (
+    <ul className="divide-y divide-bq-garis overflow-hidden rounded-2xl border border-bq-garis">
+      {isi.map(cat => {
+        const dok = punya(cat.id);
+        const buka = selectedKategori === cat.id;
+        return (
+          <li key={cat.id}>
+            <button type="button" aria-expanded={buka} disabled={isScanning}
+              onClick={() => { handleReset(); setSelectedKategori(buka ? '' : cat.id); }}
+              className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2 text-left transition-colors hover:bg-bq-bg focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bq-biru sm:px-4">
+              {dok
+                ? <CheckCircle size={22} weight="fill" className="shrink-0 text-bq-hijau" aria-hidden="true" />
+                : <CircleDashed size={22} className="shrink-0 text-bq-redup" aria-hidden="true" />}
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-bold text-bq-tinta">{cat.label}</span>
+                <span className="block truncate text-xs text-bq-redup">{dok ? (dok.nomorDokumen ? `Sudah ada, nomor ${dok.nomorDokumen}` : 'Sudah ada') : 'Belum ada'}</span>
+              </span>
+              <CaretDown size={16} weight="bold" className={`shrink-0 text-bq-redup transition-transform ${buka ? 'rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+            {buka && <div className="px-3.5 pb-4 pt-1 sm:pl-[3.25rem] sm:pr-4">{isiBaris(cat)}</div>}
+          </li>
+        );
+      })}
+    </ul>
+  );
 
   return (
-    <div className={`rounded-kartu border border-bq-garis bg-bq-surface p-4 shadow-kartu md:p-6 ${className}`}>
-      {/* Header */}
-      <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-bq-hijau shadow-[3px_4px_0_rgb(14_159_84/0.25)] dark:bg-emerald-900/50">
-          <Scan size={20} weight="duotone" aria-hidden="true" />
-        </div>
-        <div className="min-w-0">
-          <h3 className="text-base font-extrabold text-bq-tinta">Pindai berkas (OCR)</h3>
-          <p className="hidden text-xs text-bq-redup sm:block">Unggah foto atau scan berkas; isian formulir terisi otomatis.</p>
-        </div>
-      </div>
-
-      {/* Peringatan singkat bila nama santri belum diisi */}
-      {isNameEmpty && (
-        <p className="mb-4 flex items-center gap-2 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-          <LockKey size={16} weight="fill" aria-hidden="true" className="shrink-0" />
-          Isi nama santri di atas dulu untuk membuka pemindai.
-        </p>
-      )}
-
-      {/* Upload Progress Bar + Multi-Scan Trigger */}
-      <div className="mb-4 p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-bq-garis flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-        <div className="flex-1 w-full">
-          <div className="flex items-center justify-between mb-1.5">
-            <span className="text-xs font-bold text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
-              <CheckCircle size={16} weight="fill" className="text-emerald-500" />
-              Berkas wajib
-              <span className="text-emerald-600 dark:text-emerald-400 font-extrabold ml-1">
-                {uploadedMandatoryCount}/{mandatoryCategories.length}
-              </span>
-            </span>
-            <span className="hidden text-xs font-semibold text-slate-500 dark:text-slate-400 sm:inline">
-              Total berkas: {uploadedDocuments.length}
-            </span>
-          </div>
-          {/* Progress bar */}
-          <div className="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
-            <div 
-              className={`h-full transition-all duration-500 rounded-full ${
-                mandatoryPercent === 100 
-                  ? 'bg-emerald-500' 
-                  : mandatoryPercent > 0 
-                  ? 'bg-teal-500' 
-                  : 'bg-slate-300 dark:bg-slate-600'
-              }`}
-              style={{ width: `${mandatoryPercent}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Tombol Pemicu Magic Multi-Scan */}
-        <button
-          type="button"
-          onClick={() => setIsBatchModalOpen(true)}
-          className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 active:scale-[0.99] text-white shadow-md hover:shadow-lg cursor-pointer"
-          title="Pindai banyak dokumen sekaligus"
-        >
-          <Sparkle size={16} weight="fill" className="text-amber-300" />
-          <span>Pindai banyak sekaligus</span>
-        </button>
-      </div>
-
-      {/* Kategori Berkas Selector */}
-      <div className="mb-4">
-        <p className="mb-2 text-xs font-semibold text-bq-redup">Kategori dokumen</p>
-        <div className="tanpa-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 sm:flex-wrap">
-          {DOCUMENT_CATEGORIES.map((cat) => {
-            const Icon = cat.icon;
-            const isSelected = selectedKategori === cat.id;
-            const isUploaded = uploadedDocuments.some(d => d.kategori === cat.id);
-            return (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => {
-                  setSelectedKategori(cat.id);
-                  if (selectedFile) {
-                    handleReset();
-                  }
-                }}
-                aria-pressed={isSelected}
-                className={`tekan relative flex h-11 shrink-0 items-center gap-2 rounded-2xl border px-3 text-left transition-colors ${
-                  isSelected
-                    ? 'border-[#0E9F54] bg-emerald-50 text-bq-tinta ring-2 ring-emerald-500/20 dark:bg-emerald-950/50'
-                    : isUploaded
-                    ? 'border-emerald-200 bg-emerald-50/40 text-bq-tinta dark:border-emerald-800/60 dark:bg-emerald-950/20'
-                    : 'border-bq-garis bg-bq-surface text-bq-tinta hover:border-slate-300'
-                }`}
-              >
-                <Icon size={18} weight={isSelected || isUploaded ? 'duotone' : 'regular'} aria-hidden="true" className={isUploaded ? 'text-emerald-600' : 'text-bq-redup'} />
-                <span className="whitespace-nowrap text-xs font-bold">{cat.label}</span>
-                {isUploaded
-                  ? <CheckCircle size={14} weight="fill" className="text-emerald-600" aria-label="Terunggah" />
-                  : cat.wajib && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" aria-label="Wajib" />}
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* KK-First Guidance Alert */}
-      {!uploadedDocuments.some(d => d.kategori === 'KARTU_KELUARGA') && selectedKategori !== 'KARTU_KELUARGA' && (
-        <div className="mb-4 p-3.5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/70 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in duration-200">
-          <div className="flex items-center gap-2.5 text-xs text-amber-900 dark:text-amber-200 font-semibold">
-            <IdentificationCard size={20} weight="duotone" className="text-amber-600 flex-shrink-0" />
-            <span>Alur Verifikasi: Disarankan memindai <strong>Kartu Keluarga (KK)</strong> terlebih dahulu sebagai acuan utama identitas resmi santri.</span>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSelectedKategori('KARTU_KELUARGA')}
-            className="px-3 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold whitespace-nowrap shadow-sm cursor-pointer transition-all flex items-center gap-1.5"
-          >
-            <ShieldCheck size={14} weight="bold" />
-            Pilih KK Dulu
-          </button>
-        </div>
-      )}
-
-      {/* Dropzone Area or Existing Document Card */}
-      {!selectedFile ? (
-        currentExistingDoc ? (
-          /* Card: Document already attached for selected category */
-          <div className="p-5 rounded-3xl bg-emerald-50/50 dark:bg-emerald-950/20 border-2 border-emerald-500/40 dark:border-emerald-700/50 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,.pdf"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <div className="flex items-center gap-3.5 w-full sm:w-auto sm:flex-1 min-w-0">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0 border border-emerald-300/50 dark:border-emerald-700/50">
-                <CheckCircle size={28} weight="duotone" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-xs font-extrabold text-emerald-800 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-900/60 px-2.5 py-0.5 rounded-full border border-emerald-300/60 dark:border-emerald-700 flex items-center gap-1.5">
-                    <CheckCircle size={14} weight="fill" /> Berkas Sudah Terlampir
-                  </span>
-                  <span className="text-xs text-slate-500 dark:text-slate-400">
-                    Kategori: {DOCUMENT_CATEGORIES.find(c => c.id === selectedKategori)?.label}
-                  </span>
-                </div>
-                <p className="text-xs font-medium text-slate-700 dark:text-slate-200 truncate mt-1">
-                  {namaBerkasDariUrl(currentExistingDoc.fileUrl)}
-                </p>
-                {currentExistingDoc.nomorDokumen && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400">
-                    No Dokumen: <span className="font-semibold text-slate-700 dark:text-slate-300">{currentExistingDoc.nomorDokumen}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 w-full sm:w-auto justify-end flex-wrap">
-              <button
-                type="button"
-                onClick={() => {
-                  const catLabel = DOCUMENT_CATEGORIES.find(c => c.id === selectedKategori)?.label || selectedKategori;
-                  setModalPreview({
-                    isOpen: true,
-                    title: `Berkas: ${catLabel}`,
-                    fileUrl: currentExistingDoc.fileUrl,
-                    fileType: isUrlPdf(currentExistingDoc.fileUrl) ? 'pdf' : 'image',
-                    badge: 'Sudah Terunggah',
-                  });
-                }}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all cursor-pointer"
-              >
-                <Eye size={15} weight="bold" />
-                Pratinjau Pop-up
-              </button>
-
-              <button
-                type="button"
-                onClick={() => cameraInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-teal-500 text-xs font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
-                title="Foto ulang dokumen dengan kamera HP"
-              >
-                <Camera size={15} weight="bold" />
-                Foto Ulang
-              </button>
-
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 px-3 py-2 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:border-teal-500 text-xs font-semibold rounded-xl transition-colors shadow-sm cursor-pointer"
-              >
-                <UploadSimple size={15} weight="bold" />
-                Ganti File
-              </button>
-
-              {onRemoveDocument && (
-                <button
-                  type="button"
-                  onClick={() => onRemoveDocument(selectedKategori)}
-                  className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl transition-colors cursor-pointer"
-                  title="Hapus berkas ini"
-                >
-                  <Trash size={16} />
-                </button>
-              )}
-            </div>
-          </div>
+    <div className={className}>
+      <BagianForm ikon={Files} judul="Berkas" sub="Foto atau unggah berkasnya, lalu isian formulir terisi sendiri dari tulisan di berkas.">
+        {isNameEmpty && uploadedDocuments.length === 0 ? (
+          <p className="flex items-start gap-3 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
+            <LockKey size={20} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" />
+            <span><b>Isi nama santri di atas dulu.</b> Sambil itu, siapkan kartu keluarga, KTP orang tua, akta kelahiran, dan SKL atau ijazah.</span>
+          </p>
         ) : (
-          /* Empty Dropzone */
-          <div 
-            className={`border-2 border-dashed rounded-3xl flex flex-col items-center justify-center text-center transition-all ${isNameEmpty ? 'p-4' : 'p-6 sm:p-8'} ${
-              isNameEmpty
-                ? 'border-slate-200 dark:border-slate-800 bg-slate-100/50 dark:bg-slate-900/40 cursor-not-allowed'
-                : 'border-slate-300 dark:border-slate-700 hover:border-teal-500 dark:hover:border-teal-400 bg-slate-50/40 dark:bg-slate-800/20'
-            }`}
-          >
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,.pdf"
-              disabled={isNameEmpty}
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <input
-              ref={cameraInputRef}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              disabled={isNameEmpty}
-              onChange={handleFileChange}
-              className="hidden"
-            />
-            <div className={`${isNameEmpty ? 'w-10 h-10 mb-2' : 'w-14 h-14 mb-3'} rounded-2xl flex items-center justify-center ${
-              isNameEmpty
-                ? 'bg-amber-100/80 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300'
-                : 'bg-teal-100/60 dark:bg-teal-900/40 text-teal-700 dark:text-teal-300'
-            }`}>
-              {isNameEmpty ? <LockKey size={28} weight="fill" /> : <UploadSimple size={28} weight="duotone" />}
-            </div>
-            <p className="text-sm font-bold text-slate-700 dark:text-slate-200 mb-1">
-              {isNameEmpty ? 'Pemindai terkunci' : 'Unggah atau foto berkas'}
-            </p>
-            {!isNameEmpty && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mb-4">
-                Foto dari kamera HP (JPG, PNG) atau file PDF.
+          <>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-bq-redup">
+                <b className={jumlahWajib === wajib.length ? 'text-bq-hijau' : 'text-bq-tinta'}>{jumlahWajib} dari {wajib.length}</b> berkas wajib sudah ada
               </p>
-            )}
-
-            {!isNameEmpty && (
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    cameraInputRef.current?.click();
-                  }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs shadow-sm active:scale-95 transition-all cursor-pointer"
-                >
-                  <Camera size={16} weight="bold" />
-                  Foto via Kamera HP
-                </button>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    fileInputRef.current?.click();
-                  }}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-teal-500 text-slate-700 dark:text-slate-200 font-bold text-xs shadow-sm active:scale-95 transition-all cursor-pointer"
-                >
-                  <UploadSimple size={16} weight="bold" />
-                  Pilih Galeri / PDF
-                </button>
-              </div>
-            )}
-          </div>
-        )
-      ) : (
-        <div className="bg-slate-50 dark:bg-slate-800/40 rounded-3xl p-4 border border-slate-200 dark:border-slate-700">
-          <div className="flex flex-col sm:flex-row gap-4 items-center">
-            {filePreview && (
-              <div 
-                onClick={() => setModalPreview({
-                  isOpen: true,
-                  title: selectedFile.name,
-                  fileUrl: uploadedUrl || filePreview || '',
-                  fileType: selectedFile.type || (selectedFile.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image'),
-                  badge: uploadedUrl ? 'Tersimpan di Cloud' : 'Draft Berkas',
-                })}
-                className="relative w-28 h-28 rounded-2xl overflow-hidden border border-slate-300 dark:border-slate-700 flex-shrink-0 bg-slate-200 dark:bg-slate-800 cursor-pointer group shadow-sm hover:border-teal-500 transition-all"
-                title="Klik untuk melihat pratinjau Pop-up"
-              >
-                {selectedFile.type.startsWith('image/') ? (
-                  <img src={filePreview} alt="Preview" className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center p-2 bg-gradient-to-b from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 text-slate-700 dark:text-slate-300">
-                    <FilePdf size={36} weight="fill" className="text-red-500 mb-1" />
-                    <span className="text-xs font-bold text-center uppercase tracking-wider">Preview PDF</span>
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-slate-950/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white text-xs font-bold gap-1 transition-opacity">
-                  <Eye size={16} weight="bold" /> Pop-up
-                </div>
-                {isScanning && (
-                  <div className="absolute inset-0 bg-teal-500/20 flex items-center justify-center">
-                    <div className="w-full h-1 bg-teal-400 animate-pulse shadow-lg" />
-                  </div>
-                )}
-              </div>
-            )}
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 mb-1">
-                <FileText size={18} className="text-teal-600 dark:text-teal-400" />
-                <span className="text-sm font-bold text-slate-800 dark:text-slate-200 truncate">
-                  {selectedFile.name}
-                </span>
-              </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mb-2">
-                Ukuran Asli: {(selectedFile.size / 1024).toFixed(1)} KB • Tipe: {selectedKategori}
-              </p>
-
-              {/* Enhance & Compression Badge */}
-              <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <label className="inline-flex items-center gap-2 cursor-pointer bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 shadow-sm hover:border-teal-400 transition-colors">
-                  <input
-                    type="checkbox"
-                    checked={enhanceDocument}
-                    onChange={(e) => setEnhanceDocument(e.target.checked)}
-                    className="w-3.5 h-3.5 rounded text-teal-600 focus:ring-teal-500 border-slate-300 dark:border-slate-600"
-                  />
-                  <span className="flex items-center gap-1.5">
-                    <Sparkle size={13} weight="fill" className="text-teal-600 dark:text-teal-400" />
-                    Enhance Dokumen (Kontras HD)
-                  </span>
-                </label>
-
-                {compressionStats && compressionStats.savingsPercent > 0 && (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-xs font-bold border border-emerald-200 dark:border-emerald-800">
-                    <Lightning size={13} weight="fill" className="text-amber-500" />
-                    Terkompresi: {(compressionStats.compressedSize / 1024).toFixed(0)} KB (Hemat {compressionStats.savingsPercent}%)
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setModalPreview({
-                    isOpen: true,
-                    title: selectedFile.name,
-                    fileUrl: uploadedUrl || filePreview || '',
-                    fileType: selectedFile.type || (selectedFile.name.toLowerCase().endsWith('.pdf') ? 'pdf' : 'image'),
-                    badge: uploadedUrl ? 'Tersimpan di Cloud' : 'Draft Berkas',
-                  })}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold rounded-xl border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
-                >
-                  <Eye size={15} weight="bold" className="text-teal-500" />
-                  Pratinjau Pop-up
-                </button>
-
-                {!extractedResult ? (
-                  <button
-                    type="button"
-                    disabled={isScanning}
-                    onClick={handleStartOcr}
-                    className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all disabled:opacity-50 cursor-pointer"
-                  >
-                    <Scan size={16} weight="bold" className={isScanning ? 'animate-spin' : ''} />
-                    {isScanning ? 'Membaca Tulisan Dokumen (OCR)...' : 'Scan & Isi Otomatis'}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleApplyToForm}
-                    className="flex items-center gap-2 px-4 py-2 bg-lime-600 hover:bg-lime-700 text-white text-xs font-bold rounded-xl shadow-sm transition-all cursor-pointer"
-                  >
-                    <CheckCircle size={16} weight="bold" />
-                    Terapkan Ulang ke Formulir
-                    <ArrowRight size={14} weight="bold" />
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  className="flex items-center gap-1.5 px-3 py-2 bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold rounded-xl hover:bg-slate-300 dark:hover:bg-slate-600 transition-colors cursor-pointer"
-                >
-                  <Trash size={14} />
-                  Ganti File
-                </button>
-              </div>
+              <TombolLembut ikon={Scan} onClick={() => setIsBatchModalOpen(true)} disabled={isScanning}>Pindai beberapa sekaligus</TombolLembut>
             </div>
-          </div>
+            {daftar(wajib)}
+            {tampilTambahan
+              ? <div className="space-y-2"><p className="text-sm font-semibold text-bq-tinta">Berkas tambahan <span className="font-normal text-bq-redup">(boleh kosong)</span></p>{daftar(tambahan)}</div>
+              : <button type="button" onClick={() => setSemuaKategori(true)} className="inline-flex min-h-11 items-center gap-2 rounded-xl text-sm font-bold text-bq-biru hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru">
+                  <CaretDown size={16} weight="bold" aria-hidden="true" /> Tambah berkas lain (KIP, SKTM, sertifikat)
+                </button>}
+          </>
+        )}
+        <input ref={fileInputRef} type="file" accept="image/*,.pdf" onChange={handleFileChange} className="hidden" aria-hidden="true" tabIndex={-1} />
+        <input ref={cameraInputRef} type="file" accept="image/*" capture="environment" onChange={handleFileChange} className="hidden" aria-hidden="true" tabIndex={-1} />
+      </BagianForm>
 
-          {/* Auto-filled status announcement */}
-          {extractedResult && (
-            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-slate-700">
-              {Boolean(extractedResult.nik || extractedResult.noKk || extractedResult.namaLengkap || extractedResult.tempatLahir || (extractedResult.anggotaKeluarga && extractedResult.anggotaKeluarga.length > 0)) ? (
-                <div className="p-3 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 rounded-2xl mb-3 flex items-start gap-2.5">
-                  <CheckCircle size={20} weight="fill" className="text-emerald-600 dark:text-emerald-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-bold text-emerald-900 dark:text-emerald-200">
-                      Selesai! Data berhasil diekstrak dan langsung terisi otomatis ke formulir di bawah.
-                    </p>
-                    <p className="text-xs text-emerald-700 dark:text-emerald-300 mt-0.5">
-                      Anda tetap bisa mengubah, menambah, atau menghapus setiap kolom sesuai kebutuhan.
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="p-3 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-2xl mb-3 flex items-start gap-2.5">
-                  <WarningCircle size={20} weight="fill" className="text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
-                      Dokumen berhasil diunggah, namun sistem belum dapat membaca data teks dari berkas ini.
-                    </p>
-                    <p className="text-xs text-amber-700 dark:text-amber-300 mt-0.5">
-                      Silakan isi formulir secara manual atau coba unggah berkas/scan dengan resolusi lebih tinggi.
-                    </p>
-                  </div>
-                </div>
-              )}
-
-              {/* Chips of extracted fields */}
-              <div className="flex flex-wrap gap-1.5 text-xs">
-                {extractedResult.namaLengkap && (
-                  <span className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium">
-                    Nama: <strong className="text-teal-600 dark:text-teal-300">{extractedResult.namaLengkap}</strong>
-                  </span>
-                )}
-                {extractedResult.nik && (
-                  <span className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium">
-                    NIK: <strong className="text-teal-600 dark:text-teal-300">{extractedResult.nik}</strong>
-                  </span>
-                )}
-                {extractedResult.noKk && (
-                  <span className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium">
-                    No KK: <strong className="text-teal-600 dark:text-teal-300">{extractedResult.noKk}</strong>
-                  </span>
-                )}
-                {extractedResult.namaAyah && (
-                  <span className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium">
-                    Ayah: {extractedResult.namaAyah}
-                  </span>
-                )}
-                {extractedResult.namaIbu && (
-                  <span className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium">
-                    Ibu: {extractedResult.namaIbu}
-                  </span>
-                )}
-                {extractedResult.pekerjaanOrtu && (
-                  <span className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium">
-                    Pekerjaan: {extractedResult.pekerjaanOrtu}
-                  </span>
-                )}
-                {extractedResult.alamat && (
-                  <span className="px-2.5 py-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-slate-700 dark:text-slate-300 font-medium line-clamp-1">
-                    Alamat: {extractedResult.alamat}
-                  </span>
-                )}
-              </div>
-            </div>
-          )}
-
-          {errorMessage && (
-            <div className="mt-3 p-3 bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 rounded-xl text-xs flex items-center gap-2">
-              <WarningCircle size={16} weight="fill" className="flex-shrink-0 text-rose-500" />
-              <span>{errorMessage}</span>
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Attached Documents List */}
-      {uploadedDocuments.length > 0 && (
-        <div className="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-          <div className="flex items-center justify-between mb-3">
-            <h4 className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
-              <CheckCircle size={15} weight="fill" className="text-emerald-500" />
-              Daftar Berkas Terlampir ({uploadedDocuments.length})
-            </h4>
-            <span className="text-xs text-slate-500 dark:text-slate-400">
-              Klik &apos;Lihat&apos; untuk membuka pratinjau pop-up
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            {uploadedDocuments.map((doc, idx) => {
-              const catMeta = DOCUMENT_CATEGORIES.find(c => c.id === doc.kategori);
-              const Icon = catMeta?.icon || FileText;
-              return (
-                <div 
-                  key={`${doc.kategori}-${idx}`}
-                  className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 hover:border-teal-400 transition-colors"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1 mr-2">
-                    <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
-                      <Icon size={16} weight="duotone" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200 truncate">
-                        {catMeta?.label || doc.kategori}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
-                        {doc.nomorDokumen ? `No: ${doc.nomorDokumen}` : 'Siap disimpan'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setModalPreview({
-                        isOpen: true,
-                        title: catMeta?.label || doc.kategori,
-                        fileUrl: doc.fileUrl,
-                        fileType: isUrlPdf(doc.fileUrl) ? 'pdf' : 'image',
-                        badge: 'Berkas Terlampir',
-                      })}
-                      className="px-2.5 py-1 text-xs font-semibold text-teal-700 dark:text-teal-300 bg-teal-50 dark:bg-teal-950/60 hover:bg-teal-100 dark:hover:bg-teal-900/60 rounded-lg flex items-center gap-1 border border-teal-200 dark:border-teal-800/80 transition-colors cursor-pointer"
-                    >
-                      <Eye size={12} weight="bold" />
-                      Lihat
-                    </button>
-
-                    {onRemoveDocument && (
-                      <button
-                        type="button"
-                        onClick={() => onRemoveDocument(doc.kategori)}
-                        className="p-1 text-slate-400 hover:text-rose-600 rounded-lg transition-colors cursor-pointer"
-                        title="Hapus dokumen ini"
-                      >
-                        <Trash size={14} />
-                      </button>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* Batch Multi-Scan Modal */}
       <BatchScanModal
         isOpen={isBatchModalOpen}
         onClose={() => setIsBatchModalOpen(false)}
-        onBatchApply={(results, namaSantri) => {
-          if (onBatchExtracted) {
-            onBatchExtracted(results, namaSantri);
-          }
-        }}
+        onBatchApply={(results, namaSantri) => { handleReset(); setSelectedKategori(''); onBatchExtracted?.(results, namaSantri); }}
         targetNamaSantri={targetNamaSantri}
         tahunMasuk={tahunMasuk}
         jenisKelamin={jenisKelamin}
       />
-
-      {/* Pop-up Document Preview Modal */}
-      <DocumentPreviewModal
-        isOpen={modalPreview.isOpen}
-        onClose={() => setModalPreview(prev => ({ ...prev, isOpen: false }))}
-        title={modalPreview.title}
-        fileUrl={modalPreview.fileUrl}
-        fileType={modalPreview.fileType}
-        badge={modalPreview.badge}
-      />
+      <DocumentPreviewModal isOpen={!!lihat} onClose={() => setLihat(null)} title={lihat?.judul ?? ''} fileUrl={lihat?.url ?? ''} fileType={lihat?.pdf ? 'pdf' : 'image'} />
     </div>
   );
 }
 
+function Kabar({ ikon: Ikon, kelas, children }: { ikon: typeof CheckCircle; kelas: string; children: React.ReactNode }) {
+  return (
+    <p role="status" className={`flex items-start gap-2 rounded-xl px-3 py-2.5 text-sm ${kelas}`}>
+      <Ikon size={18} weight="fill" className="mt-0.5 shrink-0" aria-hidden="true" /> <span className="min-w-0 break-words">{children}</span>
+    </p>
+  );
+}
+
+/** Isi berkas yang berhasil dibaca, dalam satu kalimat pendek. */
+function ringkasTerbaca(e: ExtractedDocumentData): string {
+  return [
+    e.namaLengkap && `nama ${toTitleCase(e.namaLengkap)}`, e.nik && 'NIK', e.noKk && 'nomor KK', e.tempatLahir && 'tempat lahir',
+    e.namaAyah && 'nama ayah', e.namaIbu && 'nama ibu', e.pekerjaanOrtu && 'pekerjaan orang tua', e.alamat && 'alamat',
+  ].filter(Boolean).join(', ');
+}

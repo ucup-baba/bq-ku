@@ -13,7 +13,7 @@ import { galatLangkah, langkahGalat, LANGKAH_DAFTAR, type IdLangkahDaftar } from
 import { cleanNumericInput, formatDateIndonesian, formatNikDisplay, rapikanNamaOrang, rapikanNamaTempat } from '@/lib/utils/formatters';
 import { BuktiTersimpan } from './BuktiTersimpan';
 import { kelasKertas } from './Bingkai';
-import { Isian, Pilihan } from './isian';
+import { Isian, IsianTanggal, Pilihan } from './isian';
 import { PilihBerkas, type BerkasTerpilih } from './PilihBerkas';
 
 const KOSONG = {
@@ -69,7 +69,7 @@ function Progres({ aktif, tertinggi, onBuka }: { aktif: IdLangkahDaftar; terting
               <button type="button" disabled={l.id > tertinggi} onClick={() => onBuka(l.id)} aria-current={l.id === aktif ? 'step' : undefined}
                 className="relative flex items-center gap-3 rounded-xl text-left disabled:cursor-default focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru">
                 <span aria-hidden="true" className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-sm font-extrabold ${
-                  l.id === aktif ? 'border-bq-hijau bg-bq-surface text-bq-hijau' : selesai ? 'border-[#0E9F54] bg-[#0E9F54] text-white' : 'border-bq-garis bg-bq-bg text-bq-redup'}`}>
+                  l.id === aktif ? 'border-bq-hijau bg-bq-surface text-bq-hijau' : selesai ? 'border-bq-tombol bg-bq-tombol text-white' : 'border-bq-garis bg-bq-bg text-bq-redup'}`}>
                   {selesai ? <Check size={16} weight="bold" /> : l.id}
                 </span>
                 <span className={l.id === aktif ? 'font-bold' : 'text-bq-redup'}>{l.label}</span>
@@ -221,7 +221,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
               <Isian {...p('nik')} label="NIK" nilai={formatNikDisplay(data.nik)} onUbah={v => ubah('nik')(cleanNumericInput(v, 16))} inputMode="numeric" petunjuk="16 angka, ada di kartu keluarga" autoComplete="off" />
               <Isian {...p('nisn')} label="NISN" onUbah={v => ubah('nisn')(cleanNumericInput(v, 10))} inputMode="numeric" opsional petunjuk="10 angka, ada di rapor" autoComplete="off" />
               <Isian {...p('tempatLahir')} label="Tempat lahir" onBlur={rapikan} autoComplete="off" />
-              <Isian {...p('tanggalLahir')} label="Tanggal lahir" type="date" max={new Date().toISOString().slice(0, 10)} />
+              <IsianTanggal {...p('tanggalLahir')} label="Tanggal lahir" />
             </div>
           )}
           {aktif === 2 && (
@@ -271,7 +271,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
               </section>
               <div>
                 <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${galat.setuju ? 'border-rose-400' : 'border-bq-garis'}`}>
-                  <input type="checkbox" name="setuju" checked={setuju} onChange={e => { setSetuju(e.target.checked); setGalat({}); }} className="mt-0.5 h-5 w-5 shrink-0 accent-[#0E9F54]" />
+                  <input type="checkbox" name="setuju" checked={setuju} onChange={e => { setSetuju(e.target.checked); setGalat({}); }} className="mt-0.5 h-5 w-5 shrink-0 accent-bq-tombol" />
                   <span>Data di atas benar, dan saya mengizinkan Baitul Qowwam menyimpannya beserta berkasnya untuk keperluan pendaftaran santri.</span>
                 </label>
                 {galat.setuju && <p role="alert" className="mt-1.5 text-sm font-semibold text-rose-600 dark:text-rose-400">{galat.setuju}</p>}

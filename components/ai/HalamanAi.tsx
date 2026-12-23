@@ -51,7 +51,7 @@ function PilihModel({ label, nilai, kunci, bolehKosong, onUbah }: {
       </select>
       {nilai && (kunci[nilai.penyedia]
         ? <p className="flex items-center gap-1 text-xs font-semibold text-bq-hijau"><CheckCircle size={14} weight="fill" aria-hidden="true" /> Kunci terpasang</p>
-        : <p className="flex items-center gap-1 text-xs font-semibold text-rose-600"><XCircle size={14} weight="fill" aria-hidden="true" /> Kunci belum dipasang di Vercel</p>)}
+        : <p className="flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400"><XCircle size={14} weight="fill" aria-hidden="true" /> Kunci belum dipasang di Vercel</p>)}
     </div>
   );
 }

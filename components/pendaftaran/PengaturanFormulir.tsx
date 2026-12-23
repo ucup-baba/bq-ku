@@ -5,7 +5,7 @@ import { ArrowSquareOut, Check, Copy, GearSix } from '@phosphor-icons/react';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { LembarBawah } from '@/components/ui/LembarBawah';
 import { PesanGalat } from '@/components/ui/PesanGalat';
-import { TombolIkon, TombolUtama } from '@/components/ui/Tombol';
+import { TombolUtama } from '@/components/ui/Tombol';
 import { tahunAjaran, type PengaturanPendaftaran } from '@/lib/pendaftaran/status';
 import { Isian } from './isian';
 import { GalatKirim, kirimApi, pesanGalat } from './kirim';
@@ -55,19 +55,19 @@ export function PengaturanFormulir({ awal }: { awal: PengaturanPendaftaran }) {
             {p.buka && !p.kontakWa && ' Nomor WhatsApp panitia belum diisi.'}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
           {p.buka ? (
             <>
               <button type="button" onClick={salin} className={kelasTombol}>
                 {tersalin ? <Check size={18} weight="bold" className="text-bq-hijau" aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
                 <span aria-live="polite">{tersalin ? 'Tersalin' : 'Salin tautan'}</span>
               </button>
-              <button type="button" disabled={sibuk} onClick={() => simpan({ ...p, buka: false })} className={kelasTombol}>Tutup pendaftaran</button>
+              <button type="button" disabled={sibuk} onClick={bukaDialog} className={kelasTombol}><GearSix size={18} aria-hidden="true" /> Pengaturan</button>
             </>
           ) : <TombolUtama onClick={bukaDialog}>Buka pendaftaran</TombolUtama>}
-          <a href="/pendaftaranbq" target="_blank" rel="noopener" aria-label="Lihat halaman publik" title="Lihat halaman publik"
-            className="tekan inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-bq-garis hover:border-bq-biru"><ArrowSquareOut size={20} weight="bold" aria-hidden="true" /></a>
-          {p.buka && <TombolIkon ikon={GearSix} label="Pengaturan pendaftaran" onClick={bukaDialog} />}
+          <a href="/pendaftaranbq" target="_blank" rel="noopener"
+            className={kelasTombol}><ArrowSquareOut size={18} aria-hidden="true" /> Lihat formulir</a>
+
         </div>
       </div>
       {galat && !dialog && <PesanGalat pesan={galat} className="mt-3" />}
@@ -79,6 +79,13 @@ export function PengaturanFormulir({ awal }: { awal: PengaturanPendaftaran }) {
           <Isian nama="kontakWa" label="WhatsApp panitia" opsional nilai={wa} onUbah={setWa} type="tel" inputMode="tel" galat={fields.kontakWa} petunjuk="Tampil di halaman publik untuk wali yang ingin bertanya" />
           {galat && <PesanGalat pesan={galat} />}
           <TombolUtama type="submit" disabled={sibuk} className="w-full">{sibuk ? 'Menyimpan…' : p.buka ? 'Simpan' : 'Buka pendaftaran'}</TombolUtama>
+          {p.buka && (
+            <div className="border-t border-bq-garis pt-4">
+              <p className="text-sm text-bq-redup">Bila ditutup, formulir tidak bisa diisi lagi. Data calon yang sudah masuk tetap tersimpan.</p>
+              <button type="button" disabled={sibuk} onClick={() => simpan({ ...p, buka: false })}
+                className={`${kelasTombol} mt-3 w-full text-rose-700 hover:border-rose-400 dark:text-rose-300`}>Tutup pendaftaran</button>
+            </div>
+          )}
         </form>
       </LembarBawah>
     </section>

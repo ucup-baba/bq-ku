@@ -1,45 +1,58 @@
 'use client';
-import { CheckCircle } from '@phosphor-icons/react';
-import { twMerge } from 'tailwind-merge';
-import { Carousel } from '@/components/ui/Carousel';
-import { Kartu } from '@/components/ui/Kartu';
+import { useState } from 'react';
+import Link from 'next/link';
+import { CaretRight, CheckCircle } from '@phosphor-icons/react';
 import { IkonUbin } from '@/components/ui/IkonUbin';
-import { TautanUtama } from '@/components/ui/Tombol';
+import { InisialUbin } from '@/components/ui/InisialUbin';
+import { kelasKartu } from '@/components/ui/Kartu';
 import { statusBerkas, type DokRingkas } from '@/lib/santri/ringkasan';
 import { TombolPengingatWa } from '../TombolPengingatWa';
 
 type SantriPerlu = { id: string; namaLengkap: string; kontakWali?: string | null; documents?: DokRingkas[] };
+const AWAL = 4;
 
+/** Santri yang berkas wajibnya belum lengkap. Baris membuka tab berkasnya; ikon WhatsApp mengingatkan wali. */
 export function PerluDilengkapi({ santri, bolehUbah = true, className }: { santri: SantriPerlu[]; bolehUbah?: boolean; className?: string }) {
+  const [semua, setSemua] = useState(false);
+  const tampil = semua ? santri : santri.slice(0, AWAL);
   return (
-    <section aria-labelledby="judul-perlu-lengkap" className={twMerge('space-y-2', className)}>
-      <h2 id="judul-perlu-lengkap" className="px-1 text-sm font-extrabold text-bq-tinta">
-        Perlu dilengkapi {santri.length > 0 && <span className="font-bold text-bq-jingga">({santri.length})</span>}
+    <section aria-labelledby="judul-perlu-lengkap" className={kelasKartu('biasa', `p-4 md:p-5 ${className ?? ''}`)}>
+      <h2 id="judul-perlu-lengkap" className="text-sm font-extrabold text-bq-tinta">
+        Berkas santri belum lengkap {santri.length > 0 && <span className="text-bq-jingga">({santri.length})</span>}
       </h2>
       {santri.length === 0 ? (
-        <Kartu className="flex items-center gap-3 p-4">
+        <div className="mt-3 flex items-center gap-3">
           <IkonUbin ikon={CheckCircle} warna="hijau" doodle="bintang" />
           <p className="text-sm text-bq-tinta">Semua berkas wajib sudah lengkap. Alhamdulillah!</p>
-        </Kartu>
+        </div>
       ) : (
-        <Carousel label="Santri yang berkasnya perlu dilengkapi" slideClassName="basis-[82%] md:basis-full">
-          {santri.map(s => {
-            const st = statusBerkas(s.documents);
-            return (
-              <Kartu key={s.id} varian="peringatan" className="space-y-2 p-3.5">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-bold text-bq-tinta">{s.namaLengkap}</p>
-                  {st.kurang.length > 0 && <p className="truncate text-xs text-bq-redup">{st.ada}/{st.total} · kurang {st.kurang.join(', ')}</p>}
-                  {st.perluPerbaikan.length > 0 && <p className="truncate text-xs text-bq-jingga">Perlu perbaikan: {st.perluPerbaikan.join(', ')}</p>}
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <TautanUtama href={`/santri/${s.id}?tab=berkas`} className="h-9 px-3 text-xs">{bolehUbah ? 'Lengkapi' : 'Lihat berkas'}</TautanUtama>
+        <>
+          <ul className="-mx-2 mt-2 space-y-0.5">
+            {tampil.map((s, i) => {
+              const st = statusBerkas(s.documents);
+              return (
+                <li key={s.id} className="flex flex-wrap items-center rounded-2xl transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                  <Link href={`/santri/${s.id}?tab=berkas`} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru">
+                    <InisialUbin nama={s.namaLengkap} indeks={i} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold text-bq-tinta">{s.namaLengkap}</span>
+                      {st.kurang.length > 0 && <span className="block text-xs leading-snug text-bq-redup">Kurang {st.kurang.join(', ')}</span>}
+                      {st.perluPerbaikan.length > 0 && <span className="block text-xs leading-snug text-bq-jingga">Perlu perbaikan: {st.perluPerbaikan.join(', ')}</span>}
+                    </span>
+                    {!bolehUbah && <CaretRight size={16} weight="bold" className="shrink-0 text-bq-redup" aria-hidden="true" />}
+                  </Link>
                   {bolehUbah && <TombolPengingatWa santriId={s.id} nama={s.namaLengkap} kontakWali={s.kontakWali} docs={s.documents} />}
-                </div>
-              </Kartu>
-            );
-          })}
-        </Carousel>
+                </li>
+              );
+            })}
+          </ul>
+          {santri.length > AWAL && (
+            <button type="button" onClick={() => setSemua(v => !v)} aria-expanded={semua}
+              className="mt-1 h-11 w-full rounded-xl text-sm font-bold text-bq-biru hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru dark:hover:bg-slate-800/60">
+              {semua ? 'Tampilkan lebih sedikit' : `Tampilkan ${santri.length - AWAL} santri lainnya`}
+            </button>
+          )}
+        </>
       )}
     </section>
   );

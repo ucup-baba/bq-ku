@@ -16,7 +16,7 @@ const optionalDigits = (n: number, label: string) =>
     .refine(v => v == null || new RegExp(`^\\d{${n}}$`).test(v), `${label} harus ${n} digit angka`);
 
 const isoDateNotFuture = z.string().trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal harus YYYY-MM-DD')
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Pilih tanggal, bulan, dan tahun lahir')
   .refine(v => !Number.isNaN(Date.parse(v)), 'Tanggal tidak valid')
   .refine(v => Date.parse(v) <= Date.now(), 'Tanggal lahir tidak boleh di masa depan');
 

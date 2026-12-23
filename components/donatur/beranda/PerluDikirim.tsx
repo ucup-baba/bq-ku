@@ -23,8 +23,8 @@ export function PerluDikirim({ surat, status, galat, onTerkirim, className }: {
     <section aria-labelledby="judul-perlu-kirim" className={twMerge('space-y-2', className)}>
       <div className="flex items-center justify-between gap-2 px-1">
         <h2 id="judul-perlu-kirim" className="text-sm font-extrabold text-bq-tinta">Perlu dikirim ke WhatsApp</h2>
-        <Link href={jumlah > 0 ? '/donatur/surat?status=BELUM' : '/donatur/surat'} className="shrink-0 text-xs font-bold text-bq-biru hover:underline">
-          {jumlah > 0 ? `${jumlah} surat` : 'Arsip surat'}
+        <Link href={jumlah > 0 ? '/donatur/surat?status=BELUM' : '/donatur/surat'} className="-my-3 inline-flex min-h-11 shrink-0 items-center text-xs font-bold text-bq-biru hover:underline">
+          {jumlah > 0 ? `Lihat ${jumlah} surat` : 'Arsip surat'}
         </Link>
       </div>
       {status === 'memuat' && <div className="h-28 animate-pulse rounded-kartu bg-slate-200/60 dark:bg-slate-800/60" />}

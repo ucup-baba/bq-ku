@@ -19,7 +19,7 @@ export const transisi = (status: StatusPinjaman, aksi: AksiPinjaman): StatusPinj
   (ATURAN[aksi].dari === status ? ATURAN[aksi].ke : null);
 
 export const LABEL_STATUS: Record<StatusPinjaman, string> = {
-  diajukan: 'Diajukan', dipinjam: 'Dipinjam', menunggu_verifikasi: 'Menunggu verifikasi',
+  diajukan: 'Diajukan', dipinjam: 'Dipinjam', menunggu_verifikasi: 'Perlu dicek',
   dikembalikan: 'Dikembalikan', ditolak: 'Ditolak', dibatalkan: 'Dibatalkan',
 };
 

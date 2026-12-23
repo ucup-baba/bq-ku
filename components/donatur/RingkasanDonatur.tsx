@@ -5,7 +5,7 @@ import { susunRingkasan } from '@/lib/donatur/ringkasan';
 import { bandingkanBulan, keteranganPeriode, porsiAkad } from '@/lib/donatur/beranda';
 import { useDataBeranda } from './beranda/useDataBeranda';
 import { KartuHero } from './beranda/KartuHero';
-import { CarouselAngka } from './beranda/CarouselAngka';
+import { AngkaDonasi } from './beranda/AngkaDonasi';
 import { PerluDikirim } from './beranda/PerluDikirim';
 import { DonasiTerbaru } from './beranda/DonasiTerbaru';
 import { GrafikTren } from './beranda/GrafikTren';
@@ -33,7 +33,7 @@ export function RingkasanDonatur() {
           keterangan={keteranganPeriode(b.pilihan, b.dari, b.sampai, perbandingan)}
           pilihan={b.pilihan} onPilih={b.pilihCepat} onBukaPeriode={() => setPeriodeBuka(true)}
           tren={(b.tren ?? []).map(t => t.total)} />
-        <CarouselAngka className="order-2 md:order-3 md:col-span-12"
+        <AngkaDonasi className="order-2 md:order-3 md:col-span-12"
           ringkasan={ringkasan} totalSurat={b.suratPeriode?.length ?? 0} akad={porsiAkad(b.rekap?.perJenis)} memuat={memuat} />
         <PerluDikirim className="order-3 md:order-2 md:col-span-5"
           surat={b.belum} status={b.statusSurat} galat={b.galatSurat} onTerkirim={b.suratTerkirim} />

@@ -1,6 +1,8 @@
 'use client';
 import { useId } from 'react';
+import { twMerge } from 'tailwind-merge';
 import { kelasField } from '@/components/ui/kelas';
+import { PilihTanggal } from '@/components/ui/PilihTanggal';
 
 type Dasar = { nama: string; label: string; galat?: string; petunjuk?: string; opsional?: boolean; className?: string };
 
@@ -23,7 +25,7 @@ export function Isian({ nama, label, galat, petunjuk, opsional, className, nilai
   const id = useId();
   const umum = {
     id, name: nama, value: nilai, 'aria-invalid': !!galat || undefined, 'aria-describedby': galat || petunjuk ? `${id}-ket` : undefined,
-    className: `${kelasField(galat)} mt-1.5 md:text-base`,
+    className: twMerge(kelasField(galat), 'mt-1.5 md:text-base'),
   };
   return (
     <div className={className}>
@@ -54,6 +56,18 @@ export function Pilihan({ nama, label, galat, petunjuk, opsional, className, nil
           </label>
         ))}
       </div>
+      <Kaki id={`${id}-ket`} galat={galat} petunjuk={petunjuk} />
+    </fieldset>
+  );
+}
+
+/** Tanggal lewat tiga pilihan: tanggal, bulan, tahun. */
+export function IsianTanggal({ nama, label, galat, petunjuk, opsional, className, nilai, onUbah }: Dasar & { nilai: string; onUbah: (v: string) => void }) {
+  const id = useId();
+  return (
+    <fieldset className={className}>
+      <Kepala label={label} opsional={opsional} />
+      <PilihTanggal nama={nama} label={label} nilai={nilai} onUbah={onUbah} galat={!!galat} idKeterangan={galat || petunjuk ? `${id}-ket` : undefined} className="mt-1.5" kelasIsian="md:text-base" />
       <Kaki id={`${id}-ket`} galat={galat} petunjuk={petunjuk} />
     </fieldset>
   );

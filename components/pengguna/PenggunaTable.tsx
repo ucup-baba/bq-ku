@@ -1,10 +1,14 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { UserPlus, Prohibit, CheckCircle, ShieldCheck, ArrowsClockwise, Trash, Warning, PencilSimple, Check, X } from '@phosphor-icons/react';
+import { ArrowsClockwise, CheckCircle, GearSix, Prohibit, Trash, UserPlus, Users } from '@phosphor-icons/react';
 import { UndangPenggunaModal } from './UndangPenggunaModal';
+import { InisialUbin } from '@/components/ui/InisialUbin';
+import { KeadaanKosong } from '@/components/ui/KeadaanKosong';
+import { LembarBawah } from '@/components/ui/LembarBawah';
 import { KepalaHalaman } from '@/components/ui/KepalaHalaman';
-import { TombolIkon } from '@/components/ui/Tombol';
+import { TombolIkon, TombolLembut, TombolUtama } from '@/components/ui/Tombol';
 import { ChipPilihan } from '@/components/ui/ChipPilihan';
+import { kelasKartu } from '@/components/ui/Kartu';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { ALL_ROLES, getRoleLabel, type UserRole } from '@/lib/auth/roles';
 import { roomsFor, ROOM_LABEL, type Room } from '@/lib/auth/rooms';
@@ -26,8 +30,7 @@ const RUANGAN_FILTER: { value: 'semua' | Room; label: string }[] = [
   { value: 'lembaga', label: ROOM_LABEL.lembaga },
   { value: 'perpus', label: ROOM_LABEL.perpus },
 ];
-const fmt = (iso: string | null) => iso ? new Date(iso).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' }) : 'Belum pernah';
-const fmtMasuk = (r: Row) => r.status === 'MENUNGGU' ? 'Menunggu masuk pertama via Google' : fmt(r.lastSignInAt);
+const fmt = (iso: string) => new Date(iso).toLocaleDateString('id-ID', { dateStyle: 'medium' });
 
 export function PenggunaTable({ currentUserId }: { currentUserId: string }) {
   const [rows, setRows] = useState<Row[]>([]);
@@ -35,13 +38,14 @@ export function PenggunaTable({ currentUserId }: { currentUserId: string }) {
   const [error, setError] = useState<string | null>(null);
   const [modal, setModal] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [konfirmHapus, setKonfirmHapus] = useState<Row | null>(null);
-  const [editRoleId, setEditRoleId] = useState<string | null>(null);
-  const [editRoles, setEditRoles] = useState<UserRole[]>([]);
+  const [dikelola, setDikelola] = useState<Row | null>(null);
+  const [peranBaru, setPeranBaru] = useState<UserRole[]>([]);
+  const [yakinHapus, setYakinHapus] = useState(false);
+  const [galatKelola, setGalatKelola] = useState<string | null>(null);
   const [ruangan, setRuangan] = useState<'semua' | Room>('semua');
 
   const load = useCallback(async () => {
-    setLoading(true); setError(null); setEditRoleId(null);
+    setLoading(true); setError(null);
     try {
       const res = await fetch('/api/pengguna');
       const data = await res.json();
@@ -56,166 +60,122 @@ export function PenggunaTable({ currentUserId }: { currentUserId: string }) {
     return rows.filter(r => roomsFor(r.roles).includes(ruangan));
   }, [rows, ruangan]);
 
-  const patch = async (id: string, body: { roles?: UserRole[]; aktif?: boolean }) => {
-    setBusyId(id); setError(null);
+  const buka = (r: Row) => { setDikelola(r); setPeranBaru(r.roles); setYakinHapus(false); setGalatKelola(null); };
+  const tutup = () => { if (!busyId) setDikelola(null); };
+  /** Satu perubahan dari lembar "Kelola"; lembar baru tertutup setelah server menerimanya. */
+  const jalankan = async (r: Row, init: RequestInit, gagal: string) => {
+    setBusyId(r.id); setGalatKelola(null);
     try {
-      const res = await fetch(`/api/pengguna/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch(`/api/pengguna/${encodeURIComponent(r.id)}`, init);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal memperbarui');
-      setEditRoleId(null);
+      if (!res.ok) throw new Error(data.error || gagal);
+      setDikelola(null);
       await load();
-    } catch (e: any) { setError(e.message); } finally { setBusyId(null); }
+    } catch (e: any) { setGalatKelola(e.message); } finally { setBusyId(null); }
   };
+  const patch = (r: Row, body: { roles?: UserRole[]; aktif?: boolean }) =>
+    jalankan(r, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 'Gagal memperbarui');
+  const hapus = (r: Row) => jalankan(r, { method: 'DELETE' }, 'Gagal menghapus');
+  const ubahPeran = (role: UserRole) => setPeranBaru(p => (p.includes(role) ? p.filter(x => x !== role) : [...p, role]));
 
-  const hapus = async (r: Row) => {
-    setBusyId(r.id); setError(null);
-    try {
-      const res = await fetch(`/api/pengguna/${encodeURIComponent(r.id)}`, { method: 'DELETE' });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Gagal menghapus');
-      setKonfirmHapus(null);
-      await load();
-    } catch (e: any) { setError(e.message); } finally { setBusyId(null); }
-  };
-
-  const bukaEditRole = (r: Row) => { setEditRoleId(r.id); setEditRoles(r.roles); };
-  const toggleEditRole = (role: UserRole) => {
-    setEditRoles(prev => prev.includes(role) ? prev.filter(x => x !== role) : [...prev, role]);
-  };
-  const simpanRole = (r: Row) => {
-    if (editRoles.length === 0) { setError('Pilih minimal satu peran'); return; }
-    patch(r.id, { roles: editRoles });
-  };
-
-  const RolePeran = ({ r }: { r: Row }) => {
-    const diriSendiri = r.id === currentUserId;
-    const busy = busyId === r.id;
-    if (editRoleId === r.id) {
-      return (
-        <div className="space-y-2 rounded-2xl border border-teal-300 dark:border-teal-700 bg-teal-50/50 dark:bg-teal-900/10 p-3 w-64">
-          {ALL_ROLES.map(role => (
-            <label key={role} className="flex items-center gap-2 min-h-11 py-0.5 cursor-pointer">
-              <input type="checkbox" checked={editRoles.includes(role)} onChange={() => toggleEditRole(role)}
-                className="h-5 w-5 rounded border-slate-300 text-teal-600 focus:ring-2 focus:ring-teal-500" />
-              <span className="text-sm">{getRoleLabel(role)}</span>
-            </label>
-          ))}
-          <div className="flex gap-2 pt-1">
-            <button type="button" aria-label={`Simpan peran ${r.nama}`} disabled={busy} onClick={() => simpanRole(r)}
-              className="h-11 flex-1 rounded-xl bg-teal-600 hover:bg-teal-700 disabled:opacity-60 text-white font-bold inline-flex items-center justify-center gap-1 text-sm">
-              <Check size={16} weight="bold" /> {busy ? 'Menyimpan…' : 'Simpan'}
-            </button>
-            <button type="button" aria-label="Batal ubah peran" disabled={busy} onClick={() => setEditRoleId(null)}
-              className="h-11 w-11 rounded-xl border border-slate-200 dark:border-slate-700 inline-flex items-center justify-center">
-              <X size={16} weight="bold" />
-            </button>
-          </div>
-        </div>
-      );
-    }
-    return (
-      <div className="flex flex-wrap items-center gap-1.5">
-        {r.roles.map(role => (
-          <span key={role} className={`rounded-full px-2 py-0.5 text-xs font-bold inline-flex items-center gap-1 ${ROLE_BADGE[role]}`}>
-            <ShieldCheck size={12} weight="bold" />{getRoleLabel(role)}
-          </span>
-        ))}
-        <button type="button" aria-label={`Ubah peran ${r.nama}`} disabled={diriSendiri || busy}
-          onClick={() => bukaEditRole(r)}
-          className="h-11 w-11 rounded-full inline-flex items-center justify-center border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-teal-600 hover:border-teal-300 disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-teal-500">
-          <PencilSimple size={14} weight="bold" />
-        </button>
-      </div>
-    );
-  };
-
-  const AktifToggle = ({ r }: { r: Row }) => (
-    <button type="button" aria-pressed={!r.aktif} aria-label={`${r.aktif ? 'Blokir' : 'Buka blokir'} ${r.nama}`}
-      disabled={r.id === currentUserId || busyId === r.id || r.status === 'MENUNGGU'} onClick={() => patch(r.id, { aktif: !r.aktif })}
-      className={`h-11 px-3 rounded-xl inline-flex items-center gap-2 text-sm font-bold border transition-colors disabled:opacity-50 focus:outline-none focus:ring-2 focus:ring-teal-500 ${
-        r.aktif ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-200 dark:border-emerald-800'
-                : 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-900/30 dark:text-rose-200 dark:border-rose-800'}`}>
-      {r.aktif ? <CheckCircle size={16} weight="bold" /> : <Prohibit size={16} weight="bold" />}
-      {r.status === 'MENUNGGU' ? 'Diizinkan' : r.aktif ? 'Aktif' : 'Diblokir'}
-    </button>
+  const peran = (r: Row) => (
+    <span className="flex flex-wrap gap-1.5">
+      {r.roles.map(role => <span key={role} className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${ROLE_BADGE[role]}`}>{getRoleLabel(role)}</span>)}
+    </span>
   );
-  const HapusButton = ({ r }: { r: Row }) => (
-    <button type="button" aria-label={`Hapus ${r.nama}`} disabled={r.id === currentUserId || busyId === r.id}
-      onClick={() => setKonfirmHapus(r)}
-      className="h-11 w-11 rounded-xl inline-flex items-center justify-center border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 hover:border-rose-300 hover:bg-rose-50 dark:hover:bg-rose-900/30 disabled:opacity-40 focus:outline-none focus:ring-2 focus:ring-rose-500 transition-colors">
-      <Trash size={18} weight="bold" />
-    </button>
-  );
+  const status = (r: Row) => {
+    const [teks, warna] = !r.aktif ? ['Diblokir', 'bg-rose-500']
+      : r.status === 'MENUNGGU' || !r.lastSignInAt ? ['Belum pernah masuk', 'bg-amber-500'] : [`Terakhir masuk ${fmt(r.lastSignInAt)}`, 'bg-emerald-500'];
+    return <span className="inline-flex items-center gap-1.5 text-xs text-bq-redup"><span aria-hidden="true" className={`h-2 w-2 rounded-full ${warna}`} />{teks}</span>;
+  };
+  const tombolKelola = (r: Row) => (r.id === currentUserId
+    ? <span className="px-2 text-xs font-semibold text-bq-redup">Akun Anda</span>
+    : <TombolLembut ikon={GearSix} onClick={() => buka(r)} aria-label={`Kelola ${r.nama}`} className="px-3 text-xs">Kelola</TombolLembut>);
+
+  const d = dikelola;
+  const sibuk = d !== null && busyId === d.id;
+  const peranBerubah = d !== null && [...peranBaru].sort().join() !== [...d.roles].sort().join();
 
   return (
     <section className="space-y-4">
-      <KepalaHalaman judul="Kelola Pengguna" kembali={{ href: '/akun', label: 'Kembali ke Akun' }} sub="Izinkan email panitia, atur peran, blokir, atau hapus akun."
-        aksi={<TombolIkon ikon={UserPlus} label="Tambah email yang diizinkan" varian="utama" onClick={() => setModal(true)} />} />
-      <div className="flex flex-wrap items-center gap-2">
-        <ChipPilihan label="Filter bagian" opsi={RUANGAN_FILTER} nilai={ruangan} onPilih={setRuangan} />
-        <TombolIkon ikon={ArrowsClockwise} label="Muat ulang" ukuran="sm" onClick={load} className={loading ? '[&_svg]:animate-spin' : ''} />
-        <span className="text-xs text-bq-redup">{filteredRows.length} pengguna</span>
+      <KepalaHalaman judul="Pengguna & peran" kembali={{ href: '/akun', label: 'Kembali ke Akun' }} sub="Siapa saja yang boleh masuk, dan bagian apa yang mereka pegang."
+        aksi={<>
+          <TombolUtama ikon={UserPlus} onClick={() => setModal(true)} className="hidden sm:inline-flex">Tambah pengguna</TombolUtama>
+          <TombolIkon ikon={UserPlus} label="Tambah pengguna" varian="utama" onClick={() => setModal(true)} className="sm:hidden" />
+        </>} />
+      <div className="flex items-center gap-2">
+        <ChipPilihan label="Filter bagian" opsi={RUANGAN_FILTER} nilai={ruangan} onPilih={setRuangan} className="min-w-0" />
+        <TombolIkon ikon={ArrowsClockwise} label="Muat ulang" varian="polos" onClick={load} className={loading ? '[&_svg]:animate-spin' : ''} />
       </div>
       {error && <PesanGalat pesan={error} />}
 
-      {/* Desktop: tabel */}
-      <div className="hidden md:block overflow-x-auto rounded-kartu bg-bq-surface border border-bq-garis shadow-kartu">
-        <table className="w-full text-sm">
-          <thead><tr className="text-left text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 dark:border-slate-800">
-            <th className="px-5 py-3">Nama</th><th className="px-5 py-3">Email</th><th className="px-5 py-3">Peran</th><th className="px-5 py-3">Status</th><th className="px-5 py-3">Terakhir masuk</th><th className="px-5 py-3 text-right">Aksi</th>
-          </tr></thead>
-          <tbody>
-            {filteredRows.map(r => (
-              <tr key={r.id} className="border-b border-slate-100 dark:border-slate-800/60 last:border-0">
-                <td className="px-5 py-3 font-bold align-top">{r.nama}{r.id === currentUserId && <span className="ml-2 text-xs font-semibold text-teal-600">(Anda)</span>}</td>
-                <td className="px-5 py-3 text-slate-600 dark:text-slate-300 align-top">{r.email}</td>
-                <td className="px-5 py-3 align-top"><RolePeran r={r} /></td>
-                <td className="px-5 py-3 align-top"><AktifToggle r={r} /></td>
-                <td className="px-5 py-3 text-slate-500 align-top">{fmtMasuk(r)}</td>
-                <td className="px-5 py-3 text-right align-top"><HapusButton r={r} /></td>
-              </tr>
-            ))}
-            {!loading && filteredRows.length === 0 && <tr><td colSpan={6} className="px-5 py-8 text-center text-slate-500">Belum ada pengguna.</td></tr>}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Mobile: kartu */}
-      <ul className="bergilir md:hidden space-y-3">
-        {filteredRows.map(r => (
-          <li key={r.id} className="p-4 rounded-kartu bg-bq-surface border border-bq-garis shadow-kartu space-y-3">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0"><p className="font-bold truncate">{r.nama}{r.id === currentUserId && <span className="ml-2 text-xs font-semibold text-teal-600">(Anda)</span>}</p>
-                <p className="text-xs text-slate-500 truncate">{r.email}</p></div>
-            </div>
-            <RolePeran r={r} />
-            <div className="flex flex-wrap items-center gap-2"><AktifToggle r={r} /><HapusButton r={r} /></div>
-            <p className="text-xs text-slate-500">Terakhir masuk: {fmtMasuk(r)}</p>
-          </li>
-        ))}
-        {!loading && filteredRows.length === 0 && <li className="px-5 py-8 text-center text-slate-500">Belum ada pengguna.</li>}
-      </ul>
+      {loading && rows.length === 0 && (
+        <div className="space-y-2.5" aria-label="Memuat pengguna">{[0, 1, 2, 3].map(i => <div key={i} className="h-20 animate-pulse rounded-kartu bg-slate-200/60 dark:bg-slate-800/60" />)}</div>
+      )}
+      {!loading && !error && filteredRows.length === 0 && (
+        <KeadaanKosong ikon={Users} judul="Belum ada pengguna di bagian ini">Tambahkan email Google panitia supaya bisa masuk ke BQ-ku.</KeadaanKosong>
+      )}
+      {filteredRows.length > 0 && (
+        <ul className={kelasKartu('biasa', 'divide-y divide-bq-garis')}>
+          {filteredRows.map((r, i) => (
+            <li key={r.id} className="flex items-start gap-3 p-3.5 md:items-center md:px-5">
+              <InisialUbin nama={r.nama} indeks={i} />
+              <div className="min-w-0 flex-1 md:grid md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.3fr)_minmax(0,1fr)] md:items-center md:gap-4">
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold text-bq-tinta">{r.nama}</p>
+                  <p className="truncate text-xs text-bq-redup">{r.email}</p>
+                </div>
+                <div className="mt-2 md:mt-0">{peran(r)}</div>
+                <div className="mt-1.5 md:mt-0">{status(r)}</div>
+              </div>
+              <div className="shrink-0">{tombolKelola(r)}</div>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <UndangPenggunaModal open={modal} onClose={() => setModal(false)} onInvited={load} />
 
-      {konfirmHapus && (
-        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" role="alertdialog" aria-modal="true" aria-labelledby="hapus-title">
-          <button type="button" aria-label="Batal" onClick={() => setKonfirmHapus(null)} className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" />
-          <div className="relative w-full sm:max-w-sm bg-bq-surface rounded-t-3xl sm:rounded-3xl border border-slate-200 dark:border-slate-800 shadow-2xl p-6 space-y-4">
-            <div className="flex items-center gap-2 text-rose-600"><Warning size={22} weight="duotone" /><h2 id="hapus-title" className="font-extrabold text-lg">Hapus pengguna?</h2></div>
-            <p className="text-sm text-slate-600 dark:text-slate-300">
-              <span className="font-bold">{konfirmHapus.nama}</span> ({konfirmHapus.email}) akan kehilangan akses dan datanya dihapus dari daftar. Tindakan ini tidak dapat dibatalkan.
-            </p>
-            <div className="flex gap-2">
-              <button type="button" onClick={() => setKonfirmHapus(null)} className="flex-1 h-11 rounded-2xl border border-slate-200 dark:border-slate-700 font-bold">Batal</button>
-              <button type="button" disabled={busyId === konfirmHapus.id} onClick={() => hapus(konfirmHapus)}
-                className="flex-1 h-11 rounded-2xl bg-rose-600 hover:bg-rose-700 disabled:opacity-60 text-white font-bold inline-flex items-center justify-center gap-2">
-                <Trash size={18} weight="bold" /> {busyId === konfirmHapus.id ? 'Menghapus…' : 'Hapus'}
-              </button>
+      <LembarBawah buka={d !== null} onTutup={tutup} judul={d ? `Kelola ${d.nama}` : 'Kelola pengguna'}>
+        {d && (
+          <div className="space-y-5">
+            <p className="-mt-2 break-words text-sm text-bq-redup">{d.email}</p>
+            {galatKelola && <PesanGalat pesan={galatKelola} />}
+            <fieldset className="space-y-0.5">
+              <legend className="mb-1 text-sm font-extrabold text-bq-tinta">Peran</legend>
+              {ALL_ROLES.map(role => (
+                <label key={role} className="flex min-h-11 cursor-pointer items-center gap-3 rounded-xl px-1 hover:bg-slate-50 dark:hover:bg-slate-800/60">
+                  <input type="checkbox" checked={peranBaru.includes(role)} onChange={() => ubahPeran(role)} className="h-5 w-5 shrink-0 accent-bq-tombol" />
+                  <span className="text-sm text-bq-tinta">{getRoleLabel(role)}</span>
+                </label>
+              ))}
+              {peranBaru.length === 0 && <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">Pilih minimal satu peran.</p>}
+            </fieldset>
+            <TombolUtama disabled={sibuk || !peranBerubah || peranBaru.length === 0} onClick={() => patch(d, { roles: peranBaru })} className="w-full">
+              {sibuk ? 'Menyimpan…' : 'Simpan peran'}
+            </TombolUtama>
+            <div className="space-y-2.5 border-t border-bq-garis pt-4">
+              <h3 className="text-sm font-extrabold text-bq-tinta">Akses</h3>
+              {yakinHapus ? (
+                <div className="space-y-3 rounded-2xl bg-rose-50 p-3.5 dark:bg-rose-950/30">
+                  <p className="text-sm text-bq-tinta"><b>Hapus {d.nama}?</b> Akunnya dihapus dan orang ini tidak bisa masuk lagi. Tindakan ini tidak bisa dibatalkan.</p>
+                  <div className="flex gap-2">
+                    <TombolUtama ikon={Trash} disabled={sibuk} onClick={() => hapus(d)} className="flex-1 bg-rose-600 shadow-none hover:bg-rose-700">{sibuk ? 'Menghapus…' : 'Ya, hapus'}</TombolUtama>
+                    <TombolLembut disabled={sibuk} onClick={() => setYakinHapus(false)} className="flex-1">Batal</TombolLembut>
+                  </div>
+                </div>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  {d.status !== 'MENUNGGU' && (
+                    <TombolLembut ikon={d.aktif ? Prohibit : CheckCircle} disabled={sibuk} onClick={() => patch(d, { aktif: !d.aktif })} className="flex-1">{d.aktif ? 'Blokir' : 'Buka blokir'}</TombolLembut>
+                  )}
+                  <TombolLembut ikon={Trash} disabled={sibuk} onClick={() => setYakinHapus(true)} className="flex-1 text-rose-700 hover:border-rose-400 hover:text-rose-800 dark:text-rose-300">Hapus</TombolLembut>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </LembarBawah>
     </section>
   );
 }

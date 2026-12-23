@@ -1,6 +1,5 @@
 import type { DonaturWithDonasi } from '@/lib/db/donatur-repo';
 import { formatRupiah } from '@/lib/utils/terbilang';
-import { formatDateIndonesian } from '@/lib/utils/formatters';
 import { normalizeWa } from '@/lib/validation/santri';
 
 export type StatistikDonatur = { total: number; aktifBulanIni: number; punyaWa: number };
@@ -14,14 +13,16 @@ export function statistikDonatur(list: DonaturWithDonasi[], bulanIni: string): S
   };
 }
 
-/** Satu baris ringkas untuk kartu donatur, mis. "Rp 750.000 · 2 donasi · 20 September 2026". */
+const tanggalRingkas = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+/** Ringkasan untuk kartu donatur, mis. "Rp 750.000 dari 2 donasi, terakhir 20 Sep 2026". */
 export function ringkasDonatur(d: DonaturWithDonasi): string {
   const donasi = d.donasi ?? [];
   if (donasi.length === 0) return 'Belum ada donasi';
   const uang = donasi.reduce((a, x) => (x.bentuk === 'UANG' ? a + (x.nominal ?? 0) : a), 0);
   const nilai = uang > 0 ? `Rp ${formatRupiah(uang)}` : 'Donasi barang';
   const terakhir = donasi.reduce((m, x) => (x.tanggal > m ? x.tanggal : m), donasi[0].tanggal);
-  return `${nilai} · ${donasi.length} donasi · ${formatDateIndonesian(terakhir)}`;
+  return `${nilai} dari ${donasi.length} donasi, terakhir ${tanggalRingkas(terakhir)}`;
 }
 
 /** Nama untuk dibandingkan: huruf kecil, tanpa gelar/sapaan umum & tanda baca, spasi dirapikan. */

@@ -22,20 +22,22 @@ export function GrafikTren({ tren, judul = 'Tren 6 bulan', className }: { tren: 
       ) : tren.every(p => p.total === 0) ? (
         <p className="py-10 text-center text-sm text-bq-redup">{`Belum ada donasi uang dalam ${tren.length} bulan terakhir.`}</p>
       ) : (
-        <div className="flex h-52 items-end justify-between gap-3 px-1 pt-8">
+        <div className={`flex h-52 items-end justify-between pt-8 ${tren.length > 6 ? 'gap-1 sm:gap-3' : 'gap-3 px-1'}`}>
           {tren.map((p, i) => {
             const persen = Math.max(Math.round((p.total / max) * 100), p.total > 0 ? 8 : 4);
             const nilai = `Rp ${formatRupiah(p.total)}`;
             const isAktif = i === aktif;
             return (
               <div key={p.bulan} onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)}
-                className="relative flex h-full flex-1 flex-col items-center justify-end">
-                <span className={`absolute -top-1 whitespace-nowrap rounded-xl bg-slate-900 px-2 py-0.5 text-xs font-bold text-white transition-opacity dark:bg-white dark:text-slate-900 ${isAktif ? 'opacity-100' : 'opacity-0'}`}>{nilai}</span>
-                <div className="flex h-36 w-full max-w-[2.75rem] flex-col justify-end rounded-full bg-slate-100 p-1 dark:bg-slate-800/80">
+                className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+                <span className={`absolute -top-1 whitespace-nowrap ${i < 2 ? 'left-0' : i >= tren.length - 2 ? 'right-0' : ''} rounded-xl bg-slate-900 px-2 py-0.5 text-xs font-bold text-white transition-opacity dark:bg-white dark:text-slate-900 ${isAktif ? 'opacity-100' : 'opacity-0'}`}>{nilai}</span>
+                <div className="flex h-36 w-full max-w-[2.75rem] flex-col justify-end rounded-full bg-slate-100 p-0.5 sm:p-1 dark:bg-slate-800/80">
                   <div role="img" aria-label={`${labelBulan(p.bulan)}: ${nilai}`} style={{ height: `${persen}%` }}
                     className={`w-full rounded-full transition-all duration-700 ease-out ${isAktif ? 'bg-gradient-to-t from-[#0B5FA5] to-[#248ee6]' : p.total > 0 ? 'bg-[#0B5FA5]/70' : 'bg-slate-200 dark:bg-slate-700/50'}`} />
                 </div>
-                <span className={`mt-2 text-xs ${isAktif ? 'font-extrabold text-bq-biru' : 'font-semibold text-bq-redup'}`}>{labelBulan(p.bulan).split(' ')[0]}</span>
+                <span className={`mt-2 text-xs ${isAktif ? 'font-extrabold text-bq-biru' : 'font-semibold text-bq-redup'}`}>{tren.length > 6
+                    ? <><span className="sm:hidden" aria-hidden="true">{labelBulan(p.bulan)[0]}</span><span className="hidden sm:inline">{labelBulan(p.bulan).split(' ')[0]}</span></>
+                    : labelBulan(p.bulan).split(' ')[0]}</span>
               </div>
             );
           })}

@@ -10,7 +10,7 @@ import { PesanGalat } from '@/components/ui/PesanGalat';
 import { ambil, kirimJson } from './umum';
 
 const LABEL: Record<ReturnType<typeof statusTautan>, { teks: string; kelas: string }> = {
-  aktif: { teks: 'Aktif', kelas: 'bg-emerald-50 text-[#0E9F54] dark:bg-emerald-950/40 dark:text-emerald-300' },
+  aktif: { teks: 'Aktif', kelas: 'bg-emerald-50 text-bq-hijau dark:bg-emerald-950/40 dark:text-emerald-300' },
   kedaluwarsa: { teks: 'Kedaluwarsa', kelas: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' },
   dicabut: { teks: 'Dicabut', kelas: 'bg-rose-50 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300' },
   'batas-habis': { teks: 'Batas buka habis', kelas: 'bg-orange-50 text-orange-700 dark:bg-orange-950/40 dark:text-orange-300' },
@@ -57,7 +57,7 @@ export function DaftarTautan({ tautan, bolehKelola, onBerubah, onLihatCatatan }:
                       st === 'aktif' ? `s.d. ${formatDateIndonesian(t.kedaluwarsaAt.slice(0, 10))}` : null, t.catatan].filter(Boolean).join(' · ')}
                   </span>
                 </span>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold ${LABEL[st].kelas}`}>{LABEL[st].teks}</span>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${LABEL[st].kelas}`}>{LABEL[st].teks}</span>
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => onLihatCatatan(t.id)} className="tekan inline-flex h-8 items-center gap-1 rounded-xl px-2 text-xs font-bold text-bq-biru hover:bg-slate-50 dark:hover:bg-slate-800/60">

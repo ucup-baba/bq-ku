@@ -151,7 +151,7 @@ export function CekBulanan() {
                     <p className="font-mono text-xs font-bold text-bq-redup">{b.buku.nomorPanggil}</p>
                     <p className="font-extrabold text-bq-tinta">{b.buku.judul}</p>
                     <p className="text-bq-redup">
-                      {b.buku.penulis || '—'} · {b.buku.eksemplar} eksemplar{b.dipinjam > 0 ? ` · ${b.dipinjam} di peminjam` : ''}
+                      {b.buku.penulis || 'Penulis belum diisi'} · {b.buku.eksemplar} eksemplar{b.dipinjam > 0 ? ` · ${b.dipinjam} di peminjam` : ''}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">

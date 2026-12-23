@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { ChatCircleText, CloudArrowDown, Books, ListChecks, PenNib, QrCode, Wallet } from '@phosphor-icons/react';
+import { Books, CloudArrowDown, HandCoins, ListChecks, Wallet } from '@phosphor-icons/react';
 import type { RingkasanPerpus } from '@/lib/perpus/tipe';
 import { KepalaHalaman } from '@/components/ui/KepalaHalaman';
+import { DeretAngka, KartuAngka } from '@/components/ui/KartuAngka';
 import { Kartu } from '@/components/ui/Kartu';
 import { TombolUtama } from '@/components/ui/Tombol';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { AntrianPinjaman } from './AntrianPinjaman';
-import { rupiah } from './format';
+import { rupiahRingkas } from '@/lib/lembaga/tampilan';
 
 type Pratinjau = { buku: number; donasi: number; pengadaan: number; perluAudit: number; tidakCocok: { sumber: string; judul: string }[]; sudahAda: number };
 
@@ -45,34 +45,18 @@ export function BerandaPerpus({ kepala }: { kepala?: { judul: string; sub: strin
     await muat();
   };
 
-  const ubin = (ikon: React.ReactNode, label: string, nilai: string, href?: string) => {
-    const isi = (
-      <Kartu className="p-4 flex items-center gap-3">
-        {ikon}
-        <div className="min-w-0">
-          <p className="text-xs text-bq-redup">{label}</p>
-          <p className="text-lg font-extrabold text-bq-tinta truncate">{nilai}</p>
-        </div>
-      </Kartu>
-    );
-    return href ? <Link href={href} className="block">{isi}</Link> : isi;
-  };
-
   return (
     <div className="space-y-5">
       <KepalaHalaman judul={kepala?.judul ?? 'Perpustakaan'} sub={kepala?.sub ?? 'Antrean, pinjaman, dan koleksi buku'} subTampilDiHp />
       {galat && <PesanGalat pesan={galat} />}
       <AntrianPinjaman />
       {r && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-          {ubin(<Books size={28} className="text-orange-600" aria-hidden />, 'Judul / eksemplar', `${r.judul} / ${r.eksemplar}`, '/perpus/buku')}
-          {ubin(<ListChecks size={28} className="text-violet-600" aria-hidden />, 'Perlu audit kode', String(r.perluAudit), '/perpus/audit')}
-          {ubin(<Wallet size={28} className="text-emerald-600" aria-hidden />, 'Infaq terkumpul', rupiah(r.totalInfaq), '/perpus/donasi')}
-          {ubin(<Wallet size={28} className="text-sky-600" aria-hidden />, 'Saldo (infaq − pengadaan)', rupiah(r.saldo), '/perpus/donasi')}
-          {ubin(<PenNib size={28} className="text-orange-600" aria-hidden />, 'Profil', 'Penulis', '/perpus/penulis')}
-          {ubin(<ChatCircleText size={28} className="text-emerald-600" aria-hidden />, 'Moderasi', 'Catatan', '/perpus/catatan')}
-          {ubin(<QrCode size={28} className="text-violet-600" aria-hidden />, 'Stok opname', 'Cek bulanan', '/perpus/cek')}
-        </div>
+        <DeretAngka label="Angka perpustakaan">
+          <KartuAngka ikon={Books} warna="jingga" href="/perpus/buku" nilai={r.judul} label="Judul buku" />
+          <KartuAngka ikon={ListChecks} warna="ungu" href="/perpus/audit" nilai={r.perluAudit} label="Perlu audit kode" />
+          <KartuAngka ikon={HandCoins} warna="hijau" href="/perpus/donasi" nilai={rupiahRingkas(r.totalInfaq)} label="Infaq terkumpul" />
+          <KartuAngka ikon={Wallet} warna="biru" nilai={r.saldo < 0 ? `−${rupiahRingkas(-r.saldo)}` : rupiahRingkas(r.saldo)} label="Sisa infaq" />
+        </DeretAngka>
       )}
       {r && r.judul === 0 && (
         <Kartu className="p-5 space-y-3">

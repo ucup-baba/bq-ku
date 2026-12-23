@@ -16,7 +16,7 @@ export function HeroSantri({ ringkasan, foto = [], className }: { ringkasan: Rin
         <>
           <DindingFoto foto={foto} className="-z-20" />
           {/* Warna hero di atas foto: kiri pekat agar angka terbaca, kanan lebih tembus. */}
-          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-[#0E9F54]/90 via-[#0E9F54]/60 to-[#0B5FA5]/30" />
+          <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-bq-tombol/90 via-bq-tombol/60 to-[#0B5FA5]/30" />
         </>
       )}
       <DoodleGambar className="pointer-events-none absolute -right-1 -top-1 text-white/35">

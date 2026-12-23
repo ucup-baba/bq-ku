@@ -168,7 +168,7 @@ export function TombolSimpan({ busy, onClick, type = 'button', className, label 
 export function KartuBagian({ nomor, judul, sub, warna, children }: {
   nomor: number; judul: string; sub: string; warna: 'biru' | 'hijau' | 'ungu'; children: React.ReactNode;
 }) {
-  const w = { biru: 'bg-sky-100 text-[#0B5FA5]', hijau: 'bg-emerald-100 text-[#0E9F54]', ungu: 'bg-violet-100 text-violet-700' }[warna];
+  const w = { biru: 'bg-sky-100 text-[#0B5FA5]', hijau: 'bg-emerald-100 text-bq-hijau', ungu: 'bg-violet-100 text-violet-700' }[warna];
   return (
     <Kartu className="space-y-4 p-5">
       <div className="flex items-center gap-3">

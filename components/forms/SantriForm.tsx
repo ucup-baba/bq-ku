@@ -88,7 +88,7 @@ export function SantriForm({ initialData, isEditing = false, onSuccess }: Santri
         <KepalaHalaman
           judul={isEditing ? 'Edit data santri' : 'Santri baru'}
           sub="Lengkapi data santri, lalu simpan."
-          kembali={{ href: kembaliKe, label: isEditing ? 'Kembali ke profil santri' : 'Kembali ke direktori' }}
+          kembali={{ href: kembaliKe, label: isEditing ? 'Kembali ke profil santri' : 'Kembali ke data santri' }}
         />
         <div className="bergilir space-y-5">
           <LangkahBerkas f={f} />
@@ -97,8 +97,10 @@ export function SantriForm({ initialData, isEditing = false, onSuccess }: Santri
           <LangkahSekolah f={f} />
         </div>
         {galatUmum}
-        <div className="sticky bottom-4 z-20 flex justify-end">
-          <TombolUtama ikon={FloppyDisk} onClick={f.simpan} disabled={f.isSubmitting} className="h-12 px-8 shadow-angkat">
+        {/* Bilah penuh, bukan tombol mengambang: isian di baliknya tidak tertutup sebagian. */}
+        <div className="sticky bottom-0 z-20 -mx-2 flex items-center justify-between gap-4 border-t border-bq-garis bg-bq-bg/95 px-2 py-3 backdrop-blur">
+          <p className="text-sm text-bq-redup">Isian bertanda <span className="font-bold text-rose-600 dark:text-rose-400">*</span> wajib diisi.</p>
+          <TombolUtama ikon={FloppyDisk} onClick={f.simpan} disabled={f.isSubmitting} className="h-12 px-8">
             {f.isSubmitting ? 'Menyimpan…' : isEditing ? 'Simpan perubahan' : 'Simpan data santri'}
           </TombolUtama>
         </div>
@@ -113,7 +115,7 @@ export function SantriForm({ initialData, isEditing = false, onSuccess }: Santri
         judul={isEditing ? 'Edit data santri' : 'Santri baru'}
         sub={`Langkah ${aktif} dari 4 · ${info.judul}`}
         subTampilDiHp
-        kembali={{ href: kembaliKe, label: isEditing ? 'Kembali ke profil santri' : 'Kembali ke direktori' }}
+        kembali={{ href: kembaliKe, label: isEditing ? 'Kembali ke profil santri' : 'Kembali ke data santri' }}
       />
 
       <div className="sticky top-0 z-20 -mx-4 bg-bq-bg/90 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">

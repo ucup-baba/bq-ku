@@ -225,7 +225,7 @@ export function PilihDonatur({
       <div className="space-y-3.5 rounded-2xl border-2 border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-950/20 p-4 transition-all">
         <div className="flex items-center justify-between">
           <p className="text-sm font-bold flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
-            <UserPlus size={18} weight="bold" className="text-[#0E9F54]" /> Tambah Donatur Baru
+            <UserPlus size={18} weight="bold" className="text-bq-hijau" /> Tambah Donatur Baru
           </p>
           <button
             type="button"
@@ -318,7 +318,7 @@ export function PilihDonatur({
               if (q.trim() !== '' || hasil.length > 0) setBukaDropdown(true);
             }}
             onKeyDown={handleKeyDownCari}
-            placeholder="Ketik nama atau No. WhatsApp donatur..."
+            placeholder="Cari nama atau nomor WA"
             aria-label="Cari donatur terdaftar"
             role="combobox"
             aria-expanded={bukaDropdown}
@@ -343,7 +343,7 @@ export function PilihDonatur({
           type="button"
           onClick={() => bukaModeBaruDenganNama(q)}
           aria-label="Tambah donatur baru"
-          className="h-11 px-3.5 sm:px-4 rounded-2xl border-2 border-[#0E9F54] text-[#0E9F54] hover:bg-[#0E9F54]/10 font-bold flex items-center gap-1.5 shrink-0 transition-colors text-sm"
+          className="h-11 px-3.5 sm:px-4 rounded-2xl border-2 border-bq-tombol text-bq-hijau hover:bg-bq-tombol/10 font-bold flex items-center gap-1.5 shrink-0 transition-colors text-sm"
         >
           <UserPlus size={18} weight="bold" />
           <span className="hidden sm:inline">Donatur</span> Baru
@@ -357,7 +357,7 @@ export function PilihDonatur({
             <button
               type="button"
               onClick={() => bukaModeBaruDenganNama(q)}
-              className="text-xs text-[#0E9F54] font-bold hover:underline inline-flex items-center gap-1"
+              className="text-xs text-bq-hijau font-bold hover:underline inline-flex items-center gap-1"
             >
               <UserPlus size={14} weight="bold" />
               <span>Daftarkan &quot;{q.trim()}&quot; sebagai donatur baru sekarang</span>

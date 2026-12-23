@@ -15,7 +15,7 @@ const html = () => renderToStaticMarkup(<BottomNav />);
 describe('BottomNav', () => {
   beforeEach(() => { s.path = '/'; s.roles = ['ADMIN_DONATUR']; s.total = 0; });
 
-  it('5 slot tanpa teks: Beranda aktif, satu aksi langsung ke halamannya, takik di Beranda', () => {
+  it('5 slot bernama: Beranda aktif, satu aksi langsung ke halamannya, takik di Beranda', () => {
     const h = html();
     expect(h.match(/<li/g)).toHaveLength(5);
     expect(h).toMatch(/href="\/" aria-label="Beranda"[^>]*aria-current="page"/);
@@ -23,7 +23,7 @@ describe('BottomNav', () => {
     expect(h).toContain('aria-label="Menu"');
     expect(h).toContain('--takik-x:10%');
     expect(h).toContain('--fab-x:50%');
-    expect(h).not.toMatch(/>(Beranda|Donatur|Surat|Menu)</);
+    for (const nama of ['Beranda', 'Donatur', 'Tambah', 'Surat', 'Menu']) expect(h).toContain(`>${nama}</span>`);
   });
   it('lebih dari satu aksi: tombol tengah membuka pilihan', () => {
     s.roles = ['SUPERADMIN'];

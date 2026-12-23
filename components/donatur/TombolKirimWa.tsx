@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { WhatsappLogo, ArrowClockwise, CheckCircle } from '@phosphor-icons/react';
+import { Saklar } from '@/components/ui/Saklar';
 import { twMerge } from 'tailwind-merge';
 import { pesanUcapan, waWebLink } from '@/lib/surat/pesan';
 import { labelSapaan } from '@/lib/surat/data';
@@ -96,7 +97,7 @@ export function TombolKirimWa({ surat, onTerkirim, aktif = true, className }: {
 
     if (link && !waWindow) {
       setTautanManual(link);
-      setPesanInfo('Gambar sudah diunduh dan teks disalin. Popup diblokir — buka WhatsApp Web lewat tautan di bawah, lalu tempel gambarnya (Ctrl+V).');
+      setPesanInfo('Gambar sudah diunduh dan teks disalin. WhatsApp tidak terbuka sendiri: tekan tautan di bawah, lalu tempel gambarnya (Ctrl+V).');
     } else {
       setPesanInfo('Gambar sudah diunduh dan teks disalin. Tempel gambarnya (Ctrl+V) di chat WhatsApp yang terbuka.');
     }
@@ -141,25 +142,7 @@ export function TombolKirimWa({ surat, onTerkirim, aktif = true, className }: {
   return (
     <div className={twMerge('space-y-2', className)}>
       {!terkirimLokal ? (
-        <div className="flex items-center justify-between px-1 text-xs">
-          <span className="font-semibold text-bq-redup">Otomatis tandai terkirim</span>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={otomatisTandai}
-            onClick={() => ubahOtomatisTandai(!otomatisTandai)}
-            title="Otomatis tandai surat sebagai sudah terkirim saat klik Kirim WA"
-            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-              otomatisTandai ? 'bg-[#0E9F54]' : 'bg-slate-300 dark:bg-slate-700'
-            }`}
-          >
-            <span
-              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                otomatisTandai ? 'translate-x-4' : 'translate-x-0'
-              }`}
-            />
-          </button>
-        </div>
+        <Saklar nyala={otomatisTandai} onUbah={ubahOtomatisTandai} label="Tandai terkirim otomatis" className="w-full justify-between px-1" />
       ) : (
         <div className="flex items-center gap-1.5 px-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
           <CheckCircle size={15} weight="fill" aria-hidden="true" />
@@ -169,7 +152,7 @@ export function TombolKirimWa({ surat, onTerkirim, aktif = true, className }: {
       <div className="flex gap-2">
         <button type="button" onClick={kirim} disabled={statusFile !== 'siap' || !donatur.noWa}
           aria-label="Kirim surat sebagai gambar lewat WhatsApp"
-          className="tekan inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-[#0E9F54] px-4 text-sm font-bold text-white shadow-[0_8px_16px_-8px_rgb(14_159_84/0.7)] hover:bg-[#0c8a49] disabled:cursor-not-allowed disabled:opacity-50">
+          className="tekan inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-bq-tombol px-4 text-sm font-bold text-white shadow-[0_8px_16px_-8px_rgb(14_159_84/0.7)] hover:bg-bq-tombol-tekan disabled:cursor-not-allowed disabled:opacity-50">
           <WhatsappLogo size={20} weight="bold" aria-hidden="true" /> {labelKirim}
         </button>
         {statusFile === 'gagal' && (

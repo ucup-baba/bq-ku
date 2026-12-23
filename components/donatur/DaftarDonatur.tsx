@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { MagnifyingGlass, UserPlus, WhatsappLogo, X, ArrowClockwise, Users } from '@phosphor-icons/react';
+import { HandCoins, MagnifyingGlass, UserPlus, WhatsappLogo, X, Users } from '@phosphor-icons/react';
 import { twMerge } from 'tailwind-merge';
 import type { Donatur, DonaturWithDonasi } from '@/lib/db/donatur-repo';
 import { labelSapaan } from '@/lib/surat/data';
@@ -74,7 +74,7 @@ export function DaftarDonatur() {
         </div>
         {stat && (
           <div className="flex items-center gap-2 px-1">
-            <p className="min-w-0 flex-1 truncate text-xs text-bq-redup">
+            <p className="min-w-0 flex-1 text-xs text-bq-redup">
               {stat.total} donatur · {stat.aktifBulanIni} aktif bulan ini · {stat.punyaWa} punya WA
             </p>
             {tanpaWa && (
@@ -111,25 +111,25 @@ export function DaftarDonatur() {
         <ul data-audit-daftar className="bergilir grid grid-cols-1 gap-2.5 md:grid-cols-2 xl:grid-cols-3">
           {tampil.map((d, i) => (
             <li key={d.id}>
-              <Kartu className="flex items-center gap-3 p-3">
+              <Kartu className="flex items-center gap-3 p-3 pr-1.5">
                 <InisialUbin nama={d.nama} indeks={i} />
                 <Link href={mode.rute.donatur(d.id)} className="min-w-0 flex-1">
                   <p className="truncate text-sm font-bold text-bq-tinta">{labelSapaan(d.sapaan)} {d.nama}</p>
-                  <p className="truncate text-xs text-bq-redup">{ringkasDonatur(d)}</p>
+                  <p className="text-xs leading-snug text-bq-redup">{ringkasDonatur(d)}</p>
                 </Link>
                 {!d.noWa && !mode.bacaSaja && (
-                  <Link href={`/donatur/daftar/${d.id}?ubah=1`} aria-label={`Lengkapi nomor WhatsApp ${d.nama}`} title="Nomor WA belum ada — lengkapi"
-                    className="tekan inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-orange-500 hover:bg-orange-50 dark:hover:bg-orange-950/40">
+                  <Link href={`/donatur/daftar/${d.id}?ubah=1`} aria-label={`Lengkapi nomor WhatsApp ${d.nama}`} title="Isi nomor WhatsApp"
+                    className="tekan inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-bq-jingga hover:bg-orange-50 dark:hover:bg-orange-950/40">
                     <WhatsappLogo size={18} weight="bold" aria-hidden="true" />
                   </Link>
                 )}
                 {d.noWa && (
                   <a href={`https://wa.me/${d.noWa}`} target="_blank" rel="noopener noreferrer" aria-label={`Buka WhatsApp ${d.nama}`}
-                    title={d.noWa} className="tekan inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
+                    title={d.noWa} className="tekan inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-bq-hijau hover:bg-emerald-50 dark:hover:bg-emerald-950/40">
                     <WhatsappLogo size={18} weight="fill" aria-hidden="true" />
                   </a>
                 )}
-                {!mode.bacaSaja && <TombolIkon ikon={ArrowClockwise} label={`Donasi lagi dari ${d.nama}`} href={`/donatur/surat/baru?donaturId=${d.id}`} ukuran="sm" varian="polos" />}
+                {!mode.bacaSaja && <TombolIkon ikon={HandCoins} label={`Donasi lagi dari ${d.nama}`} href={`/donatur/surat/baru?donaturId=${d.id}`} varian="polos" className="-ml-2 text-bq-biru" />}
               </Kartu>
             </li>
           ))}

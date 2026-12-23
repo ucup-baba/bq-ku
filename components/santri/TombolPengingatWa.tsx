@@ -38,9 +38,9 @@ export function TombolPengingatWa({ santriId, nama, kontakWali, docs }: {
 
   return (
     <>
-      <TombolIkon ikon={WhatsappLogo} label="Ingatkan wali lewat WhatsApp" ukuran="sm" onClick={kirim} disabled={busy}
-        className="text-emerald-600 hover:text-emerald-700" />
-      {galat && <p role="alert" className="basis-full text-xs text-rose-600">{galat}</p>}
+      <TombolIkon ikon={WhatsappLogo} label="Ingatkan wali lewat WhatsApp" varian="polos" onClick={kirim} disabled={busy}
+        className="text-bq-hijau" />
+      {galat && <p role="alert" className="basis-full px-2 pb-2 text-xs text-rose-600">{galat}</p>}
     </>
   );
 }

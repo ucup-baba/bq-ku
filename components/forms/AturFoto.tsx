@@ -98,13 +98,13 @@ export function AturFoto({ src, kolom, onBatal, onPakai }: Props) {
             <span className="sr-only">Perbesar</span>
             <MagnifyingGlassMinus size={20} className="shrink-0 text-bq-redup" aria-hidden />
             <input type="range" min={1} max={4} step={0.01} value={zoom} onChange={(e) => setZoom(Number(e.target.value))}
-              aria-label="Perbesar foto" className="h-11 w-full accent-[#0E9F54]" />
+              aria-label="Perbesar foto" className="h-11 w-full accent-bq-tombol" />
             <MagnifyingGlassPlus size={20} className="shrink-0 text-bq-redup" aria-hidden />
           </label>
           <label className="flex items-center gap-3">
             <span className="w-16 shrink-0 text-xs font-semibold text-bq-redup">Luruskan</span>
             <input type="range" min={-15} max={15} step={0.5} value={luruskan} onChange={(e) => setLuruskan(Number(e.target.value))}
-              aria-label="Luruskan foto (derajat)" className="h-11 w-full accent-[#0E9F54]" />
+              aria-label="Luruskan foto (derajat)" className="h-11 w-full accent-bq-tombol" />
             <span className="w-10 shrink-0 text-right text-xs tabular-nums text-bq-redup">{luruskan > 0 ? '+' : ''}{luruskan}°</span>
           </label>
           <div className="flex items-center justify-center gap-2">

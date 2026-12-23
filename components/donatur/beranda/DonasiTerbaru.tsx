@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowClockwise } from '@phosphor-icons/react/dist/ssr';
+import { HandCoins } from '@phosphor-icons/react/dist/ssr';
 import { twMerge } from 'tailwind-merge';
 import { Kartu } from '@/components/ui/Kartu';
 import { InisialUbin } from '@/components/ui/InisialUbin';
@@ -34,7 +34,7 @@ export function DonasiTerbaru({ surat, status, galat, className }: {
                     <p className="truncate text-sm font-bold text-bq-tinta">{d.nama}</p>
                     <p className="truncate text-xs text-bq-redup">{formatNilaiDonasi(s.donasi)} · {labelJenis(s.donasi.jenis)}</p>
                   </Link>
-                  <TombolIkon ikon={ArrowClockwise} label={`Donasi lagi dari ${d.nama}`} href={`/donatur/surat/baru?donaturId=${d.id}`} ukuran="sm" varian="polos" />
+                  <TombolIkon ikon={HandCoins} label={`Donasi lagi dari ${d.nama}`} href={`/donatur/surat/baru?donaturId=${d.id}`} varian="polos" className="text-bq-biru" />
                 </Kartu>
               </li>
             );

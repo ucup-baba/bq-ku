@@ -70,7 +70,7 @@ export function PwaKlien() {
           <div className="animate-halaman flex w-full max-w-sm items-center gap-3 rounded-2xl border border-bq-garis bg-bq-surface p-3 pl-4 shadow-angkat">
             <p className="min-w-0 flex-1 text-sm font-bold text-bq-tinta">Versi baru tersedia</p>
             <button type="button" onClick={perbarui}
-              className="tekan inline-flex h-10 items-center gap-1.5 rounded-xl bg-[#0E9F54] px-3.5 text-xs font-bold text-white hover:bg-[#0c8a49]">
+              className="tekan inline-flex h-10 items-center gap-1.5 rounded-xl bg-bq-tombol px-3.5 text-xs font-bold text-white hover:bg-bq-tombol-tekan">
               <ArrowClockwise size={16} weight="bold" aria-hidden="true" /> Muat ulang
             </button>
           </div>

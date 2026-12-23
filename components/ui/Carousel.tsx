@@ -11,10 +11,10 @@ export function TitikCarousel({ jumlah, aktif, onPilih, className }: {
 }) {
   if (jumlah < 2) return null;
   return (
-    <div className={twMerge('flex justify-center gap-0.5 pt-1', className)}>
+    <div className={twMerge('flex justify-center ', className)}>
       {Array.from({ length: jumlah }, (_, i) => (
         <button key={i} type="button" onClick={() => onPilih(i)} aria-label={`Slide ${i + 1} dari ${jumlah}`}
-          aria-current={i === aktif ? 'true' : undefined} className="group p-1.5">
+          aria-current={i === aktif ? 'true' : undefined} className="group px-2 py-3">
           <span className={twMerge('block h-1.5 rounded-full transition-all duration-300',
             i === aktif ? 'w-4 bg-bq-biru' : 'w-1.5 bg-bq-biru/30 group-hover:bg-bq-biru/60')} />
         </button>

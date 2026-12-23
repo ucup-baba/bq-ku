@@ -40,7 +40,7 @@ export function HalamanAkun() {
     if (!konfirmasiKeluar) {
       return (
         <button type="button" onClick={() => setKonfirmasiKeluar(true)}
-          className="tekan flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm font-bold text-rose-600 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
+          className="tekan flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm font-bold text-rose-700 hover:bg-rose-100 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300">
           <SignOut size={18} weight="bold" aria-hidden="true" /> Keluar dari akun
         </button>
       );
@@ -79,7 +79,7 @@ export function HalamanAkun() {
                 <EnvelopeSimple size={13} aria-hidden="true" />
                 <span className="truncate">{user?.email}</span>
               </p>
-              <span className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${superadmin ? 'bg-emerald-50 text-[#0E9F54] dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-sky-50 text-[#0B5FA5] dark:bg-sky-950/40 dark:text-sky-300'}`}>
+              <span className={`mt-2 inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${superadmin ? 'bg-emerald-50 text-bq-hijau dark:bg-emerald-950/40 dark:text-emerald-300' : 'bg-sky-50 text-[#0B5FA5] dark:bg-sky-950/40 dark:text-sky-300'}`}>
                 {roles.map(getRoleLabel).join(', ')}
               </span>
             </div>
@@ -119,12 +119,12 @@ export function HalamanAkun() {
                   </span>
                   {statusPasang === 'bisa-dipasang' ? (
                     <button type="button" onClick={pasang}
-                      className="tekan shrink-0 rounded-xl bg-[#0E9F54] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#0c8a49]">
+                      className="tekan shrink-0 rounded-xl bg-bq-tombol px-3.5 py-2 text-xs font-bold text-white hover:bg-bq-tombol-tekan">
                       Pasang
                     </button>
                   ) : (
                     <button type="button" onClick={() => setCaraIos(v => !v)} aria-expanded={caraIos}
-                      className="tekan shrink-0 rounded-xl border border-bq-garis px-3.5 py-2 text-xs font-bold text-bq-tinta hover:bg-slate-100 dark:hover:bg-slate-800">
+                      className="tekan shrink-0 rounded-xl border border-bq-garis px-3.5 h-10 text-xs font-bold text-bq-tinta hover:bg-slate-100 dark:hover:bg-slate-800">
                       Caranya
                     </button>
                   )}
@@ -132,16 +132,16 @@ export function HalamanAkun() {
                 {statusPasang === 'ios' && caraIos && (
                   <ol className="mt-3 space-y-2 border-t border-bq-garis pt-3 text-xs text-bq-tinta">
                     <li className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-[#0E9F54] dark:bg-emerald-950/40">1</span>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-bq-hijau dark:bg-emerald-950/40">1</span>
                       Buka halaman ini di <strong>Safari</strong>, lalu ketuk tombol Bagikan <Export size={16} weight="bold" aria-label="(ikon Bagikan)" />
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-[#0E9F54] dark:bg-emerald-950/40">2</span>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-bq-hijau dark:bg-emerald-950/40">2</span>
                       Pilih <strong>Tambahkan ke Layar Utama</strong> <PlusSquare size={16} weight="bold" aria-hidden="true" />
                     </li>
                     <li className="flex items-center gap-2">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-[#0E9F54] dark:bg-emerald-950/40">3</span>
-                      Ketuk <strong>Tambah</strong> — ikon BQ muncul di layar utama
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-50 font-bold text-bq-hijau dark:bg-emerald-950/40">3</span>
+                      Ketuk <strong>Tambah</strong>. Ikon BQ muncul di layar utama
                     </li>
                   </ol>
                 )}
@@ -161,7 +161,7 @@ export function HalamanAkun() {
                 </span>
               </span>
               <button type="button" onClick={toggleTheme}
-                className="tekan rounded-xl border border-bq-garis px-3.5 py-2 text-xs font-bold text-bq-tinta hover:bg-slate-100 dark:hover:bg-slate-800">
+                className="tekan rounded-xl border border-bq-garis px-3.5 h-10 text-xs font-bold text-bq-tinta hover:bg-slate-100 dark:hover:bg-slate-800">
                 Ganti {gelap ? 'terang' : 'gelap'}
               </button>
             </div>

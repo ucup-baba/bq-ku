@@ -26,7 +26,7 @@ export function KartuKelengkapan({ r, className }: { r: Ringkasan; className?: s
             <p className="pb-1 text-xs text-bq-redup">{`${b.lengkap} dari ${b.total} santri aktif lengkap`}</p>
           </div>
           <span className="block h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-            <span className="block h-full rounded-full bg-[#0E9F54]" style={{ width: `${b.persen}%` }} />
+            <span className="block h-full rounded-full bg-bq-tombol" style={{ width: `${b.persen}%` }} />
           </span>
           {b.belumLengkap.length > 0 && (
             <ul className="divide-y divide-bq-garis">

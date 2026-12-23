@@ -14,6 +14,7 @@ import { KepalaHalaman } from '@/components/ui/KepalaHalaman';
 import { kelasKartu, Kartu } from '@/components/ui/Kartu';
 import { InisialUbin } from '@/components/ui/InisialUbin';
 import { IkonUbin } from '@/components/ui/IkonUbin';
+import { Saklar } from '@/components/ui/Saklar';
 import { ChipPilihan } from '@/components/ui/ChipPilihan';
 import { TautanUtama, TombolIkon } from '@/components/ui/Tombol';
 import { LembarBawah } from '@/components/ui/LembarBawah';
@@ -86,13 +87,13 @@ export function DaftarSurat() {
 
   return (
     <div className="space-y-3 md:space-y-5">
-      <KepalaHalaman judul="Surat" sub="Surat ucapan terima kasih yang sudah dibuat."
+      <KepalaHalaman judul="Surat donatur" sub="Surat ucapan terima kasih yang sudah dibuat."
         aksi={<>
           <button type="button" onClick={() => setBulanBuka(true)} aria-label={`Ganti bulan, sekarang ${labelBulan(bulan)}`}
             className="tekan inline-flex h-11 items-center gap-2 rounded-2xl border border-bq-garis bg-bq-surface px-3 text-sm font-bold text-bq-tinta">
             <CalendarBlank size={18} weight="bold" aria-hidden="true" /><span>{labelBulan(bulan)}</span>
           </button>
-          {!mode.bacaSaja && <TautanUtama href="/donatur/surat/baru" ikon={Plus} className="hidden md:inline-flex">Buat Surat</TautanUtama>}
+          {!mode.bacaSaja && <TautanUtama href="/donatur/surat/baru" ikon={Plus} className="hidden md:inline-flex">Buat surat</TautanUtama>}
         </>} />
 
       <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-2 bg-bq-bg/90 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8 md:flex-row md:items-center">
@@ -106,25 +107,7 @@ export function DaftarSurat() {
 
           {/* Toggle Otomatis Tandai WA (disembunyikan di mode baca) */}
           {!mode.bacaSaja && (
-          <div className="inline-flex h-9 items-center gap-2 rounded-full border border-bq-garis bg-bq-surface px-3 text-xs text-bq-redup shadow-xs">
-            <span className="font-semibold text-bq-tinta whitespace-nowrap">Otomatis tandai WA</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={otomatisTandai}
-              onClick={() => ubahOtomatisTandai(!otomatisTandai)}
-              title="Otomatis tandai surat sebagai sudah terkirim saat klik Kirim WA"
-              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-                otomatisTandai ? 'bg-[#0E9F54]' : 'bg-slate-300 dark:bg-slate-700'
-              }`}
-            >
-              <span
-                className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-sm ring-0 transition duration-200 ease-in-out ${
-                  otomatisTandai ? 'translate-x-4' : 'translate-x-0'
-                }`}
-              />
-            </button>
-          </div>
+          <Saklar nyala={otomatisTandai} onUbah={ubahOtomatisTandai} label="Tandai terkirim otomatis" />
           )}
         </div>
 
@@ -153,23 +136,21 @@ export function DaftarSurat() {
 
       {tersaring !== null && tersaring.length > 0 && (
         <>
-          {/* HP: baris ringkas, seluruh baris menuju detail */}
+          {/* HP: baris ringkas, seluruh baris menuju detail (hapus ada di menu halaman detail) */}
           <ul data-audit-daftar className="bergilir space-y-2 md:hidden">
             {tersaring.map((s, i) => {
               const d = s.donasi.donatur;
               return (
-                <li key={s.id} className={kelasKartu('biasa', 'flex items-center gap-1 p-1.5 pr-1')}>
-                  <Link href={mode.rute.surat(s.id)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl p-1.5">
+                <li key={s.id} className={kelasKartu('biasa', 'p-1.5')}>
+                  <Link href={mode.rute.surat(s.id)} className="flex items-center gap-3 rounded-2xl p-1.5">
                     <InisialUbin nama={d.nama} indeks={i} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-bold text-bq-tinta">{labelSapaan(d.sapaan)} {d.nama}</span>
-                      <span className="block truncate text-xs text-bq-redup">
-                        {formatNilaiDonasi(s.donasi)} · <span className="font-mono">{s.nomorSurat}</span>{s.createdAt ? ` · ${formatJam(s.createdAt)}` : ''}
-                      </span>
+                      <span className="block text-xs text-bq-tinta">{formatNilaiDonasi(s.donasi)}</span>
+                      <span className="block truncate text-xs text-bq-redup">Nomor {s.nomorSurat}</span>
                     </span>
                     <StatusSurat terkirim={s.terkirimWa} />
                   </Link>
-                  {tombolHapus(s)}
                 </li>
               );
             })}
@@ -195,7 +176,7 @@ export function DaftarSurat() {
                       </td>
                       <td className="px-5 py-3 text-xs text-bq-redup">
                         <div className="font-medium text-bq-tinta">{formatDateIndonesian(s.tanggalSurat)}</div>
-                        {s.createdAt && <div className="text-[11px] text-bq-redup">Pukul {formatJam(s.createdAt)}</div>}
+                        {s.createdAt && <div className="text-xs text-bq-redup">Pukul {formatJam(s.createdAt)}</div>}
                       </td>
                       <td className="px-5 py-3">
                         <Link href={mode.rute.surat(s.id)} className="flex items-center gap-3">
@@ -212,7 +193,7 @@ export function DaftarSurat() {
                           {!s.terkirimWa && !mode.bacaSaja ? (
                             <Link
                               href={mode.rute.surat(s.id)}
-                              className="tekan inline-flex h-8 items-center gap-1.5 rounded-xl bg-[#0E9F54] px-2.5 text-xs font-bold text-white shadow-xs hover:bg-[#0c8a49]"
+                              className="tekan inline-flex h-9 items-center gap-1.5 rounded-xl bg-bq-tombol px-2.5 text-xs font-bold text-white shadow-xs hover:bg-bq-tombol-tekan"
                               title="Kirim via WhatsApp"
                             >
                               <WhatsappLogo size={14} weight="bold" />
@@ -221,7 +202,7 @@ export function DaftarSurat() {
                           ) : (
                             <Link
                               href={mode.rute.surat(s.id)}
-                              className="tekan inline-flex h-8 items-center gap-1 rounded-xl border border-bq-garis px-2 text-xs font-bold text-bq-redup hover:border-bq-tinta hover:text-bq-tinta"
+                              className="tekan inline-flex h-9 items-center gap-1 rounded-xl border border-bq-garis px-2 text-xs font-bold text-bq-redup hover:border-bq-tinta hover:text-bq-tinta"
                               title="Lihat detail surat"
                             >
                               <span>Detail</span>

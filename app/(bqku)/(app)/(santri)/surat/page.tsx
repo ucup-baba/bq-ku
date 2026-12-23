@@ -17,7 +17,7 @@ const RENCANA = [
 export default function SuratSantriPage() {
   return (
     <div className="space-y-4 md:space-y-6">
-      <KepalaHalaman judul="Surat Santri" sub="Buat surat untuk satu santri atau satu jenjang sekaligus." subTampilDiHp />
+      <KepalaHalaman judul="Surat santri" sub="Buat surat untuk satu santri atau satu jenjang sekaligus." subTampilDiHp />
       <Kartu className="flex flex-col items-center gap-4 px-6 py-10 text-center">
         <IkonUbin ikon={Scroll} warna="ungu" ukuran="lg" doodle="bintang" />
         <div className="space-y-1">

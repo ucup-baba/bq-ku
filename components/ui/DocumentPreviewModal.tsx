@@ -1,18 +1,8 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { 
-  X, 
-  ArrowSquareOut, 
-  DownloadSimple, 
-  FilePdf, 
-  Image as ImageIcon, 
-  MagnifyingGlassPlus, 
-  MagnifyingGlassMinus, 
-  ArrowsCounterClockwise,
-  CheckCircle
-} from '@phosphor-icons/react';
+import { ArrowSquareOut, DownloadSimple, MagnifyingGlassMinus, MagnifyingGlassPlus, X } from '@phosphor-icons/react';
 
 interface DocumentPreviewModalProps {
   isOpen: boolean;
@@ -29,22 +19,26 @@ export function DocumentPreviewModal({
   title,
   fileUrl,
   fileType,
-  badge = 'Terverifikasi'
+  badge,
 }: DocumentPreviewModalProps) {
   const [zoom, setZoom] = useState<number>(1);
   const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [gagal, setGagal] = useState(false);
 
-  // Close on Escape key & lock body scroll
+  // onClose disimpan di ref: tanpa ini tiap render induk mengulang efek di bawah dan pratinjau kembali "Memuat berkas…".
+  const tutupRef = useRef(onClose);
+  tutupRef.current = onClose;
+
+  // Tombol Escape menutup; halaman di belakang tidak ikut bergulir.
   useEffect(() => {
     if (!isOpen) return;
 
     setZoom(1);
     setIsLoading(true);
+    setGagal(false);
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        onClose();
-      }
+      if (e.key === 'Escape') tutupRef.current();
     };
 
     const originalOverflow = document.body.style.overflow;
@@ -55,11 +49,10 @@ export function DocumentPreviewModal({
       document.body.style.overflow = originalOverflow;
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, onClose, fileUrl]);
+  }, [isOpen, fileUrl]);
 
   if (!isOpen || !fileUrl || typeof document === 'undefined') return null;
 
-  // Determine if file is PDF or image
   const isPdf = 
     fileType === 'pdf' || 
     fileType?.includes('pdf') || 
@@ -68,158 +61,49 @@ export function DocumentPreviewModal({
 
   const handleZoomIn = () => setZoom((prev) => Math.min(prev + 0.25, 3));
   const handleZoomOut = () => setZoom((prev) => Math.max(prev - 0.25, 0.5));
-  const handleResetZoom = () => setZoom(1);
+
+  const tombol = 'tekan inline-flex h-11 items-center justify-center gap-2 rounded-2xl bg-white/10 text-sm font-bold text-white transition-colors hover:bg-white/20 disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
 
   // Portal ke <body>: induk ber-transform/backdrop-blur membuat `fixed` terkurung di kartu.
   return createPortal(
-    <div 
-      className="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 md:p-6 bg-slate-950/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div 
-        className="relative w-full max-w-5xl h-[90vh] bg-slate-900 border border-slate-700/80 rounded-2xl md:rounded-3xl shadow-2xl flex flex-col overflow-hidden text-slate-100 animate-in zoom-in-95 duration-200"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header Bar */}
-        <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-slate-900/95 z-10">
-          <div className="flex items-center gap-3 min-w-0 pr-2">
-            <div className="w-9 h-9 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-400 flex items-center justify-center flex-shrink-0">
-              {isPdf ? <FilePdf size={20} weight="fill" /> : <ImageIcon size={20} weight="fill" />}
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm sm:text-base font-bold text-white truncate max-w-[200px] sm:max-w-md">
-                  {title}
-                </h3>
-                {badge && (
-                  <span className="hidden sm:inline-flex items-center gap-1 text-xs font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
-                    <CheckCircle size={12} weight="fill" /> {badge}
-                  </span>
-                )}
-              </div>
-              <p className="text-xs text-slate-400 truncate">
-                {isPdf ? 'Dokumen PDF Scan Resmi' : 'Berkas Gambar HD'}
-              </p>
-            </div>
-          </div>
-
-          {/* Action Tools */}
-          <div className="flex items-center gap-1 sm:gap-2 flex-shrink-0">
-            {/* Image Zoom Tools */}
-            {!isPdf && (
-              <div className="hidden sm:flex items-center bg-slate-800/80 rounded-xl p-1 border border-slate-700/50 mr-1">
-                <button
-                  type="button"
-                  onClick={handleZoomOut}
-                  disabled={zoom <= 0.5}
-                  title="Zoom Out"
-                  className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors disabled:opacity-30 cursor-pointer"
-                >
-                  <MagnifyingGlassMinus size={16} />
-                </button>
-                <span className="text-xs font-mono px-2 text-slate-300">
-                  {Math.round(zoom * 100)}%
-                </span>
-                <button
-                  type="button"
-                  onClick={handleZoomIn}
-                  disabled={zoom >= 3}
-                  title="Zoom In"
-                  className="p-1.5 text-slate-300 hover:text-white hover:bg-slate-700/60 rounded-lg transition-colors disabled:opacity-30 cursor-pointer"
-                >
-                  <MagnifyingGlassPlus size={16} />
-                </button>
-                {zoom !== 1 && (
-                  <button
-                    type="button"
-                    onClick={handleResetZoom}
-                    title="Reset Zoom"
-                    className="p-1.5 text-teal-400 hover:text-teal-300 hover:bg-slate-700/60 rounded-lg transition-colors ml-1 cursor-pointer"
-                  >
-                    <ArrowsCounterClockwise size={16} />
-                  </button>
-                )}
-              </div>
-            )}
-
-            {/* Open in New Tab */}
-            <a
-              href={fileUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Buka Dokumen di Tab Baru"
-              className="p-2 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white border border-slate-700 flex items-center gap-1.5 transition-colors"
-            >
-              <ArrowSquareOut size={16} />
-              <span className="hidden md:inline">Tab Baru</span>
-            </a>
-
-            {/* Download */}
-            <a
-              href={fileUrl}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Download Berkas"
-              className="p-2 sm:px-3 sm:py-1.5 text-xs font-semibold rounded-xl bg-teal-600/20 hover:bg-teal-600/30 text-teal-300 hover:text-teal-200 border border-teal-500/30 flex items-center gap-1.5 transition-colors"
-            >
-              <DownloadSimple size={16} />
-              <span className="hidden md:inline">Unduh</span>
-            </a>
-
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={onClose}
-              title="Tutup (Esc)"
-              className="p-2 rounded-xl bg-slate-800 hover:bg-red-500/20 text-slate-300 hover:text-red-300 border border-slate-700 hover:border-red-500/30 transition-colors cursor-pointer ml-1"
-            >
-              <X size={18} weight="bold" />
-            </button>
-          </div>
+    <div role="dialog" aria-modal="true" aria-label={title} className="pointer-events-auto fixed inset-0 z-[100] flex flex-col bg-slate-950/95 text-white" onClick={onClose}>
+      <div className="flex items-center gap-2 px-3 py-2.5 sm:px-5" onClick={e => e.stopPropagation()}>
+        <div className="min-w-0 flex-1">
+          <h3 className="truncate text-base font-bold">{title}</h3>
+          {badge && <p className="truncate text-xs text-slate-300">{badge}</p>}
         </div>
+        {!isPdf && (
+          <div className="hidden gap-2 sm:flex">
+            <button type="button" onClick={handleZoomOut} disabled={zoom <= 0.5} aria-label="Perkecil" title="Perkecil" className={`${tombol} w-11`}><MagnifyingGlassMinus size={20} aria-hidden="true" /></button>
+            <button type="button" onClick={handleZoomIn} disabled={zoom >= 3} aria-label="Perbesar" title="Perbesar" className={`${tombol} w-11`}><MagnifyingGlassPlus size={20} aria-hidden="true" /></button>
+          </div>
+        )}
+        <a href={fileUrl} target="_blank" rel="noopener noreferrer" aria-label="Buka di tab baru" title="Buka di tab baru" className={`${tombol} w-11 md:w-auto md:px-4`}>
+          <ArrowSquareOut size={20} aria-hidden="true" /><span className="hidden md:inline">Tab baru</span>
+        </a>
+        <a href={fileUrl} download target="_blank" rel="noopener noreferrer" aria-label="Unduh berkas" title="Unduh berkas" className={`${tombol} w-11 md:w-auto md:px-4`}>
+          <DownloadSimple size={20} aria-hidden="true" /><span className="hidden md:inline">Unduh</span>
+        </a>
+        <button type="button" autoFocus onClick={onClose} aria-label="Tutup" title="Tutup" className={`${tombol} w-11`}><X size={20} weight="bold" aria-hidden="true" /></button>
+      </div>
 
-        {/* Content Viewer Body */}
-        <div className="flex-1 relative bg-slate-950/80 overflow-auto flex items-center justify-center p-2 sm:p-4">
-          {isLoading && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-slate-950/50 z-20">
-              <div className="w-8 h-8 border-2 border-teal-400 border-t-transparent rounded-full animate-spin" />
-              <p className="text-xs text-slate-400">Memuat pratinjau dokumen...</p>
-            </div>
-          )}
-
-          {isPdf ? (
-            <div className="w-full h-full flex flex-col">
-              <iframe
-                src={`${fileUrl}#toolbar=1&navpanes=0`}
-                className="w-full h-full rounded-xl bg-slate-800 border border-slate-800 shadow-inner"
-                title={title}
-                onLoad={() => setIsLoading(false)}
-              />
-              <div className="py-2 px-3 text-center text-xs text-slate-400">
-                Pratinjau PDF interaktif • Jika tampilan terhalang oleh pengaturan keamanan browser HP, Anda dapat{' '}
-                <a 
-                  href={fileUrl} 
-                  target="_blank" 
-                  rel="noopener noreferrer" 
-                  className="text-teal-400 underline font-semibold hover:text-teal-300"
-                >
-                  buka di tab baru
-                </a>
-              </div>
-            </div>
-          ) : (
-            <div className="w-full h-full flex items-center justify-center overflow-auto p-2">
-              <img
-                src={fileUrl}
-                alt={title}
-                style={{ transform: `scale(${zoom})`, transformOrigin: 'center center' }}
-                className="max-h-full max-w-full object-contain rounded-xl shadow-2xl transition-transform duration-200"
-                onLoad={() => setIsLoading(false)}
-              />
-            </div>
-          )}
-        </div>
+      <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-auto p-2 sm:p-4">
+        {isLoading && !gagal && (
+          <div role="status" className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 text-sm text-slate-300">
+            <span className="h-8 w-8 animate-spin rounded-full border-2 border-white border-t-transparent" aria-hidden="true" /> Memuat berkas…
+          </div>
+        )}
+        {gagal && <p role="alert" className="max-w-xs text-center text-sm" onClick={e => e.stopPropagation()}>Berkas tidak bisa ditampilkan di sini. Tekan tombol tab baru di atas untuk membukanya.</p>}
+        {isPdf ? (
+          <div className="flex h-full w-full max-w-5xl flex-col gap-2" onClick={e => e.stopPropagation()}>
+            <iframe src={`${fileUrl}#toolbar=1&navpanes=0`} title={title} onLoad={() => setIsLoading(false)} className="min-h-0 w-full flex-1 rounded-xl bg-slate-800" />
+            {/* Kebanyakan peramban HP tidak menampilkan PDF di dalam halaman. */}
+            <a href={fileUrl} target="_blank" rel="noopener noreferrer" className={`${tombol} shrink-0 md:hidden`}><ArrowSquareOut size={20} aria-hidden="true" /> Buka PDF</a>
+          </div>
+        ) : !gagal && (
+          <img src={fileUrl} alt={title} onClick={e => e.stopPropagation()} onLoad={() => setIsLoading(false)} onError={() => { setIsLoading(false); setGagal(true); }}
+            style={{ transform: `scale(${zoom})` }} className="max-h-full max-w-full rounded-lg object-contain transition-transform duration-200" />
+        )}
       </div>
     </div>,
     document.body
