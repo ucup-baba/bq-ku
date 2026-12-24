@@ -1,7 +1,7 @@
 # Spesifikasi Desain — Situs Publik Baitul Qowwam
 
 **Tanggal:** 24 Desember 2026
-**Status:** Menunggu pilihan tampilan (A, B, atau C). Belum ada kode aplikasi.
+**Status:** Menunggu pilihan tampilan (D atau E). Belum ada kode aplikasi.
 **Kanvas:** https://claude.ai/artifact/48rwXKjM8JLYEZFJpPbAWe (hanya bisa dibuka pemiliknya). Cuplikan: `mockups/2026-12-24-situs/`.
 
 ## 1. Latar
@@ -14,8 +14,8 @@
 | Topik | Keputusan | Dari |
 |---|---|---|
 | Repo | Gabung di `bq-ku`, dengan domain sendiri | Disetujui pengguna |
-| Gaya | Modern dan muda, tidak terlalu islami: tanpa kubah, bulan sabit, ornamen arab, atau hijau-emas | Pengguna |
-| Tampilan beranda | Satu dari tiga opsi di bagian 3 | Menunggu pengguna |
+| Gaya | Sinematik seperti film dokumenter. Modern dan muda, tidak terlalu islami: tanpa kubah, bulan sabit, ornamen arab, atau hijau-emas | Pengguna |
+| Tampilan beranda | Satu dari dua opsi sinematik di bagian 3 | Menunggu pengguna |
 | Domain | Env baru `SITUS_HOST`, pola sama dengan `PERPUS_HOST`. Kosong = situs tidak aktif | Usulan |
 | Pengelola isi | Peran baru `HUMAS`, selain Superadmin | Usulan |
 | Nomor rekening | Hanya Superadmin yang bisa mengubah | Usulan |
@@ -27,21 +27,42 @@
 2. Repo baru. Deploy terpisah, tetapi login, peran, dan akses database harus dibuat dan dirawat dua kali.
 3. CMS luar. Cepat tampil, tetapi admin jadi punya dua dashboard dan data dari aplikasi harus disalin.
 
-## 3. Tiga opsi beranda
+## 3. Opsi beranda
+
+Opsi A, B, dan C dinilai pengguna terlalu abstrak. Permintaannya: sinematik, seperti film dokumenter. Opsi D dan E menjawab itu.
 
 | Opsi | Ide | Yang harus diisi | Pertimbangan |
 |---|---|---|---|
-| **A · 24 Jam** | Langit, lampu jendela, dan warna seluruh halaman mengikuti jam WIB. Pengunjung bisa menggeser jamnya untuk melihat kegiatan di rumah | Jadwal harian yang asli | Tetap terasa hidup walau kabar jarang diperbarui. Pengerjaannya paling banyak |
-| **B · Banyak Pintu** | Beranda berupa potongan rumah. Tiap ruangan adalah menu | Kalimat pendek tiap ruangan | Paling mudah dipahami. Menambah menu berarti menggambar ruangan baru |
-| **C · Huruf Besar** | Nama dan kabar terbaru jadi gambar utama. Hurufnya melar mengikuti kursor | Kabar baru secara rutin | Paling ringan dan cepat dibuat. Terasa sepi bila kabarnya jarang diperbarui |
+| **D · Satu Hari** | Beranda dibuka film pendek: delapan adegan dari subuh sampai malam, masing-masing dengan jam dan satu kalimat seperti teks film. Kabar, Perpus, pendaftaran, dan donasi menyusul di bawahnya. Kaki halamannya kredit akhir | Delapan rekaman pendek, cukup sekali | Paling dekat dengan permintaan, dan tetap kuat walau kabar jarang diperbarui. Hasilnya bergantung pada mutu rekaman |
+| **E · Serial** | Rumah diceritakan seperti serial: cuplikan dengan potongan cepat dan huruf raksasa, kabar menjadi episode, pendaftaran menjadi musim baru | Rekaman yang sama, ditambah kabar secara rutin | Paling berenergi dan mudah dipotong untuk media sosial. Terasa berhenti kalau episodenya tidak bertambah |
 
-Usulan: **A**.
+Usulan: **D**.
+
+![Opsi D, Satu Hari](mockups/2026-12-24-situs/d-satu-hari.webp)
+![Opsi E, Serial](mockups/2026-12-24-situs/e-serial.webp)
+
+Semua gambar dan video di opsi D dan E adalah contoh buatan komputer, bukan foto Baitul Qowwam. Alamat, nomor WhatsApp, legalitas, dan kabar diambil dari aplikasi. Jam dan kalimat tentang keseharian hanya contoh.
+
+### Gambar dan video
+
+- Yang direkam benda, ruang, dan cahaya. Wajah dan nama santri tidak tampil.
+- Delapan adegan opsi D: rumah saat subuh, sandal di teras, sepeda berangkat sekolah, kamar yang kosong, jemuran seragam, lapangan sore, meja belajar, rumah saat malam.
+- Cara merekam: HP mendatar, diam atau digeser pelan, 10 detik per adegan, saat cahaya miring (pagi atau sore). Benda utama di tengah supaya bisa dipotong tegak untuk HP.
+- Penyuntingan dan penggabungan dilakukan di luar aplikasi. Hasilnya dua berkas MP4 tanpa suara: melebar untuk laptop, tegak untuk HP. Keduanya diunggah dari dashboard langsung ke Storage dengan tautan unggah bertanda, sama seperti berkas pendaftaran, karena ukurannya di atas batas kiriman biasa.
+- Gambar diam tampil lebih dulu, video menyusul. Pengunjung yang menyalakan mode kurangi gerak atau hemat data hanya melihat gambar diam. Tombol jeda selalu ada.
+- Video jauh lebih boros kuota daripada gambar: film 6 MB yang dibuka 1.000 kali menghabiskan 6 GB. Bandingkan dengan kuota hosting sebelum dipasang.
+
+### Opsi awal
+
+| Opsi | Ide | Pertimbangan |
+|---|---|---|
+| A · 24 Jam | Langit, lampu jendela, dan warna halaman mengikuti jam WIB | Hidup tanpa kabar baru, tetapi gambarnya abstrak |
+| B · Banyak Pintu | Beranda berupa potongan rumah. Tiap ruangan adalah menu | Mudah dipahami, tetapi gambarnya abstrak |
+| C · Huruf Besar | Nama dan kabar terbaru jadi gambar utama | Paling ringan, tetapi tanpa suasana |
 
 ![Opsi A, 24 Jam](mockups/2026-12-24-situs/a-24-jam.webp)
 ![Opsi B, Banyak Pintu](mockups/2026-12-24-situs/b-banyak-pintu.webp)
 ![Opsi C, Huruf Besar](mockups/2026-12-24-situs/c-huruf-besar.webp)
-
-Alamat, nomor WhatsApp, legalitas, dan kabar di kanvas diambil dari aplikasi. Jadwal di opsi A dan kalimat tentang keseharian hanya contoh.
 
 ## 4. Halaman
 
@@ -70,12 +91,12 @@ Alamat, nomor WhatsApp, legalitas, dan kabar di kanvas diambil dari aplikasi. Ja
 |---|---|
 | `situs_kabar` | `slug` unik, `judul`, `ringkasan`, `isi`, `kategori`, `sampul`, `status` (`DRAF`/`TERBIT`), `terbitPada`, `penulis` |
 | `situs_galeri` | `foto`, `keterangan`, `urutan`, `tampil`, `izin` |
-| `pengaturan`, kunci `situs` | Kalimat pembuka, profil, jadwal harian, kontak, tautan sosial |
+| `pengaturan`, kunci `situs` | Kalimat pembuka, profil, kontak, tautan sosial, film (dua video, dua gambar diam), dan daftar adegan (detik mulai, jam, judul, kalimat) |
 | `pengaturan`, kunci `situs_rekening` | Nomor rekening, kebijakan ubah khusus Superadmin |
 
 - `situs_kabar_publik` hanya memuat kabar `TERBIT` yang tanggalnya sudah lewat. `situs_galeri_publik` hanya memuat foto yang `tampil` dan `izin`. `situs_isi_publik` hanya memuat dua kunci di atas.
 - Daftar kolom view adalah batas privasi, sama seperti migrasi 0014.
-- Bucket publik `situs` untuk gambar. Gambar diubah ke WebP di server, sama seperti sampul buku.
+- Bucket publik `situs` untuk gambar dan video. Gambar diubah ke WebP di server, sama seperti sampul buku. Video disimpan apa adanya: hanya MP4, paling besar 15 MB.
 - Peran `HUMAS`: migrasi harus memperbarui constraint `profiles_roles_valid` dan `allowed_emails_roles_valid` (terakhir diatur di 0013). Di aplikasi: `lib/auth/roles.ts`, `lib/auth/rooms.ts`, dan `lib/validation/pengguna.ts`.
 
 ## 7. Privasi
@@ -86,7 +107,7 @@ Alamat, nomor WhatsApp, legalitas, dan kabar di kanvas diambil dari aplikasi. Ja
 
 ## 8. Alur kabar
 
-Tulis → simpan draf → pratinjau → terbitkan → bisa ditarik kembali. Kabar tanpa foto memakai gambar motif bawaan.
+Tulis → simpan draf → pratinjau → terbitkan → bisa ditarik kembali. Kabar tanpa foto memakai salah satu gambar diam dari film.
 
 ## 9. Tahap
 
@@ -97,9 +118,10 @@ Tulis → simpan draf → pratinjau → terbitkan → bisa ditarik kembali. Kaba
 
 ## 10. Yang dibutuhkan dari pengguna
 
-- Pilihan A, B, atau C. Boleh campuran.
+- Pilihan D atau E. Boleh campuran.
+- Delapan rekaman pendek (daftarnya di bagian 3), jam kegiatan yang asli, dan satu kalimat untuk tiap adegan.
 - Nama domain, nomor rekening, dan siapa yang menjadi Humas.
-- Jadwal harian yang asli (opsi A) dan foto kegiatan beserta izin wali.
+- Bila nanti ada foto kegiatan yang menampilkan anak: izin walinya.
 
 ## 11. Tidak termasuk
 
