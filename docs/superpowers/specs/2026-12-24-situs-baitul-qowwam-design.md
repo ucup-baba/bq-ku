@@ -1,12 +1,14 @@
 # Spesifikasi Desain — Situs Publik Baitul Qowwam
 
-**Tanggal:** 24 Desember 2026
-**Status:** Menunggu pilihan tampilan (D atau E). Belum ada kode aplikasi.
+**Tanggal:** 24 Desember 2026, diperbarui 25 Desember 2026
+**Status:** Arah beranda diusulkan: opsi F. Menunggu persetujuan. Belum ada kode aplikasi.
 **Kanvas:** https://claude.ai/artifact/48rwXKjM8JLYEZFJpPbAWe (hanya bisa dibuka pemiliknya). Cuplikan: `mockups/2026-12-24-situs/`.
 
 ## 1. Latar
 
-- Baitul Qowwam belum punya situs sendiri. Publik hanya bisa membuka situs Perpus BQ dan halaman pendaftaran.
+- Baitul Qowwam sudah punya situs, www.baitulqowwam.org. Situs itu memakai WordPress, berisi 312 tulisan dan 630 berkas media, dan dikelola terpisah dari aplikasi ini.
+- Yang perlu dibenahi: bagian atas berandanya kosong di HP, berandanya sekitar 10 MB, sebagian datanya sudah lama, dan cerita santri tertutup oleh kajian (43 dari 58 tulisan tahun 2026 adalah kajian).
+- Situs baru menggantikan situs itu. Tulisan lama dipindahkan dan alamat lamanya dialihkan, supaya tautan yang sudah tersebar tetap hidup.
 - Isi situs harus bisa diubah, dan kabar bisa diterbitkan, dari dashboard yang sudah ada.
 
 ## 2. Keputusan
@@ -14,9 +16,10 @@
 | Topik | Keputusan | Dari |
 |---|---|---|
 | Repo | Gabung di `bq-ku`, dengan domain sendiri | Disetujui pengguna |
-| Gaya | Sinematik seperti film dokumenter. Modern dan muda, tidak terlalu islami: tanpa kubah, bulan sabit, ornamen arab, atau hijau-emas | Pengguna |
-| Tampilan beranda | Satu dari dua opsi sinematik di bagian 3 | Menunggu pengguna |
-| Domain | Env baru `SITUS_HOST`, pola sama dengan `PERPUS_HOST`. Kosong = situs tidak aktif | Usulan |
+| Gaya | Sinematik seperti film dokumenter, modern, muda, dan tidak abstrak. Tidak terlalu islami: tanpa kubah, bulan sabit, ornamen arab, atau hijau-emas | Pengguna |
+| Acuan | Situs Wellington College, nomor 1 dari sepuluh referensi | Diminta pengguna untuk dicoba |
+| Tampilan beranda | Opsi F di bagian 3 | Usulan, menunggu pengguna |
+| Domain | `baitulqowwam.org` yang sudah ada, setelah situs baru selesai dicoba di subdomain. Env baru `SITUS_HOST`, pola sama dengan `PERPUS_HOST`. Kosong = situs tidak aktif | Usulan |
 | Pengelola isi | Peran baru `HUMAS`, selain Superadmin | Usulan |
 | Nomor rekening | Hanya Superadmin yang bisa mengubah | Usulan |
 | Bahasa | Indonesia saja dulu | Usulan |
@@ -27,32 +30,52 @@
 2. Repo baru. Deploy terpisah, tetapi login, peran, dan akses database harus dibuat dan dirawat dua kali.
 3. CMS luar. Cepat tampil, tetapi admin jadi punya dua dashboard dan data dari aplikasi harus disalin.
 
-## 3. Opsi beranda
+## 3. Beranda
 
-Opsi A, B, dan C dinilai pengguna terlalu abstrak. Permintaannya: sinematik, seperti film dokumenter. Opsi D dan E menjawab itu.
+### Opsi F · Bisa Jadi (diusulkan)
 
-| Opsi | Ide | Yang harus diisi | Pertimbangan |
-|---|---|---|---|
-| **D · Satu Hari** | Beranda dibuka film pendek: delapan adegan dari subuh sampai malam, masing-masing dengan jam dan satu kalimat seperti teks film. Kabar, Perpus, pendaftaran, dan donasi menyusul di bawahnya. Kaki halamannya kredit akhir | Delapan rekaman pendek, cukup sekali | Paling dekat dengan permintaan, dan tetap kuat walau kabar jarang diperbarui. Hasilnya bergantung pada mutu rekaman |
-| **E · Serial** | Rumah diceritakan seperti serial: cuplikan dengan potongan cepat dan huruf raksasa, kabar menjadi episode, pendaftaran menjadi musim baru | Rekaman yang sama, ditambah kabar secara rutin | Paling berenergi dan mudah dipotong untuk media sosial. Terasa berhenti kalau episodenya tidak bertambah |
+Baitul Qowwam menulis bahwa setiap anak punya potensinya masing-masing, dan potensi itu bisa digali. Wellington College menulis keyakinan yang hampir sama di berandanya. Jadi yang dicontoh adalah cara berceritanya, dengan isi milik Baitul Qowwam sendiri.
 
-Usulan: **D**.
+![Opsi F, Bisa Jadi](mockups/2026-12-24-situs/f-bisa-jadi.webp)
+
+Urutan halaman:
+
+1. Pembuka sekitar 9 detik yang bisa dilewati. "55 santri. 55 kemungkinan." lalu "Bisa jadi …" dengan kata yang berganti, dan berhenti di "Bisa jadi apa saja."
+2. Saat digulir, titik jingga huruf "j" membesar dan menjadi helm jingga di film arung jeram.
+3. Kutipan, lalu foto ladang dan asrama dengan empat angka.
+4. Cerita per kata: juara, guru, peternak, pendekar, sarjana.
+5. Motto, kabar, dan kajian. Kajian punya tempat sendiri supaya cerita santri tidak tertutup.
+6. Tiga pintu: nyantri, membantu, atau berkunjung.
+
+Foto dan video di kanvas adalah dokumentasi Baitul Qowwam, hanya dipotong dan diwarnai. Wajah santri tidak ditampilkan. Berkasnya tidak disimpan di repo ini; cuplikan di atas sengaja hanya memuat adegan huruf.
+
+Kekuatan acuannya ada di film dan foto asli. Bahan yang ada cukup untuk memulai, tetapi film pembuka perlu direkam sendiri supaya hasilnya setara.
+
+### Film pembuka
+
+- 15 sampai 20 detik tanpa suara, dalam dua versi: melebar untuk laptop, tegak untuk HP. Yang direkam kegiatan, benda, dan tempat, tanpa wajah atau nama santri.
+- Bingkai pertama memuat satu benda bulat berwarna jelas (helm, bola, lampu), karena titik huruf "j" berubah menjadi benda itu. Letak dan besar lingkarannya disimpan bersama filmnya.
+- Penyuntingan dilakukan di luar aplikasi. Kedua berkas MP4 diunggah dari dashboard langsung ke Storage dengan tautan unggah bertanda, sama seperti berkas pendaftaran, karena ukurannya di atas batas kiriman biasa.
+- Gambar diam tampil lebih dulu, video menyusul. Pengunjung yang menyalakan mode kurangi gerak atau hemat data mendapat susunan yang diam. Tombol jeda selalu ada.
+- Video jauh lebih boros kuota daripada gambar. Film contoh di kanvas 2 MB untuk laptop dan 1,4 MB untuk HP; dibuka 1.000 kali berarti sampai 2 GB. Bandingkan dengan kuota hosting sebelum dipasang.
+
+### Opsi sinematik sebelumnya
+
+Disimpan. Pengguna minta mulai lagi dari referensi.
+
+| Opsi | Ide | Pertimbangan |
+|---|---|---|
+| D · Satu Hari | Beranda dibuka film pendek: delapan adegan dari subuh sampai malam, masing-masing dengan jam dan satu kalimat | Kuat walau kabar jarang diperbarui, tetapi butuh delapan rekaman |
+| E · Serial | Rumah diceritakan seperti serial: kabar menjadi episode, pendaftaran menjadi musim baru | Berenergi, tetapi terasa berhenti kalau episodenya tidak bertambah |
 
 ![Opsi D, Satu Hari](mockups/2026-12-24-situs/d-satu-hari.webp)
 ![Opsi E, Serial](mockups/2026-12-24-situs/e-serial.webp)
 
-Semua gambar dan video di opsi D dan E adalah contoh buatan komputer, bukan foto Baitul Qowwam. Alamat, nomor WhatsApp, legalitas, dan kabar diambil dari aplikasi. Jam dan kalimat tentang keseharian hanya contoh.
-
-### Gambar dan video
-
-- Yang direkam benda, ruang, dan cahaya. Wajah dan nama santri tidak tampil.
-- Delapan adegan opsi D: rumah saat subuh, sandal di teras, sepeda berangkat sekolah, kamar yang kosong, jemuran seragam, lapangan sore, meja belajar, rumah saat malam.
-- Cara merekam: HP mendatar, diam atau digeser pelan, 10 detik per adegan, saat cahaya miring (pagi atau sore). Benda utama di tengah supaya bisa dipotong tegak untuk HP.
-- Penyuntingan dan penggabungan dilakukan di luar aplikasi. Hasilnya dua berkas MP4 tanpa suara: melebar untuk laptop, tegak untuk HP. Keduanya diunggah dari dashboard langsung ke Storage dengan tautan unggah bertanda, sama seperti berkas pendaftaran, karena ukurannya di atas batas kiriman biasa.
-- Gambar diam tampil lebih dulu, video menyusul. Pengunjung yang menyalakan mode kurangi gerak atau hemat data hanya melihat gambar diam. Tombol jeda selalu ada.
-- Video jauh lebih boros kuota daripada gambar: film 6 MB yang dibuka 1.000 kali menghabiskan 6 GB. Bandingkan dengan kuota hosting sebelum dipasang.
+Gambar dan video di opsi D dan E adalah contoh buatan komputer, bukan foto Baitul Qowwam.
 
 ### Opsi awal
+
+Dinilai pengguna terlalu abstrak.
 
 | Opsi | Ide | Pertimbangan |
 |---|---|---|
@@ -68,13 +91,15 @@ Semua gambar dan video di opsi D dan E adalah contoh buatan komputer, bukan foto
 
 | Alamat | Isi | Sumber |
 |---|---|---|
-| `/` | Beranda sesuai opsi terpilih | Isi halaman dan kabar terbaru |
-| `/kabar`, `/kabar/[slug]` | Daftar dan isi kabar | `situs_kabar_publik` |
+| `/` | Beranda opsi F | Isi halaman, cerita, dan kabar terbaru |
+| `/kabar`, `/kabar/[slug]` | Daftar dan isi kabar, termasuk cerita santri | `situs_kabar_publik` |
+| `/kajian` | Daftar seri kajian dengan videonya | `situs_kabar_publik`, kategori kajian |
 | `/tentang` | Profil, legalitas, alamat | Isi halaman |
 | `/galeri` | Foto kegiatan | `situs_galeri_publik` |
 | `/donasi` | Cara donasi uang, barang, dan buku; rekening | Isi halaman |
 | `/daftar` | Dialihkan ke `/pendaftaranbq` di domain dashboard, jadi saklar buka/tutupnya tetap satu | Sudah ada |
 | Perpus, Video | Tautan ke situs Perpus BQ | Sudah ada |
+| `/[slug]` | Alamat tulisan lama dari WordPress, dialihkan permanen ke `/kabar/[slug]`. Slug yang tidak dikenal mendapat 404 | `situs_kabar_publik` |
 
 ## 5. Struktur kode
 
@@ -83,15 +108,16 @@ Semua gambar dan video di opsi D dan E adalah contoh buatan komputer, bukan foto
 - `app/situsbq/` punya root layout, font, dan CSS sendiri.
 - Data dibaca lewat `klienAnon()` dan view publik dengan `revalidate = 300`, sama seperti beranda Perpus. Kabar baru tampil paling lama 5 menit; penyegaran langsung saat terbit mengikuti cara yang didukung versi Next di repo ini.
 - Dashboard: bagian baru `situs` (label "Website") dengan menu Kabar, Galeri, dan Isi halaman. API di `/api/situs/*` dijaga `requireRoom('situs')`.
+- Pemindahan isi: skrip sekali jalan membaca tulisan dan gambar dari WordPress, mengubah gambar ke WebP, lalu menyimpan tulisannya sebagai draf dengan slug yang sama.
 - `roomOfPath` wajib mengenal `/situs` dan `/api/situs`. Path yang tidak dikenal dianggap milik bagian Santri.
 
 ## 6. Data (migrasi `0021_situs.sql`)
 
 | Tempat | Kolom pokok |
 |---|---|
-| `situs_kabar` | `slug` unik, `judul`, `ringkasan`, `isi`, `kategori`, `sampul`, `status` (`DRAF`/`TERBIT`), `terbitPada`, `penulis` |
+| `situs_kabar` | `slug` unik, `judul`, `ringkasan`, `isi`, `kategori` (`CERITA`/`KEGIATAN`/`KAJIAN`/`PENGUMUMAN`), `sampul`, `tautanVideo`, `status` (`DRAF`/`TERBIT`), `terbitPada`, `penulis` |
 | `situs_galeri` | `foto`, `keterangan`, `urutan`, `tampil`, `izin` |
-| `pengaturan`, kunci `situs` | Kalimat pembuka, profil, kontak, tautan sosial, film (dua video, dua gambar diam), dan daftar adegan (detik mulai, jam, judul, kalimat) |
+| `pengaturan`, kunci `situs` | Keyakinan, kata pembuka, kutipan, empat angka, cerita per kata (kata, ringkasan, isi, foto atau kutipan, tautan kabar), profil, kontak, tautan sosial, dan film (dua video, dua gambar diam, letak lingkaran) |
 | `pengaturan`, kunci `situs_rekening` | Nomor rekening, kebijakan ubah khusus Superadmin |
 
 - `situs_kabar_publik` hanya memuat kabar `TERBIT` yang tanggalnya sudah lewat. `situs_galeri_publik` hanya memuat foto yang `tampil` dan `izin`. `situs_isi_publik` hanya memuat dua kunci di atas.
@@ -104,6 +130,7 @@ Semua gambar dan video di opsi D dan E adalah contoh buatan komputer, bukan foto
 - Tidak ada data santri di situs: tanpa nama, NIK, sekolah per anak, atau berkas. Paling jauh hanya jumlah.
 - Foto anak hanya tampil bila izin walinya sudah dicentang. Keterangan foto tidak menyebut nama atau sekolah anak. Data lokasi di foto dibuang saat diunggah.
 - Nama donatur hanya ditulis bila donatur setuju.
+- Tulisan lama diperiksa terhadap aturan ini sebelum diterbitkan lagi. Berkas lampiran lama tidak ikut dipindahkan.
 
 ## 8. Alur kabar
 
@@ -111,16 +138,19 @@ Tulis → simpan draf → pratinjau → terbitkan → bisa ditarik kembali. Kaba
 
 ## 9. Tahap
 
-1. Host, layout, dan beranda terpilih dengan isi bawaan.
-2. Kabar: dashboard dan halaman publik.
+1. Host, layout, dan beranda F dengan isi bawaan, dicoba di subdomain.
+2. Kabar dan kajian: dashboard dan halaman publik.
 3. Isi halaman, galeri, dan donasi.
-4. Domain asli, gambar pratinjau tautan, dan sitemap.
+4. Pemindahan tulisan lama dan pengalihan alamatnya.
+5. Pindah ke domain asli, gambar pratinjau tautan, dan sitemap. WordPress baru dimatikan setelah semuanya dicek.
 
 ## 10. Yang dibutuhkan dari pengguna
 
-- Pilihan D atau E. Boleh campuran.
-- Delapan rekaman pendek (daftarnya di bagian 3), jam kegiatan yang asli, dan satu kalimat untuk tiap adegan.
-- Nama domain, nomor rekening, dan siapa yang menjadi Humas.
+- Persetujuan opsi F, atau bagian mana yang diganti.
+- Data terbaru: jumlah santri dan alumni, nomor izin operasional, nama resmi yang dipakai di situs, nomor kontak, dan rekening.
+- Akses ke pengelola domain dan WordPress.
+- Siapa yang menjadi Humas.
+- Film pembuka (syaratnya di bagian 3).
 - Bila nanti ada foto kegiatan yang menampilkan anak: izin walinya.
 
 ## 11. Tidak termasuk
@@ -129,4 +159,4 @@ Pembayaran donasi online, komentar pengunjung, versi bahasa Inggris, dan perubah
 
 ## 12. Kriteria selesai
 
-Tes, `tsc`, dan `next build` hijau; aturan host dan RLS diuji; alur tulis → terbit → tampil dicoba di browser dengan Supabase lokal; beranda dicoba di HP, dengan keyboard saja, dan dalam mode kurangi gerak.
+Tes, `tsc`, dan `next build` hijau; aturan host dan RLS diuji; alur tulis → terbit → tampil dicoba di browser dengan Supabase lokal; alamat tulisan lama terbukti dialihkan; beranda dicoba di HP, dengan keyboard saja, dan dalam mode kurangi gerak.
