@@ -107,6 +107,14 @@ Foto dan nomor rekening sengaja dikosongkan di cuplikan ini.
 
 Yang mau mengirim barang mendapat halaman sendiri: barang yang sedang dicari, alamat, peta, dan WhatsApp. Buku diarahkan ke halaman donatur Perpus BQ.
 
+### Warna
+
+- Layar donasi berlatar putih, sama dengan pembuka beranda. Tidak ada layar yang seluruhnya jingga, biru, atau limau.
+- Warna hanya menjadi aksen: titik huruf, titik langkah, tombol Salin, dan kartu QRIS.
+- Tiap nominal punya warna lembut sendiri. Yang dipilih menjadi gelap, dan titik huruf "j" mengikuti warna nominalnya.
+- Saat pindah layar, warna langkah berikutnya lewat sebagai garis tipis. Kalau pengaturan "kurangi gerak" menyala, layarnya langsung berganti.
+- Halaman terima kasih berlatar gelap supaya suratnya menonjol.
+
 ### Aturan
 
 - Rekening terlihat tanpa mengisi apa pun, supaya donatur yang terburu-buru tetap bisa transfer.
