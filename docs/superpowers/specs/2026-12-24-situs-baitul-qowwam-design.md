@@ -1,7 +1,7 @@
 # Spesifikasi Desain — Situs Publik Baitul Qowwam
 
-**Tanggal:** 24 Desember 2026, diperbarui 25 Desember 2026
-**Status:** Arah beranda diusulkan: opsi F. Menunggu persetujuan. Belum ada kode aplikasi.
+**Tanggal:** 24 Desember 2026, diperbarui 26 Desember 2026
+**Status:** Beranda F sudah diperbaiki dari masukan pengguna. Alur donasi diusulkan. Menunggu persetujuan, belum ada kode aplikasi.
 **Kanvas:** https://claude.ai/artifact/48rwXKjM8JLYEZFJpPbAWe (hanya bisa dibuka pemiliknya). Cuplikan: `mockups/2026-12-24-situs/`.
 
 ## 1. Latar
@@ -18,12 +18,17 @@
 | Repo | Gabung di `bq-ku`, dengan domain sendiri | Disetujui pengguna |
 | Gaya | Sinematik seperti film dokumenter, modern, muda, dan tidak abstrak. Tidak terlalu islami: tanpa kubah, bulan sabit, ornamen arab, atau hijau-emas | Pengguna |
 | Acuan | Situs Wellington College, nomor 1 dari sepuluh referensi | Diminta pengguna untuk dicoba |
-| Tampilan beranda | Opsi F di bagian 3 | Usulan, menunggu pengguna |
+| Tampilan beranda | Opsi F di bagian 3 | Usulan, sudah mendapat masukan pengguna |
+| Pintu ketiga di beranda | Untuk yang mau bikin acara bagi santri: baksos, games, kelas, lomba. Kata "main" tidak dipakai | Pengguna |
+| Sekolah | SMP ditentukan Baitul Qowwam. SMA atau SMK menyesuaikan minat, jarak, dan jurusan yang ada. Situs tidak menulis "bebas memilih" | Pengguna |
+| Daftar | Tombolnya langsung ke formulir pendaftaran yang sudah ada | Pengguna |
+| Nama santri berprestasi dan orang tuanya | Boleh ditampilkan, dengan syarat di bagian 8 | Pengguna |
+| Donasi | Transfer atau QRIS, lalu kabar yang boleh dilewati. Tanpa pembayaran otomatis. Rinciannya di bagian 4 | Usulan |
 | Domain | `baitulqowwam.org` yang sudah ada, setelah situs baru selesai dicoba di subdomain. Env baru `SITUS_HOST`, pola sama dengan `PERPUS_HOST`. Kosong = situs tidak aktif | Usulan |
 | Pengelola isi | Peran baru `HUMAS`, selain Superadmin | Usulan |
 | Nomor rekening | Hanya Superadmin yang bisa mengubah | Usulan |
 | Bahasa | Indonesia saja dulu | Usulan |
-| Migrasi | `0021`, dijalankan manual. Situs dan dashboard tetap jalan bila belum dijalankan | Kebiasaan proyek |
+| Migrasi | `0021` dan `0022`, dijalankan manual. Situs dan dashboard tetap jalan bila belum dijalankan | Kebiasaan proyek |
 
 ### Pendekatan yang dipertimbangkan
 1. **Satu repo, domain sendiri (dipilih).** Login, peran, unggah gambar, dan database sudah ada. Pola dua domain sudah dipakai Perpus.
@@ -42,10 +47,10 @@ Urutan halaman:
 
 1. Pembuka sekitar 9 detik yang bisa dilewati. "55 santri. 55 kemungkinan." lalu "Bisa jadi …" dengan kata yang berganti, dan berhenti di "Bisa jadi apa saja."
 2. Saat digulir, titik jingga huruf "j" membesar dan menjadi helm jingga di film arung jeram.
-3. Kutipan, lalu foto ladang dan asrama dengan empat angka.
-4. Cerita per kata: juara, guru, peternak, pendekar, sarjana.
+3. Kutipan, lalu foto ladang dan asrama dengan empat lingkaran: jumlah santri, sekolah, mondok, dan ekskul.
+4. Cerita per kata: juara, guru, peternak, pendekar, sarjana. Cerita prestasi menyebut nama santrinya.
 5. Motto, kabar, dan kajian. Kajian punya tempat sendiri supaya cerita santri tidak tertutup.
-6. Tiga pintu: nyantri, membantu, atau berkunjung.
+6. Tiga pintu: nyantri (langsung ke formulir), membantu dari jauh (alur donasi), dan bikin acara (WhatsApp dengan pesan yang sudah disiapkan).
 
 Foto dan video di kanvas adalah dokumentasi Baitul Qowwam, hanya dipotong dan diwarnai. Wajah santri tidak ditampilkan. Berkasnya tidak disimpan di repo ini; cuplikan di atas sengaja hanya memuat adegan huruf.
 
@@ -87,7 +92,43 @@ Dinilai pengguna terlalu abstrak.
 ![Opsi B, Banyak Pintu](mockups/2026-12-24-situs/b-banyak-pintu.webp)
 ![Opsi C, Huruf Besar](mockups/2026-12-24-situs/c-huruf-besar.webp)
 
-## 4. Halaman
+## 4. Donasi
+
+![Alur donasi di HP](mockups/2026-12-24-situs/f-alur-donasi.webp)
+
+Foto dan nomor rekening sengaja dikosongkan di cuplikan ini.
+
+| Layar | Yang dilakukan donatur |
+|---|---|
+| 1. Pilih | Memilih 50, 100, 250, 500 ribu, atau mengisi sendiri. Kata dan fotonya ikut berganti, misalnya "Bisa jadi beras." Boleh dilewati |
+| 2. Kirim | Menyalin nominal dan nomor rekening, atau memakai QRIS: dipindai di laptop, disimpan ke galeri di HP. Rinciannya bisa dikirim ke WhatsApp sendiri untuk ditransfer nanti |
+| 3. Kabari | Mengisi panggilan, nama, nomor WhatsApp, lewat rekening mana, untuk apa, dan bukti transfer bila ada. Boleh dilewati, dan namanya boleh "Hamba Allah" |
+| Terima kasih | Melihat contoh surat dengan namanya, dan apa yang terjadi berikutnya |
+
+Yang mau mengirim barang mendapat halaman sendiri: barang yang sedang dicari, alamat, peta, dan WhatsApp. Buku diarahkan ke halaman donatur Perpus BQ.
+
+### Aturan
+
+- Rekening terlihat tanpa mengisi apa pun, supaya donatur yang terburu-buru tetap bisa transfer.
+- Situs tidak tahu apakah uangnya sudah masuk. Karena itu tulisannya "Pengurus mencocokkan transfermu", bukan "donasi diterima".
+- Kata per nominal adalah contoh pemakaian, bukan janji membelikan barang tertentu. Katanya diisi pengurus supaya sesuai dengan harga dan kebutuhan sebenarnya.
+- Contoh surat ditandai "Contoh", tanpa nomor, tanda tangan, dan stempel. Surat resminya tetap dibuat di bagian Donatur.
+
+### Di dashboard
+
+- Kabar dari situs masuk ke daftar "Perlu dicek" di bagian Donatur. Pengurus mencocokkannya dengan mutasi bank, lalu memilih "Cocok, buat surat" atau "Tidak ketemu".
+- "Cocok, buat surat" membuka formulir surat yang sudah ada dengan isian dari donatur. Donatur lama dikenali dari nomor WhatsApp-nya.
+- Panggilan Mas menjadi `SDR`, Mbak menjadi `SDRI`, dan yang kosong menjadi `BAPAK_IBU`.
+- Infak & sedekah dan Zakat menjadi `ZIS`, Wakaf menjadi `WAKAF`. Pilihan Zakat juga ditulis di keterangan, karena penyalurannya berbeda dari infak.
+- Humas mengatur pilihan nominal, katanya, fotonya, dan barang yang dicari. Rekening dan QRIS hanya bisa diubah Superadmin.
+
+### Perlindungan formulir
+
+- Sama seperti formulir pendaftaran: ada kolom umpan untuk robot, ada batas kiriman per jam per jaringan, dan hanya server yang menulis ke database.
+- Bukti transfer berupa JPG, PNG, atau PDF paling besar 10 MB, dan masuk ke bucket privat lewat tiket unggah.
+- Kabar yang tidak ketemu dihapus bersama buktinya setelah 90 hari.
+
+## 5. Halaman
 
 | Alamat | Isi | Sumber |
 |---|---|---|
@@ -96,67 +137,81 @@ Dinilai pengguna terlalu abstrak.
 | `/kajian` | Daftar seri kajian dengan videonya | `situs_kabar_publik`, kategori kajian |
 | `/tentang` | Profil, legalitas, alamat | Isi halaman |
 | `/galeri` | Foto kegiatan | `situs_galeri_publik` |
-| `/donasi` | Cara donasi uang, barang, dan buku; rekening | Isi halaman |
-| `/daftar` | Dialihkan ke `/pendaftaranbq` di domain dashboard, jadi saklar buka/tutupnya tetap satu | Sudah ada |
+| `/donasi` | Alur donasi di bagian 4 | Isi halaman; kabarnya masuk ke `donasi_masuk` |
+| `/daftar` | Alamat pendek yang dialihkan ke `/pendaftaranbq` di domain dashboard. Tombol di situs langsung ke sana, dan tulisannya mengikuti saklar buka/tutup yang sudah ada | Sudah ada |
 | Perpus, Video | Tautan ke situs Perpus BQ | Sudah ada |
 | `/[slug]` | Alamat tulisan lama dari WordPress, dialihkan permanen ke `/kabar/[slug]`. Slug yang tidak dikenal mendapat 404 | `situs_kabar_publik` |
 
-## 5. Struktur kode
+## 6. Struktur kode
 
-- `lib/situs/domain.ts` berisi `hostSitus` dan `ruteHostSitus`, meniru `lib/perpus/domain.ts`. `proxy.ts` memeriksanya setelah host Perpus. Di host situs, semua `/api`, `/auth`, dan halaman dashboard ditolak.
+- `lib/situs/domain.ts` berisi `hostSitus` dan `ruteHostSitus`, meniru `lib/perpus/domain.ts`. `proxy.ts` memeriksanya setelah host Perpus. Di host situs, `/api`, `/auth`, dan halaman dashboard ditolak, kecuali `/api/situs-publik/*` untuk kabar donasi. Polanya sama dengan `/api/perpus-publik`.
 - Di host dashboard, `/situsbq` ditolak 404, sama seperti `/perpusbq`.
 - `app/situsbq/` punya root layout, font, dan CSS sendiri.
 - Data dibaca lewat `klienAnon()` dan view publik dengan `revalidate = 300`, sama seperti beranda Perpus. Kabar baru tampil paling lama 5 menit; penyegaran langsung saat terbit mengikuti cara yang didukung versi Next di repo ini.
-- Dashboard: bagian baru `situs` (label "Website") dengan menu Kabar, Galeri, dan Isi halaman. API di `/api/situs/*` dijaga `requireRoom('situs')`.
+- Dashboard: bagian baru `situs` (label "Website") dengan menu Kabar, Galeri, dan Isi halaman. API di `/api/situs/*` dijaga `requireRoom('situs')`. Daftar "Perlu dicek" ada di bagian Donatur yang sudah ada.
 - Pemindahan isi: skrip sekali jalan membaca tulisan dan gambar dari WordPress, mengubah gambar ke WebP, lalu menyimpan tulisannya sebagai draf dengan slug yang sama.
-- `roomOfPath` wajib mengenal `/situs` dan `/api/situs`. Path yang tidak dikenal dianggap milik bagian Santri.
+- `roomOfPath` wajib mengenal `/situs` dan `/api/situs`, dan tidak menganggap `/api/situs-publik` sebagai bagiannya. Path yang tidak dikenal dianggap milik bagian Santri.
 
-## 6. Data (migrasi `0021_situs.sql`)
+## 7. Data
+
+Migrasi `0021_situs.sql`, lalu `0022_donasi_masuk.sql` untuk tahap donasi.
 
 | Tempat | Kolom pokok |
 |---|---|
 | `situs_kabar` | `slug` unik, `judul`, `ringkasan`, `isi`, `kategori` (`CERITA`/`KEGIATAN`/`KAJIAN`/`PENGUMUMAN`), `sampul`, `tautanVideo`, `status` (`DRAF`/`TERBIT`), `terbitPada`, `penulis` |
 | `situs_galeri` | `foto`, `keterangan`, `urutan`, `tampil`, `izin` |
-| `pengaturan`, kunci `situs` | Keyakinan, kata pembuka, kutipan, empat angka, cerita per kata (kata, ringkasan, isi, foto atau kutipan, tautan kabar), profil, kontak, tautan sosial, dan film (dua video, dua gambar diam, letak lingkaran) |
-| `pengaturan`, kunci `situs_rekening` | Nomor rekening, kebijakan ubah khusus Superadmin |
+| `pengaturan`, kunci `situs` | Keyakinan, kata pembuka, kutipan, empat lingkaran (judul dan keterangan), cerita per kata (kata, ringkasan, isi, foto atau kutipan, tautan kabar), profil, kontak, tautan sosial, pilihan nominal donasi (angka, kata, foto), barang yang dicari, dan film (dua video, dua gambar diam, letak lingkaran) |
+| `pengaturan`, kunci `situs_rekening` | Nomor rekening dan gambar QRIS, kebijakan ubah khusus Superadmin |
+| `donasi_masuk` | `nama`, `sapaan`, `noWa`, `nominal`, `lewat`, `untuk`, `bukti`, `status` (`BARU`/`COCOK`/`TIDAK_KETEMU`), `donasiId`, `diperiksaOleh`, `diperiksaPada` |
 
-- `situs_kabar_publik` hanya memuat kabar `TERBIT` yang tanggalnya sudah lewat. `situs_galeri_publik` hanya memuat foto yang `tampil` dan `izin`. `situs_isi_publik` hanya memuat dua kunci di atas.
+- `situs_kabar_publik` hanya memuat kabar `TERBIT` yang tanggalnya sudah lewat. `situs_galeri_publik` hanya memuat foto yang `tampil` dan `izin`. `situs_isi_publik` hanya memuat dua kunci `pengaturan` di atas, ditambah status buka/tutup pendaftaran.
 - Daftar kolom view adalah batas privasi, sama seperti migrasi 0014.
+- `donasi_masuk` hanya bisa dibaca Admin Donatur dan Superadmin. Pengunjung tidak punya izin apa pun ke tabel ini.
 - Bucket publik `situs` untuk gambar dan video. Gambar diubah ke WebP di server, sama seperti sampul buku. Video disimpan apa adanya: hanya MP4, paling besar 15 MB.
 - Peran `HUMAS`: migrasi harus memperbarui constraint `profiles_roles_valid` dan `allowed_emails_roles_valid` (terakhir diatur di 0013). Di aplikasi: `lib/auth/roles.ts`, `lib/auth/rooms.ts`, dan `lib/validation/pengguna.ts`.
 
-## 7. Privasi
+## 8. Privasi
 
-- Tidak ada data santri di situs: tanpa nama, NIK, sekolah per anak, atau berkas. Paling jauh hanya jumlah.
-- Foto anak hanya tampil bila izin walinya sudah dicentang. Keterangan foto tidak menyebut nama atau sekolah anak. Data lokasi di foto dibuang saat diunggah.
-- Nama donatur hanya ditulis bila donatur setuju.
+- NIK, alamat, nomor telepon, dan berkas santri tidak pernah tampil di situs.
+- Santri berprestasi boleh disebut namanya, begitu juga nama orang tuanya, setelah walinya setuju. UU 27/2022 tentang Pelindungan Data Pribadi mewajibkan persetujuan orang tua atau wali untuk data anak (Pasal 25).
+- Persetujuan diminta lewat centang di formulir pendaftaran, terpisah untuk nama dan foto, dan bisa dicabut. Untuk santri lama, pengurus mencatatnya di data santri.
+- Yang tidak ditulis bersama nama anak: keadaan ekonomi atau keluarganya, alamat rumahnya, dan jadwal atau rute hariannya.
+- Foto anak hanya tampil bila izin fotonya ada. Data lokasi di foto dibuang saat diunggah.
+- Nama donatur hanya ditulis di situs bila donatur setuju. Bukti transfer hanya bisa dibuka Admin Donatur dan Superadmin.
 - Tulisan lama diperiksa terhadap aturan ini sebelum diterbitkan lagi. Berkas lampiran lama tidak ikut dipindahkan.
+- Nama santri, foto, dan nomor rekening tidak ditulis di repo ini.
 
-## 8. Alur kabar
+## 9. Alur kabar
 
-Tulis → simpan draf → pratinjau → terbitkan → bisa ditarik kembali. Kabar tanpa foto memakai salah satu gambar diam dari film.
+Tulis → simpan draf → pratinjau → terbitkan → bisa ditarik kembali. Kabar tanpa foto memakai salah satu gambar diam dari film. Sebelum terbit, penulis menjawab satu pertanyaan: apakah ada nama atau wajah santri, dan apakah walinya sudah setuju.
 
-## 9. Tahap
+## 10. Tahap
 
 1. Host, layout, dan beranda F dengan isi bawaan, dicoba di subdomain.
 2. Kabar dan kajian: dashboard dan halaman publik.
-3. Isi halaman, galeri, dan donasi.
-4. Pemindahan tulisan lama dan pengalihan alamatnya.
-5. Pindah ke domain asli, gambar pratinjau tautan, dan sitemap. WordPress baru dimatikan setelah semuanya dicek.
+3. Donasi: alur di situs, kabar masuk, dan daftar "Perlu dicek" di dashboard.
+4. Isi halaman, galeri, dan centang izin wali di formulir pendaftaran.
+5. Pemindahan tulisan lama dan pengalihan alamatnya.
+6. Pindah ke domain asli, gambar pratinjau tautan, dan sitemap. WordPress baru dimatikan setelah semuanya dicek.
 
-## 10. Yang dibutuhkan dari pengguna
+Sebelum tahap 4 selesai, isi halaman dan pilihan donasi memakai nilai bawaan yang ditulis di kode, kecuali rekening dan QRIS yang selalu dibaca dari `pengaturan`.
 
-- Persetujuan opsi F, atau bagian mana yang diganti.
-- Data terbaru: jumlah santri dan alumni, nomor izin operasional, nama resmi yang dipakai di situs, nomor kontak, dan rekening.
+## 11. Yang dibutuhkan dari pengguna
+
+- Persetujuan beranda F dan alur donasi, atau bagian mana yang diganti.
+- Daftar ilmu pondok dan ekskul yang benar-benar berjalan.
+- Nomor WhatsApp untuk donasi dan acara, rekening yang dipakai, dan gambar QRIS resmi bila ada.
+- Kata untuk tiap nominal donasi, dan barang yang sedang dibutuhkan.
+- Data terbaru: jumlah santri dan alumni, nomor izin operasional, dan nama resmi yang dipakai di situs.
 - Akses ke pengelola domain dan WordPress.
 - Siapa yang menjadi Humas.
 - Film pembuka (syaratnya di bagian 3).
-- Bila nanti ada foto kegiatan yang menampilkan anak: izin walinya.
+- Izin wali untuk santri yang nama atau fotonya ditampilkan.
 
-## 11. Tidak termasuk
+## 12. Tidak termasuk
 
-Pembayaran donasi online, komentar pengunjung, versi bahasa Inggris, dan perubahan situs Perpus.
+Pembayaran donasi otomatis, komentar pengunjung, versi bahasa Inggris, dan perubahan situs Perpus.
 
-## 12. Kriteria selesai
+## 13. Kriteria selesai
 
-Tes, `tsc`, dan `next build` hijau; aturan host dan RLS diuji; alur tulis → terbit → tampil dicoba di browser dengan Supabase lokal; alamat tulisan lama terbukti dialihkan; beranda dicoba di HP, dengan keyboard saja, dan dalam mode kurangi gerak.
+Tes, `tsc`, dan `next build` hijau; aturan host dan RLS diuji; alur tulis → terbit → tampil dicoba di browser dengan Supabase lokal; satu kabar donasi dicoba dari situs sampai suratnya terbentuk di bagian Donatur; alamat tulisan lama terbukti dialihkan; beranda dicoba di HP, dengan keyboard saja, dan dalam mode kurangi gerak.
