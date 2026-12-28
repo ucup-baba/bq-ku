@@ -12,6 +12,8 @@ export const BERKAS_PENDUKUNG = [
   { kategori: 'KRM_PKH_KKS', label: 'KRM / PKH / KKS', pendek: 'KRM' },
   { kategori: 'SKTM', label: 'SKTM', pendek: 'SKTM' },
   { kategori: 'SERTIFIKAT_PRESTASI', label: 'Sertifikat Prestasi', pendek: 'Sertifikat' },
+  { kategori: 'RAPOR_AKHIR', label: 'Rapor Semester Terakhir', pendek: 'Rapor' },
+  { kategori: 'RAPOR_SEBELUM', label: 'Rapor Semester Sebelumnya', pendek: 'Rapor' },
   { kategori: 'LAINNYA', label: 'Lainnya', pendek: 'Lainnya' },
 ] as const;
 

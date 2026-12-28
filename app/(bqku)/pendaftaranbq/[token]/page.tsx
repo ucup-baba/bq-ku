@@ -2,10 +2,13 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { createAdminSupabase } from '@/lib/supabase/admin';
 import { ambilPengaturan, calonDariToken, type CalonWali } from '@/lib/db/pendaftaran-repo';
+import { ambilWawancaraKeluarga, WawancaraBelumSiapError, type WawancaraKeluarga } from '@/lib/db/wawancara-repo';
 import { susunBerkasCalon } from '@/lib/pendaftaran/berkas';
 import { tahunAjaran, tanggalWib, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { statusBerkas } from '@/lib/santri/ringkasan';
+import { bolehMengisi, labelJadwal } from '@/lib/wawancara/jadwal';
 import { PesanGalat } from '@/components/ui/PesanGalat';
+import { kelasTombolUtama } from '@/components/ui/Tombol';
 import { AksiBukti } from '@/components/pendaftaran/AksiBukti';
 import { BerkasSusulan } from '@/components/pendaftaran/BerkasSusulan';
 import { BingkaiPublik, kelasKertas, Stempel } from '@/components/pendaftaran/Bingkai';
@@ -35,7 +38,22 @@ function TautanTidakBerlaku() {
   );
 }
 
-function Bukti({ c, token, gagal, kontakWa }: { c: CalonWali; token: string; gagal: number; kontakWa: string | null }) {
+/** Jalan ke formulir dan jadwal wawancara. */
+function BagianWawancara({ w, token }: { w: WawancaraKeluarga | null; token: string }) {
+  const lengkap = !!w?.ortuDikirimAt && !!w.anakDikirimAt;
+  return (
+    <section aria-labelledby="judul-wawancara" className="border-y border-bq-garis py-5">
+      <h2 id="judul-wawancara" className="text-lg font-extrabold">Wawancara</h2>
+      {w?.jadwalAt && !w.selesaiAt && <p className="mt-1 font-bold">{labelJadwal(w.jadwalAt)}, {w.tempat}</p>}
+      <p className="mt-1 text-bq-redup">{w?.selesaiAt ? 'Sudah selesai. Panitia akan mengabarkan hasilnya.'
+        : lengkap ? `Formulirnya sudah lengkap.${w?.jadwalAt ? '' : ' Jadwalnya akan dikabarkan panitia lewat WhatsApp.'}`
+          : 'Langkah berikutnya: isi formulir wawancara. Ada bagian orang tua dan bagian calon santri.'}</p>
+      {!w?.selesaiAt && <Link href={`/pendaftaranbq/${token}/wawancara`} className={lengkap ? 'mt-1 inline-flex min-h-11 items-center font-bold text-bq-biru underline' : `${kelasTombolUtama} mt-4`}>{lengkap ? 'Lihat halaman wawancara' : 'Isi formulir wawancara'}</Link>}
+    </section>
+  );
+}
+
+function Bukti({ c, token, gagal, kontakWa, wawancara }: { c: CalonWali; token: string; gagal: number; kontakWa: string | null; wawancara: WawancaraKeluarga | null | undefined }) {
   const cap = CAP[c.statusPendaftaran];
   const s = statusBerkas(c.documents);
   const nomor = c.nomorPendaftaran ?? '';
@@ -71,6 +89,7 @@ function Bukti({ c, token, gagal, kontakWa }: { c: CalonWali; token: string; gag
           {gagal > 0 && c.statusPendaftaran === 'CALON' && !s.lengkap && (
             <PesanGalat pesan={`${gagal} berkas gagal terkirim, tetapi data pendaftaran sudah aman tersimpan. Unggah lagi berkasnya di bawah.`} />
           )}
+          {wawancara !== undefined && <BagianWawancara w={wawancara} token={token} />}
           <section aria-labelledby="judul-berkas">
             <h2 id="judul-berkas" className="text-lg font-extrabold">Berkas</h2>
             <p className="mb-3 text-bq-redup">{s.kurang.length === 0 ? 'Semua berkas yang diperlukan sudah terkirim.' : `${s.ada} dari ${s.total} berkas yang diperlukan sudah terkirim.${c.statusPendaftaran === 'DITOLAK' ? '' : ' Sisanya boleh disusulkan di sini.'}`}</p>
@@ -90,5 +109,9 @@ export default async function HalamanBukti({ params, searchParams }: {
   const admin = createAdminSupabase();
   const [calon, pengaturan] = await Promise.all([calonDariToken(admin, token), ambilPengaturan(admin)]);
   if (!calon) return <TautanTidakBerlaku />;
-  return <Bukti c={calon} token={token} gagal={Number((await searchParams).gagal) || 0} kontakWa={pengaturan.kontakWa} />;
+  // undefined = tidak ditampilkan: sudah diputuskan, atau migrasi wawancara belum dijalankan.
+  const wawancara = bolehMengisi(calon.statusPendaftaran)
+    ? await ambilWawancaraKeluarga(admin, calon.id).catch(e => { if (e instanceof WawancaraBelumSiapError) return undefined; throw e; })
+    : undefined;
+  return <Bukti c={calon} token={token} gagal={Number((await searchParams).gagal) || 0} kontakWa={pengaturan.kontakWa} wawancara={wawancara} />;
 }

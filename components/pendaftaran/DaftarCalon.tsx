@@ -9,6 +9,7 @@ import { InisialUbin } from '@/components/ui/InisialUbin';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { kelasInput } from '@/components/ui/kelas';
 import type { CalonRingkas } from '@/lib/db/pendaftaran-repo';
+import { keadaanWawancara, type RingkasWawancara } from '@/lib/wawancara/jadwal';
 import { LABEL_STATUS, tanggalWib, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 
 const STATUS: StatusPendaftaran[] = ['CALON', 'DITERIMA', 'DITOLAK'];
@@ -19,7 +20,8 @@ const KOSONG: Record<StatusPendaftaran, string> = {
 };
 
 /** Daftar pendaftar per status, terbaru dulu. */
-export function DaftarCalon({ daftar }: { daftar: CalonRingkas[] }) {
+export function DaftarCalon({ daftar, wawancara = [] }: { daftar: CalonRingkas[]; wawancara?: RingkasWawancara[] }) {
+  const perCalon = useMemo(() => new Map(wawancara.map(w => [w.santriId, w])), [wawancara]);
   const [status, setStatus] = useState<StatusPendaftaran>('CALON');
   const [cari, setCari] = useState('');
   const q = useDeferredValue(cari.trim().toLowerCase());
@@ -52,6 +54,7 @@ export function DaftarCalon({ daftar }: { daftar: CalonRingkas[] }) {
                   </span>
                   <span className="min-w-0 text-xs text-bq-redup lg:text-sm lg:text-bq-tinta">
                     <span className="block truncate">{c.jenjang} kelas {c.kelas}<span className="hidden lg:inline">{c.asalSekolahSebelumnya ? `, dari ${c.asalSekolahSebelumnya}` : ''}</span></span>
+                    {status === 'CALON' && <span className={`block truncate lg:text-xs ${perCalon.get(c.id)?.jadwalAt ? 'font-semibold text-bq-tinta' : 'text-bq-redup'}`}>{keadaanWawancara(perCalon.get(c.id))}</span>}
                   </span>
                   <span className="hidden truncate text-sm text-bq-redup lg:block">{tanggalWib(c.tanggalDaftar)}</span>
                 </span>

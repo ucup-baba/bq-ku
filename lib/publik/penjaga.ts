@@ -5,7 +5,7 @@ import { kunciSesi } from '@/lib/bagikan/keamanan';
 /** Penjaga API yang bisa dipanggil tanpa login. */
 
 /** Hash alamat jaringan: cukup untuk membatasi percobaan tanpa menyimpan alamat IP pengirim. */
-export function jejakJaringan(req: { headers: Headers }, untuk: 'daftar' | 'donasi'): string {
+export function jejakJaringan(req: { headers: Headers }, untuk: 'daftar' | 'donasi' | 'wawancara'): string {
   const ip = req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'tanpa-ip';
   return createHmac('sha256', kunciSesi()).update(`${untuk}:${ip}`).digest('hex');
 }
