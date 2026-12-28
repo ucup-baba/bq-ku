@@ -1,13 +1,16 @@
 import type { Situs } from '@/lib/situs/data';
+import type { KabarRingkas } from '@/lib/situs/kabar';
+import type { BarisKajian } from '@/lib/situs/kajian';
 import { pesanAcara } from '@/lib/situs/kontak';
 import { CeritaKata } from './CeritaKata';
 import { GambarSitus } from './GambarSitus';
 import { BisaJadi } from './Huruf';
+import { KabarBeranda } from './KabarBeranda';
 import { Motto } from './Motto';
 import { TautanSitus } from './NavSitus';
 import { BingkaiBeranda, Pembuka } from './Pembuka';
 
-export function Beranda({ situs }: { situs: Situs }) {
+export function Beranda({ situs, kabar = [], kajian = [] }: { situs: Situs; kabar?: KabarRingkas[]; kajian?: BarisKajian[] }) {
   const { isi, daftar } = situs, { pesan, sekilas, kontak } = isi;
   const pintu = [
     { judul: 'yang nyantri di sini', isi: 'Formulirnya diisi dari HP. Berkas yang belum siap boleh menyusul.', ajak: daftar.teks, ke: daftar.ke },
@@ -43,6 +46,8 @@ export function Beranda({ situs }: { situs: Situs }) {
       </section>
 
       <Motto motto={isi.motto} />
+
+      <KabarBeranda kabar={kabar} kajian={kajian} isi={isi.kajian} cadangan={isi.film.luas?.foto ?? null} />
 
       <section className="s-tutup s-gelap" aria-labelledby="judul-tutup">
         <h2 className="s-tebal s-kt" id="judul-tutup" aria-label="Bisa jadi kamu."><span aria-hidden="true"><BisaJadi /> kamu.</span></h2>

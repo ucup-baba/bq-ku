@@ -9,13 +9,14 @@ const hrefSlot = (s: SlotHp[]) => s.flatMap(x => (x.jenis === 'tautan' ? [x.item
 
 describe('susunMenu', () => {
   it('superadmin melihat semua bagian dalam satu menu', () => {
-    expect(kelompok('SUPERADMIN')).toEqual(['utama', 'santri', 'donatur', 'perpus', 'lembaga', 'pengaturan']);
+    expect(kelompok('SUPERADMIN')).toEqual(['utama', 'santri', 'donatur', 'perpus', 'lembaga', 'situs', 'pengaturan']);
   });
   it('tiap peran hanya melihat bagiannya', () => {
     expect(kelompok('ADMIN_SANTRI')).toEqual(['utama', 'santri']);
     expect(kelompok('ADMIN_DONATUR')).toEqual(['utama', 'donatur']);
     expect(kelompok('PUSTAKAWAN')).toEqual(['utama', 'perpus']);
     expect(kelompok('PENGURUS')).toEqual(['utama', 'lembaga']);
+    expect(kelompok('HUMAS')).toEqual(['utama', 'situs']);
     expect(kelompok()).toEqual(['utama']);
   });
   it('viewer hanya membaca data santri: tanpa Pendaftaran dan Surat', () => {
@@ -70,7 +71,8 @@ describe('slotHp', () => {
 
 describe('aksiCepat', () => {
   it('mengikuti hak membuat data', () => {
-    expect(aksiCepat(['SUPERADMIN']).map(a => a.href)).toEqual(['/tambah', '/donatur/surat/baru']);
+    expect(aksiCepat(['SUPERADMIN']).map(a => a.href)).toEqual(['/tambah', '/donatur/surat/baru', '/situs/kabar/baru']);
+    expect(aksiCepat(['HUMAS']).map(a => a.href)).toEqual(['/situs/kabar/baru']);
     expect(aksiCepat(['VIEWER'])).toEqual([]);
     expect(aksiCepat(['PENGURUS'])).toEqual([]);
   });
@@ -87,10 +89,16 @@ describe('itemAktif & kelompokDari', () => {
     expect(itemAktif('/donatur/surat/baru', '/donatur/surat')).toBe(false);
     expect(itemAktif('/donatur/surat/123', '/donatur/surat')).toBe(true);
   });
+  it('Kabar tidak aktif di halaman tulis kabar baru, tetapi aktif saat mengubahnya', () => {
+    expect(itemAktif('/situs/kabar/baru', '/situs/kabar')).toBe(false);
+    expect(itemAktif('/situs/kabar/123', '/situs/kabar')).toBe(true);
+    expect(itemAktif('/situs/kabar', '/situs')).toBe(false);
+  });
   it('kelompok halaman', () => {
     expect(kelompokDari('/')).toBe('utama');
     expect(kelompokDari('/pendaftaran/abc')).toBe('santri');
     expect(kelompokDari('/perpus/buku')).toBe('perpus');
+    expect(kelompokDari('/situs/kabar/baru')).toBe('situs');
     expect(kelompokDari('/pengguna')).toBe('pengaturan');
   });
 });
@@ -114,7 +122,7 @@ describe('samakanPath & jumlahTugas', () => {
 
 describe('sembunyikanNavHp', () => {
   it('hanya di layar satu tugas', () => {
-    for (const p of ['/donatur/surat/baru', '/tambah', '/santri/abc/edit', '/donatur/surat/abc/edit']) expect(sembunyikanNavHp(p)).toBe(true);
-    for (const p of ['/', '/donatur/surat', '/santri/abc', '/pendaftaran']) expect(sembunyikanNavHp(p)).toBe(false);
+    for (const p of ['/donatur/surat/baru', '/tambah', '/santri/abc/edit', '/donatur/surat/abc/edit', '/situs/kabar/baru', '/situs/kabar/abc']) expect(sembunyikanNavHp(p)).toBe(true);
+    for (const p of ['/', '/donatur/surat', '/santri/abc', '/pendaftaran', '/situs', '/situs/kabar']) expect(sembunyikanNavHp(p)).toBe(false);
   });
 });

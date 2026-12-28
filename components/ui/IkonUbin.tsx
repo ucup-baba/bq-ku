@@ -2,7 +2,7 @@ import type { Icon } from '@phosphor-icons/react';
 import { twMerge } from 'tailwind-merge';
 import { DoodleCoretan, DoodleLingkaran, DoodleSparkle } from './DoodleStickers';
 
-export type WarnaUbin = 'hijau' | 'biru' | 'jingga' | 'ungu' | 'abu';
+export type WarnaUbin = 'hijau' | 'biru' | 'jingga' | 'ungu' | 'merah' | 'abu';
 export type JenisDoodle = 'coretan' | 'bintang' | 'lingkaran';
 
 /** Ubin warna lembut + bayangan offset sewarna (gaya "clay"). */
@@ -11,6 +11,7 @@ export const KELAS_UBIN: Record<WarnaUbin, { ubin: string; ikon: string; bayanga
   biru: { ubin: 'bg-sky-100 dark:bg-sky-900/50', ikon: 'text-bq-biru', bayangan: 'shadow-[3px_4px_0_rgb(11_95_165/0.25)]', doodle: 'text-sky-500' },
   jingga: { ubin: 'bg-orange-100 dark:bg-orange-900/40', ikon: 'text-bq-jingga', bayangan: 'shadow-[3px_4px_0_rgb(234_88_12/0.25)]', doodle: 'text-orange-400' },
   ungu: { ubin: 'bg-violet-100 dark:bg-violet-900/40', ikon: 'text-violet-600 dark:text-violet-300', bayangan: 'shadow-[3px_4px_0_rgb(124_58_237/0.25)]', doodle: 'text-violet-400' },
+  merah: { ubin: 'bg-pink-100 dark:bg-pink-900/40', ikon: 'text-pink-700 dark:text-pink-300', bayangan: 'shadow-[3px_4px_0_rgb(190_24_93/0.22)]', doodle: 'text-pink-400' },
   abu: { ubin: 'bg-slate-100 dark:bg-slate-800', ikon: 'text-slate-600 dark:text-slate-300', bayangan: 'shadow-[3px_4px_0_rgb(100_116_139/0.2)]', doodle: 'text-slate-400' },
 };
 

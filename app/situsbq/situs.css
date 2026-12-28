@@ -70,12 +70,6 @@ html:has(dialog[open]) { overflow: hidden; }
 .s-menu nav a:hover { color: var(--limau); }
 @keyframes s-muncul { from { opacity: 0; } }
 
-/* Halaman selain beranda */
-.s-kepala { padding: .9rem var(--tepi) clamp(2.4rem, 5vw, 4.5rem); }
-.s-kepala h1 { margin-top: clamp(3rem, 7vw, 6.5rem); font-size: clamp(3.4rem, 9vw, 8.2rem); text-wrap: balance; }
-.s-pengantar { max-width: 40rem; margin-top: clamp(1.4rem, 2.6vw, 2.4rem); font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.4; }
-.s-deret { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: 1.6rem !important; }
-
 /* Pembuka beranda. data-mode = gerak|diam, data-ad = nomor potongan yang tampil atau "usai" (lihat Pembuka.tsx) */
 .s-beranda { --besar: min(22.2vw, calc(var(--vh) * .345)); }
 .s-panggung { position: relative; }
@@ -211,7 +205,9 @@ html:has(dialog[open]) { overflow: hidden; }
 [data-mode='diam'] .s-jalan { font-size: 11.4vw !important; }
 
 /* Tiga pintu dan kaki situs */
-.s-tutup { background: var(--tinta); color: #fff; padding: clamp(5rem, 10vw, 9.5rem) var(--tepi) clamp(2.4rem, 4vw, 3.6rem); overflow: hidden; }
+.s-tutup { background: var(--tinta); color: #fff; padding: clamp(5rem, 10vw, 9.5rem) var(--tepi) clamp(2.4rem, 4vw, 3.6rem); overflow: hidden; position: relative; }
+/* Garis pemisah hanya di beranda, karena di sana kaki situs menyambung bagian yang sama gelapnya. */
+.s-tutup::after { content: ''; position: absolute; inset: auto var(--tepi) 0; height: 3px; background: #fff; }
 .s-pintu { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: clamp(2rem, 4.4vw, 4rem) !important; }
 .s-pintu a { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem; aspect-ratio: 1; border-radius: 50%; padding: 0 13%; text-align: center; text-decoration: none; line-height: 1.35; text-wrap: balance; transition: transform .5s cubic-bezier(.3, 1.35, .5, 1); }
 .s-pintu a:hover { transform: scale(1.05); }
@@ -221,8 +217,8 @@ html:has(dialog[open]) { overflow: hidden; }
 .s-pintu b { font-size: clamp(2.2rem, 3.9vw, 3.7rem); line-height: .95; }
 .s-ajak { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .s-pintu a:hover .s-ajak { text-decoration-thickness: 3px; }
-.s-kaki { background: var(--tinta); color: #fff; padding: 0 var(--tepi) clamp(2.4rem, 4vw, 3.6rem); }
-.s-kaki-isi { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.6rem 1.5rem; padding-top: 2.4rem; border-top: 3px solid #fff; }
+.s-kaki { background: var(--tinta); color: #fff; padding: clamp(2.4rem, 4vw, 3.6rem) var(--tepi); }
+.s-kaki-isi { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2.6rem 1.5rem; }
 .s-kaki-isi > :nth-child(1) { grid-column: 1 / span 5; }
 .s-kaki-isi > :nth-child(2) { grid-column: 6 / span 2; }
 .s-kaki-isi > :nth-child(3) { grid-column: 8 / span 5; }

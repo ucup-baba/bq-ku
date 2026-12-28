@@ -1,10 +1,6 @@
 import type { Metadata, Viewport } from 'next';
-import { Gabarito } from 'next/font/google';
-import './situs.css';
+import { KerangkaSitus } from '@/components/situs-publik/KerangkaSitus';
 import { alamatSitus } from '@/lib/situs/domain';
-
-// latin-ext ikut dimuat di awal karena huruf ȷ (j tanpa titik) di judul ada di sana.
-const gabarito = Gabarito({ variable: '--font-gabarito', subsets: ['latin', 'latin-ext'] });
 
 export const viewport: Viewport = { themeColor: '#ffffff', viewportFit: 'cover' };
 
@@ -20,11 +16,9 @@ export function generateMetadata(): Metadata {
 
 export default function LayoutSitus({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id">
-      <body className={`${gabarito.variable} situs`}>
-        <a className="s-loncat" href="#isi">Langsung ke isi</a>
-        {children}
-      </body>
-    </html>
+    <KerangkaSitus>
+      <a className="s-loncat" href="#isi">Langsung ke isi</a>
+      {children}
+    </KerangkaSitus>
   );
 }
