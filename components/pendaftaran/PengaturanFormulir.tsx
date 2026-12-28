@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowSquareOut, Check, Copy, GearSix } from '@phosphor-icons/react';
+import { ArrowSquareOut, Check, Copy, GearSix, Printer } from '@phosphor-icons/react';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { LembarBawah } from '@/components/ui/LembarBawah';
 import { PesanGalat } from '@/components/ui/PesanGalat';
@@ -67,7 +68,7 @@ export function PengaturanFormulir({ awal }: { awal: PengaturanPendaftaran }) {
           ) : <TombolUtama onClick={bukaDialog}>Buka pendaftaran</TombolUtama>}
           <a href="/pendaftaranbq" target="_blank" rel="noopener"
             className={kelasTombol}><ArrowSquareOut size={18} aria-hidden="true" /> Lihat formulir</a>
-
+          <Link href="/pendaftaran/cetak" className={kelasTombol}><Printer size={18} aria-hidden="true" /> Cetak formulir</Link>
         </div>
       </div>
       {galat && !dialog && <PesanGalat pesan={galat} className="mt-3" />}

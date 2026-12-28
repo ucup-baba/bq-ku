@@ -7,7 +7,7 @@ import { ChipPilihan } from '@/components/ui/ChipPilihan';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { kirimApi, pesanGalat } from '@/components/pendaftaran/kirim';
 import { PEGANGAN, type Catatan, type IsiCatatan, type IsiNilai, type KunciNilai, type Nilai, type StatusCatatan } from '@/lib/wawancara/nilai';
-import { berlaku, PERTANYAAN, tampilJawaban, terjawab, type Bagian, type Jawaban, type Konteks, type Pertanyaan, type Topik } from '@/lib/wawancara/pertanyaan';
+import { berlaku, PERTANYAAN, tampilJawaban, terjawab, type Bagian, type Jawaban, type Konteks, type Pertanyaan, type Topik, labelUmum } from '@/lib/wawancara/pertanyaan';
 import { bacaTatib, bandingkanTatib, kunciButir, KUNCI_TANYA_TATIB, KUNCI_TATIB, NAMA_KELOMPOK, type BandingTatib, type Kelompok, type PilihanTatib, type Tatib } from '@/lib/wawancara/tatib';
 import { IsiButir } from './BacaTatib';
 import { HasilWawancara } from './HasilWawancara';
@@ -17,8 +17,6 @@ import { useCatat } from './useCatat';
 type Tab = Topik | 'hasil';
 type Saring = 'semua' | Bagian;
 const JEDA_KETIK = 700;
-/** Label yang hanya menyuruh memilih; tidak berguna di samping jawabannya. */
-const LABEL_UMUM = /^(Pilih (salah satu|semua|yang)|Boleh lebih)/;
 const TAB: { value: Tab; label: string }[] = [{ value: 'akademik', label: 'Akademik' }, { value: 'ekonomi', label: 'Ekonomi' }, { value: 'tatib', label: 'Tata tertib' }, { value: 'hasil', label: 'Hasil' }];
 const LABEL_TATIB: Record<StatusCatatan, string> = { COCOK: 'Sudah setuju', BERUBAH: 'Masih keberatan' };
 const NAMA_PILIHAN: Record<PilihanTatib, string> = { SETUJU: 'Paham dan setuju', TANYA: 'Mau tanya dulu' };
@@ -85,7 +83,7 @@ export function RuangWawancara({ d }: { d: DataRuang }) {
 
   const kartu = (p: Pertanyaan) => {
     const j = p.oleh === 'ortu' ? jawabanOrtu : jawabanAnak;
-    const terisi = p.kolom.filter(k => terjawab(j[k.kunci])).map(k => ({ label: p.kolom.length > 1 ? (LABEL_UMUM.test(k.label) ? '' : k.label) : '', nilai: tampilJawaban(k, j[k.kunci]) }));
+    const terisi = p.kolom.filter(k => terjawab(j[k.kunci])).map(k => ({ label: p.kolom.length > 1 ? (labelUmum(k.label) ? '' : k.label) : '', nilai: tampilJawaban(k, j[k.kunci]) }));
     const daftar = p.dariDaftar?.(d.konteks);
     return (
       <KartuTanya key={p.id} siapa={p.oleh === 'ortu' ? 'Orang tua' : d.panggilan} tanya={p.tanya} jawaban={terisi} gali={p.gali} contoh={p.contoh} langsung={p.langsung}

@@ -15,6 +15,7 @@ Next.js 16 + Supabase (Auth, Postgres, Storage). Node 22.
 
 ## Pendaftaran santri baru
 - Formulir publik ada di `/pendaftaranbq`. Bawaannya tertutup; buka dari menu **Santri → Pendaftaran** (Superadmin atau Admin Santri), sekaligus mengisi tahun masuk dan nomor WhatsApp panitia.
+- Untuk keluarga yang tidak bisa online, cetak formulir kertas A4 dari **Pendaftaran → Cetak formulir**. Petugas menyalin pendaftarannya lewat **Lihat formulir**, lalu jawaban wawancaranya lewat **Bantu isikan** di halaman calon. Isi kertas memakai sumber yang sama dengan formulir online (`lib/pendaftaran/pilihan.ts`, `lib/wawancara/pertanyaan.ts`).
 - Pendaftar disimpan di tabel `santri` bertanda `statusPendaftaran = 'CALON'` dan baru masuk Direktori setelah diterima. Santri yang ditambahkan panitia langsung bertanda `DITERIMA`.
 - Wali mendapat tautan tanda bukti (60 hari) untuk melihat status dan menyusulkan berkas.
 - Uji aturan aksesnya: jalankan `supabase/tests/pendaftaran.sql` di SQL Editor; semua perubahannya dibatalkan otomatis.

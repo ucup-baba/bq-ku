@@ -227,6 +227,15 @@ export const berlaku = (p: Pertanyaan, k: Konteks, j: Jawaban): boolean => p.sya
 export const kolomTampil = (p: Pertanyaan, j: Jawaban): Kolom[] => p.kolom.filter(k => k.bila?.(j) ?? true);
 export const terjawab = (v: NilaiJawaban | undefined): boolean => v !== undefined && v !== '' && !(Array.isArray(v) && v.length === 0);
 
+/** Jawaban yang memunculkan sebuah kolom susulan, untuk formulir kertas yang tidak bisa menyembunyikannya. */
+export function pemicuKolom(p: Pertanyaan, k: Kolom): string[] {
+  if (!k.bila) return [];
+  return p.kolom.flatMap(asal => (asal.opsi ?? [])
+    .filter(o => k.bila!({ [asal.kunci]: asal.jenis === 'banyak' ? [o.nilai] : o.nilai })).map(o => o.label));
+}
+/** Label kolom yang hanya menyuruh memilih; tidak menambah arti pada pertanyaannya. */
+export const labelUmum = (label: string): boolean => /^(Pilih (salah satu|semua|yang)|Boleh lebih)/.test(label);
+
 const rupiah = new Intl.NumberFormat('id-ID');
 /** Jawaban dalam kata-kata, untuk layar petugas. */
 export function tampilJawaban(k: Kolom, v: NilaiJawaban | undefined): string {

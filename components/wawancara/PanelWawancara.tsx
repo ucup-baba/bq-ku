@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { CalendarBlank, Check, CheckCircle, Copy, WhatsappLogo } from '@phosphor-icons/react';
+import { CalendarBlank, Check, CheckCircle, Copy, PencilSimpleLine, WhatsappLogo } from '@phosphor-icons/react';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { kelasField } from '@/components/ui/kelas';
 import { LembarBawah } from '@/components/ui/LembarBawah';
@@ -15,7 +15,7 @@ import { labelJadwal, pecahJadwal, type RingkasWawancara } from '@/lib/wawancara
 import { labelNilai, PENILAIAN, type Nilai } from '@/lib/wawancara/nilai';
 
 export type RingkasPanel = RingkasWawancara & { tempat: string | null; nilai: Nilai; adaCatatan: boolean };
-type Dialog = 'jadwal' | 'pesan' | null;
+type Dialog = 'jadwal' | 'pesan' | 'bantu' | null;
 /** Tempat wawancara biasanya sama untuk semua calon, jadi diingat di perangkat ini. */
 const KUNCI_TEMPAT = 'bq_tempat_wawancara';
 const rupiah = (n: number) => `Rp${new Intl.NumberFormat('id-ID').format(n)}`;
@@ -49,6 +49,7 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
   const [galat, setGalat] = useState<string | null>(null);
   const [sibuk, setSibuk] = useState(false);
   const [pesan, setPesan] = useState<{ url: string; teks: string } | null>(null);
+  const [tautan, setTautan] = useState<string | null>(null);
   const [tersalin, setTersalin] = useState(false);
   const lengkap = !!w?.ortuDikirimAt && !!w.anakDikirimAt;
 
@@ -67,6 +68,14 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
       setPesan({ url, teks: susun(url) });
     } catch (e) { setGalat(pesanGalat(e)); }
   };
+  /** Untuk keluarga yang mengisi di kertas, lewat telepon, atau datang langsung. */
+  const bantuIsi = async () => {
+    setTautan(null); setGalat(null); setDialog('bantu');
+    try {
+      const { token } = await kirimApi<{ token: string }>(`/api/pendaftaran/${santriId}/tautan`, 'POST');
+      setTautan(`/pendaftaranbq/${token}/wawancara`);
+    } catch (e) { setGalat(pesanGalat(e)); }
+  };
   const simpanJadwal = async () => {
     if (sibuk) return;
     setSibuk(true); setGalat(null); setFields({});
@@ -80,7 +89,12 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
       setGalat(pesanGalat(e));
     } finally { setSibuk(false); }
   };
-  const tutup = () => { if (!sibuk) { setDialog(null); setGalat(null); } };
+  const tutup = () => {
+    if (sibuk) return;
+    // Formulirnya diisi di tab lain, jadi keadaannya dimuat ulang saat kembali ke sini.
+    if (dialog === 'bantu') router.refresh();
+    setDialog(null); setGalat(null);
+  };
   const kolom = (n: 'tanggal' | 'jam' | 'tempat', label: string, rest: React.InputHTMLAttributes<HTMLInputElement>) => (
     <div className={n === 'tempat' ? 'col-span-2' : 'min-w-0'}>
       <label htmlFor={`jadwal-${n}`} className="text-sm font-bold">{label}</label>
@@ -111,6 +125,7 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
           <>
             <TombolLembut ikon={CalendarBlank} onClick={() => { setGalat(null); setFields({}); setDialog('jadwal'); }}>{w?.jadwalAt ? 'Ubah atau kirim jadwal' : 'Atur jadwal'}</TombolLembut>
             {!lengkap && <TombolLembut ikon={WhatsappLogo} onClick={() => siapkanPesan(url => pesanFormulirWawancara({ nama, nomor, url }))}>Minta isi formulir</TombolLembut>}
+            {!lengkap && <TombolLembut ikon={PencilSimpleLine} onClick={bantuIsi}>Bantu isikan</TombolLembut>}
           </>
         )}
       </div>
@@ -124,6 +139,19 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
           {galat && <div className="col-span-2"><PesanGalat pesan={galat} /></div>}
           <TombolUtama type="submit" aria-disabled={sibuk} className="col-span-2">{sibuk ? 'Menyimpan…' : 'Simpan jadwal'}</TombolUtama>
         </form>
+      </LembarBawah>
+
+      <LembarBawah buka={dialog === 'bantu'} onTutup={tutup} judul="Bantu isikan formulir">
+        <div className="space-y-4">
+          <p className="text-sm text-bq-redup">Untuk keluarga yang mengisi di kertas, menelepon, atau datang langsung. Kalau ada jawaban yang masih kosong, tidak usah dipaksakan. Tanyakan dan catat langsung saat wawancara.</p>
+          {galat ? <PesanGalat pesan={galat} /> : !tautan ? <p role="status" className="text-sm text-bq-redup">Menyiapkan formulir…</p> : (
+            <div className="grid gap-2">
+              {([['ortu', 'Bagian orang tua', w?.ortuDikirimAt], ['anak', 'Bagian calon santri', w?.anakDikirimAt]] as const).filter(([, , sudah]) => !sudah).map(([bagian, label]) => (
+                <a key={bagian} href={`${tautan}/${bagian}`} target="_blank" rel="noopener" className={kelasTombolLembut}>{label}</a>
+              ))}
+            </div>
+          )}
+        </div>
       </LembarBawah>
 
       <LembarBawah buka={dialog === 'pesan'} onTutup={tutup} judul="Pesan untuk wali">
