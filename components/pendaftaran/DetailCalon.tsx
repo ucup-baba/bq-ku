@@ -6,6 +6,7 @@ import type { Santri } from '@/lib/db/santri-repo';
 import { tahunAjaran, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { calculateAge, formatDateIndonesian, formatNikDisplay } from '@/lib/utils/formatters';
 import { nomorWali } from '@/lib/santri/pengingat';
+import { IzinPublikasi } from '@/components/santri/IzinPublikasi';
 import { HapusCalon } from './HapusCalon';
 import { LencanaStatus } from './LencanaStatus';
 import { PanelKeputusan } from './PanelKeputusan';
@@ -61,6 +62,7 @@ export function DetailCalon({ santri, bolehHapus }: { santri: Santri; bolehHapus
             ['Tujuan', `${santri.jenjang} kelas ${santri.kelas}`], ['Tahun ajaran', santri.tahunMasuk ? tahunAjaran(santri.tahunMasuk) : null],
             ['Sekolah asal', santri.asalSekolahSebelumnya], ['Sekolah tujuan', santri.sekolahSekarang], ['Hafalan', santri.riwayatTahfidz],
           ]} />
+          <IzinPublikasi santri={santri} />
           {bolehHapus && santri.statusPendaftaran !== 'DITERIMA' && <HapusCalon id={santri.id} nama={santri.namaLengkap} nomor={santri.nomorPendaftaran ?? ''} />}
         </div>
       </div>

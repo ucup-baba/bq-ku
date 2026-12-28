@@ -6,7 +6,7 @@ Next.js 16 + Supabase (Auth, Postgres, Storage). Node 22.
 1. `cp .env.example .env.local` lalu isi nilai Supabase & `NEXT_PUBLIC_APP_URL`.
 2. Jalankan `supabase/migrations/0001_init.sql` di **Supabase Dashboard → SQL Editor** (atau `supabase db push`). Migrasi ini mereset seluruh data tabel.
    Berkas lama di bucket dikosongkan terpisah: `npm run empty-bucket` (Node 22).
-3. Jalankan juga migrasi berikutnya di `supabase/migrations/` satu per satu sesuai nomor (`0002` sampai `0020`). `0020_pendaftaran.sql` aman dijalankan ulang.
+3. Jalankan juga migrasi berikutnya di `supabase/migrations/` satu per satu sesuai nomor (`0002` sampai `0023`). `0020` sampai `0023` aman dijalankan ulang.
 4. Masuk hanya via **Google**: Google Cloud Console → OAuth Client ID (Web) dengan redirect `https://<project-ref>.supabase.co/auth/v1/callback`; lalu Supabase → Authentication → Providers → Google (isi Client ID/Secret). Di **Authentication → URL Configuration**: Site URL = `NEXT_PUBLIC_APP_URL`; tambahkan `…/auth/callback` ke Redirect URLs.
 5. Daftarkan email Google superadmin pertama:
    `npm run seed:admin -- --email nama@gmail.com --nama "Nama"`

@@ -61,6 +61,11 @@ describe('POST /api/pendaftaranbq', () => {
     expect(db.disimpan[0].tahun).toBe(2027);
     expect(db.disimpan[0]).not.toHaveProperty('statusPendaftaran');
   });
+  it('izin website terpisah, dan tidak dicentang berarti tidak', async () => {
+    await POST(req(isian));
+    await POST(req({ ...isian, izinFoto: true }));
+    expect(db.disimpan.map(d => [d.izinNama, d.izinFoto])).toEqual([[false, false], [false, true]]);
+  });
   it.each([
     ['ditutup', () => { db.buka = false; }, isian, 403],
     ['terlalu sering', () => { db.boleh = false; }, isian, 429],

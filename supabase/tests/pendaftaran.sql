@@ -49,10 +49,15 @@ select pg_temp.pastikan(exists (select 1 from storage.objects where name = 'pend
 select pg_temp.pastikan((select count(*) from public.pengaturan) = 1, 'Admin Santri hanya membaca pengaturan pendaftaran');
 update public.pengaturan set nilai = '{"buka": true}' where kunci = 'pendaftaran';
 select pg_temp.pastikan((select nilai->>'buka' = 'true' from public.pengaturan where kunci = 'pendaftaran'), 'Admin Santri membuka pendaftaran');
+select pg_temp.pastikan((select not "izinNama" and not "izinFoto" from public.santri where id = 'uji-calon'), 'Izin website bawaannya tidak');
+update public.santri set "izinNama" = true where id = 'uji-calon';
+select pg_temp.pastikan((select "izinNama" from public.santri where id = 'uji-calon'), 'Admin Santri mencatat izin website');
 update public.santri set "statusPendaftaran" = 'DITERIMA' where id = 'uji-calon';
 
 select pg_temp.sebagai('00000000-0000-4000-8000-0000000000a2'); -- Viewer, setelah diterima
 select pg_temp.pastikan(exists (select 1 from public.santri where id = 'uji-calon'), 'Viewer melihat calon yang sudah diterima');
+update public.santri set "izinFoto" = true where id = 'uji-calon';
+select pg_temp.pastikan((select not "izinFoto" from public.santri where id = 'uji-calon'), 'Viewer tidak bisa mengubah izin website');
 
 -- Tautan & pembatas hanya untuk server: pengguna yang login pun tidak boleh membacanya.
 do $$ begin perform 1 from public.pendaftaran_tautan; raise exception 'GAGAL: tautan terbaca pengguna login';

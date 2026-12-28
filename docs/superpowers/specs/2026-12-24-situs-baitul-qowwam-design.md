@@ -1,7 +1,7 @@
 # Spesifikasi Desain — Situs Publik Baitul Qowwam
 
-**Tanggal:** 24 Desember 2026, diperbarui 26 Desember 2026
-**Status:** Beranda F sudah diperbaiki dari masukan pengguna. Alur donasi diusulkan. Menunggu persetujuan, belum ada kode aplikasi.
+**Tanggal:** 24 Desember 2026, diperbarui 28 Desember 2026
+**Status:** Disetujui. Tahap 1 sampai 4 sudah dibangun; tahap 5 dan 6 belum. Migrasi 0021, 0022, dan 0023 dijalankan manual oleh pengguna.
 **Kanvas:** https://claude.ai/artifact/48rwXKjM8JLYEZFJpPbAWe (hanya bisa dibuka pemiliknya). Cuplikan: `mockups/2026-12-24-situs/`.
 
 ## 1. Latar
@@ -202,7 +202,7 @@ Tulis → simpan draf → pratinjau → terbitkan → bisa ditarik kembali. Kaba
 5. Pemindahan tulisan lama dan pengalihan alamatnya.
 6. Pindah ke domain asli, gambar pratinjau tautan, dan sitemap. WordPress baru dimatikan setelah semuanya dicek.
 
-Sebelum tahap 4 selesai, isi halaman dan pilihan donasi memakai nilai bawaan yang ditulis di kode, kecuali rekening dan QRIS yang selalu dibaca dari `pengaturan`.
+Bagian yang belum pernah disimpan dari dashboard memakai nilai bawaan yang ditulis di kode, kecuali rekening dan QRIS yang selalu dibaca dari `pengaturan`.
 
 ## 11. Yang dibutuhkan dari pengguna
 

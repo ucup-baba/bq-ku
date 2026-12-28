@@ -19,6 +19,10 @@ describe('susunMenu', () => {
     expect(kelompok('HUMAS')).toEqual(['utama', 'situs']);
     expect(kelompok()).toEqual(['utama']);
   });
+  it('Humas: kabar, galeri, dan isi halaman', () => {
+    expect(href('situs', 'HUMAS')).toEqual(['/situs/kabar', '/situs/galeri', '/situs/isi']);
+    expect(hrefSlot(slotHp(['HUMAS']))).toEqual(['/', '/situs/kabar', '/situs/galeri']);
+  });
   it('viewer hanya membaca data santri: tanpa Pendaftaran dan Surat', () => {
     expect(href('santri', 'VIEWER')).toEqual(['/santri']);
     expect(href('santri', 'ADMIN_SANTRI')).toEqual(['/santri', '/pendaftaran', '/surat']);
@@ -122,7 +126,7 @@ describe('samakanPath & jumlahTugas', () => {
 
 describe('sembunyikanNavHp', () => {
   it('hanya di layar satu tugas', () => {
-    for (const p of ['/donatur/surat/baru', '/tambah', '/santri/abc/edit', '/donatur/surat/abc/edit', '/situs/kabar/baru', '/situs/kabar/abc']) expect(sembunyikanNavHp(p)).toBe(true);
-    for (const p of ['/', '/donatur/surat', '/santri/abc', '/pendaftaran', '/situs', '/situs/kabar']) expect(sembunyikanNavHp(p)).toBe(false);
+    for (const p of ['/donatur/surat/baru', '/tambah', '/santri/abc/edit', '/donatur/surat/abc/edit', '/situs/kabar/baru', '/situs/kabar/abc', '/situs/isi/pembuka']) expect(sembunyikanNavHp(p)).toBe(true);
+    for (const p of ['/', '/donatur/surat', '/santri/abc', '/pendaftaran', '/situs', '/situs/kabar', '/situs/isi', '/situs/galeri']) expect(sembunyikanNavHp(p)).toBe(false);
   });
 });

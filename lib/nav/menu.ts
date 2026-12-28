@@ -3,7 +3,7 @@ import { roomOfPath, roomsFor, ROOM_HOME, ROOM_LABEL, type Room } from '@/lib/au
 import type { Notifikasi } from '@/lib/notifikasi/jenis';
 
 export type KunciIkon = 'beranda' | 'ringkasan' | 'donatur' | 'surat' | 'direktori' | 'pendaftaran' | 'pengguna' | 'ai' | 'tambah'
-  | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek' | 'kabar' | 'masuk';
+  | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek' | 'kabar' | 'masuk' | 'galeri' | 'isi';
 export type ItemMenu = {
   href: string; label: string; ikon: KunciIkon;
   /** Nama pendek di bar bawah HP (maks. ±9 huruf). */
@@ -44,6 +44,8 @@ const KEUANGAN: ItemMenu = { href: '/lembaga/keuangan', label: 'Keuangan', ikon:
 
 const RINGKASAN_SITUS: ItemMenu = { href: '/situs', label: 'Ringkasan website', ikon: 'ringkasan' };
 const KABAR: ItemMenu = { href: '/situs/kabar', label: 'Kabar', ikon: 'kabar' };
+const GALERI: ItemMenu = { href: '/situs/galeri', label: 'Galeri', ikon: 'galeri' };
+const ISI_SITUS: ItemMenu = { href: '/situs/isi', label: 'Isi halaman', ikon: 'isi' };
 
 const PENGGUNA: ItemMenu = { href: '/pengguna', label: 'Pengguna & peran', ikon: 'pengguna' };
 const AI: ItemMenu = { href: '/ai', label: 'AI & OCR', ikon: 'ai' };
@@ -80,7 +82,7 @@ export function susunMenu(roles: UserRole[]): KelompokMenu[] {
     perpus: [...jika(banyak, RINGKASAN_PERPUS), PINJAMAN, BUKU, ANGGOTA, PENULIS, DONASI_PERPUS, AUDIT, CEK, ...jika(canManageUsers(roles), CATATAN)],
     lembaga: [...jika(banyak, RINGKASAN_LEMBAGA), ...jika(!punya('santri'), SANTRI_LEMBAGA),
       ...jika(!punya('donatur'), DONATUR_LEMBAGA, SURAT_LEMBAGA), BERKAS_LEMBAGA, KEUANGAN],
-    situs: [...jika(banyak, RINGKASAN_SITUS), KABAR],
+    situs: [...jika(banyak, RINGKASAN_SITUS), KABAR, GALERI, ISI_SITUS],
   };
   const urutan: Room[] = ['santri', 'donatur', 'perpus', 'lembaga', 'situs'];
   return [
@@ -117,7 +119,7 @@ export function slotHp(roles: UserRole[]): SlotHp[] {
     donatur: [DAFTAR_DONATUR, SURAT_DONATUR],
     perpus: [PINJAMAN, ANGGOTA],
     lembaga: [...(rooms.includes('santri') ? [] : [SANTRI_LEMBAGA]), ...(rooms.includes('donatur') ? [] : [DONATUR_LEMBAGA])],
-    situs: [KABAR],
+    situs: [KABAR, GALERI],
   };
   const urutan = (['santri', 'donatur', 'perpus', 'lembaga', 'situs'] as Room[]).filter(r => rooms.includes(r) && pintas[r].length > 0);
   const [a, b] = urutan.length > 1 ? [pintas[urutan[0]][0], pintas[urutan[1]][0]] : (pintas[urutan[0]] ?? []);
@@ -154,6 +156,6 @@ export function jumlahTugas(href: string, daftar: Notifikasi[] | null, roles: Us
 /** Layar satu tugas (Buat Surat, wizard santri, tulis kabar) punya tombol aksi menempel di bawah sendiri. */
 export function sembunyikanNavHp(pathname: string): boolean {
   return pathname === '/donatur/surat/baru' || pathname === '/tambah'
-    || /^\/situs\/kabar\/[^/]+$/.test(pathname)
+    || /^\/situs\/(kabar|isi)\/[^/]+$/.test(pathname)
     || /^\/santri\/[^/]+\/edit$/.test(pathname) || /^\/donatur\/surat\/[^/]+\/edit$/.test(pathname);
 }

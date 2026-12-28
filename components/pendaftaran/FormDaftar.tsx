@@ -88,6 +88,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
   const [data, setData] = useState<Data>(KOSONG);
   const [berkas, setBerkas] = useState<BerkasTerpilih>({});
   const [setuju, setSetuju] = useState(false);
+  const [izin, setIzin] = useState({ izinNama: false, izinFoto: false });
   const [situsWeb, setSitusWeb] = useState('');
   const [aktif, setAktif] = useState<IdLangkahDaftar>(1);
   const [tertinggi, setTertinggi] = useState(1);
@@ -147,7 +148,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
     setKirim({ teks: 'Menyimpan data…', persen: 5 });
     let hasil: { nomor: string; token: string };
     try {
-      const res = await fetch('/api/pendaftaranbq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, setuju, situsWeb }) });
+      const res = await fetch('/api/pendaftaranbq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, ...izin, setuju, situsWeb }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setKirim(null);
@@ -269,6 +270,16 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
                   ? 'Belum ada berkas. Anda tetap bisa mengirim dan menyusulkannya lewat tautan tanda bukti.'
                   : `${adaBerkas.map(b => b.label).join(', ')}.`}</p>
               </section>
+              <fieldset aria-describedby="ket-izin">
+                <legend className="font-extrabold">Kalau nanti diterima, bolehkah tampil di website?</legend>
+                <p id="ket-izin" className="mt-1 text-sm text-bq-redup">Misalnya di berita kegiatan atau prestasi. Boleh dikosongkan, tidak memengaruhi penerimaan, dan bisa dicabut kapan saja lewat panitia.</p>
+                {([['izinNama', 'Nama anak saya boleh ditampilkan.'], ['izinFoto', 'Foto anak saya boleh ditampilkan.']] as const).map(([k, teks]) => (
+                  <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3 pt-2">
+                    <input type="checkbox" name={k} checked={izin[k]} onChange={e => setIzin(i => ({ ...i, [k]: e.target.checked }))} className="h-5 w-5 shrink-0 accent-bq-tombol" />
+                    <span>{teks}</span>
+                  </label>
+                ))}
+              </fieldset>
               <div>
                 <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${galat.setuju ? 'border-rose-400' : 'border-bq-garis'}`}>
                   <input type="checkbox" name="setuju" checked={setuju} onChange={e => { setSetuju(e.target.checked); setGalat({}); }} className="mt-0.5 h-5 w-5 shrink-0 accent-bq-tombol" />

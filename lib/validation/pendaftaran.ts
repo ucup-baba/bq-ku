@@ -46,7 +46,11 @@ export type IdLangkahDaftar = (typeof LANGKAH_DAFTAR)[number]['id'];
 
 const PANJANG_MAKS = 500;
 export const pendaftaranSchema = calon.merge(keluarga).merge(sekolah)
-  .extend({ setuju: z.literal(true, { message: 'Centang pernyataan ini untuk mengirim' }) })
+  .extend({
+    setuju: z.literal(true, { message: 'Centang pernyataan ini untuk mengirim' }),
+    // Izin untuk website terpisah dari persetujuan pendaftaran, dan boleh tidak dicentang.
+    izinNama: z.boolean().default(false), izinFoto: z.boolean().default(false),
+  })
   .refine(kelasCocokJenjang, PESAN_KELAS)
   .superRefine((d, ctx) => {
     for (const [k, v] of Object.entries(d)) {

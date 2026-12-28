@@ -1,4 +1,4 @@
-/* Halaman situs selain beranda dan donasi: kabar, satu kabar, kajian. Warna dan dasarnya ada di situs.css. */
+/* Halaman situs selain beranda dan donasi: kabar, satu kabar, kajian, galeri, tentang. Warna dan dasarnya ada di situs.css. */
 .s-kepala { padding: .9rem var(--tepi) clamp(2.4rem, 5vw, 4.5rem); }
 .s-kepala h1 { margin-top: clamp(3rem, 7vw, 6.5rem); font-size: clamp(3.4rem, 9vw, 8.2rem); text-wrap: balance; }
 .s-pengantar { max-width: 40rem; margin-top: clamp(1.4rem, 2.6vw, 2.4rem); font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.4; }
@@ -98,6 +98,22 @@ section + .s-kajian { margin-top: clamp(4rem, 7vw, 6.5rem); }
 .s-lain { padding: 0 var(--tepi) clamp(5rem, 9vw, 8.5rem); }
 .s-lain .s-kepala-bagian h2 { font-size: clamp(2.4rem, 4.4vw, 4rem); }
 
+/* Galeri: tiap baris terisi penuh, lebar foto mengikuti bentuknya */
+.s-galeri { display: flex; flex-wrap: wrap; gap: clamp(1.4rem, 2.4vw, 2.2rem) clamp(.8rem, 1.6vw, 1.5rem); padding: 0 var(--tepi) clamp(5rem, 9vw, 8.5rem); }
+.s-galeri::after { content: ''; flex: 10 1 20rem; }
+.s-galeri figure { flex: var(--r) 1 calc(var(--r) * clamp(13rem, 24vw, 26rem)); max-width: calc(var(--r) * clamp(20rem, 38vw, 42rem)); }
+.s-galeri img { width: 100%; height: auto; border-radius: 1.6rem; background: var(--mint-lembut); }
+.s-galeri figcaption { margin-top: .6rem; font-size: 1.0625rem; line-height: 1.35; }
+
+/* Tentang kami */
+.s-sampul-atas { margin-top: 0; }
+.s-alamat h2, .s-butir-tentang h2 { font-weight: 700; }
+.s-alamat address { margin: .2rem 0 .5rem; font-style: normal; }
+.s-keyakinan { max-width: 19em; font-size: clamp(1.75rem, 3.6vw, 3.4rem); line-height: 1.04; letter-spacing: -.03em; text-wrap: pretty; }
+.s-keyakinan + * { margin-top: clamp(2rem, 4vw, 3.4rem); }
+.s-butir-tentang { max-width: 44rem; margin-top: 1.6rem; padding-top: 1.1rem; border-top: 3px solid var(--tinta); }
+.s-butir-tentang + .s-deret { margin-top: 2.4rem !important; }
+
 @media (max-width: 1000px) {
   .s-kajian { grid-template-columns: 1fr; }
   .s-petak-kabar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -111,5 +127,6 @@ section + .s-kajian { margin-top: clamp(4rem, 7vw, 6.5rem); }
   .s-arsip a { flex-direction: column; }
   .s-sampul, .s-kisi.satu .s-bk { aspect-ratio: 1.4; }
   .s-samping { position: static; order: 2; }
+  .s-galeri figure { flex: 1 1 100%; max-width: none; }
   .s-lain .s-kepala-bagian h2 { font-size: 12vw; }
 }
