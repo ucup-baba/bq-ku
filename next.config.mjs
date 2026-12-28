@@ -1,6 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  allowedDevOrigins: ['*.trycloudflare.com', 'localhost:3001', 'localhost:3000', 'perpus.localhost'],
+  allowedDevOrigins: ['*.trycloudflare.com', 'localhost:3001', 'localhost:3000', 'perpus.localhost', 'situs.localhost'],
   experimental: { globalNotFound: true },
   async redirects() {
     // Halaman Akun per ruangan sudah digabung; tautan & pintasan lama tetap berfungsi.

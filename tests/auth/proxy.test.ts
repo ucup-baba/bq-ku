@@ -201,3 +201,41 @@ describe('proxy: host perpus', () => {
     expect(new URL(res.headers.get('location')!).pathname).toBe('/login');
   });
 });
+
+describe('proxy: host situs', () => {
+  beforeEach(() => {
+    vi.stubEnv('SITUS_HOST', 'situs.localhost');
+    vi.stubEnv('PERPUS_HOST', 'perpus.localhost');
+  });
+  afterEach(() => { vi.unstubAllEnvs(); });
+
+  const reqHost = (path: string, host: string) => new NextRequest(new URL(path, `http://${host}`), { headers: { host } });
+  const tulisUlang = async (path: string) => new URL((await proxy(reqHost(path, 'situs.localhost'))).headers.get('x-middleware-rewrite')!);
+
+  it('halaman ditulis ulang ke folder situs tanpa memeriksa sesi', async () => {
+    expect((await tulisUlang('/')).pathname).toBe('/situsbq');
+    const kabar = await tulisUlang('/kabar?kategori=CERITA');
+    expect(kabar.pathname + kabar.search).toBe('/situsbq/kabar?kategori=CERITA');
+    expect(getClaims).not.toHaveBeenCalled();
+  });
+  it('halaman dasbor tidak terbuka di host situs', async () => {
+    expect((await tulisUlang('/santri')).pathname).toBe('/situsbq/santri');
+  });
+  it('API dasbor → 404, API publik situs dilewatkan', async () => {
+    for (const p of ['/api/santri', '/api/situs/kabar', '/auth/callback', '/situsbq']) {
+      expect((await proxy(reqHost(p, 'situs.localhost'))).status).toBe(404);
+    }
+    const res = await proxy(reqHost('/api/situs-publik/donasi', 'situs.localhost'));
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-middleware-rewrite')).toBeNull();
+  });
+  it('folder dan API situs → 404 di host dasbor', async () => {
+    for (const p of ['/situsbq', '/situsbq/kabar', '/api/situs-publik/donasi']) {
+      expect((await proxy(reqHost(p, 'bq-ku.vercel.app'))).status).toBe(404);
+    }
+  });
+  it('host perpus tetap milik perpus', async () => {
+    const res = await proxy(reqHost('/id/katalog', 'perpus.localhost'));
+    expect(new URL(res.headers.get('x-middleware-rewrite')!).pathname).toBe('/perpusbq/id/katalog');
+  });
+});
