@@ -64,7 +64,7 @@ do $$ begin update public.wawancara set "jawabanOrtu" = '{}' where "santriId" = 
 exception when insufficient_privilege then null; end $$;
 do $$ begin delete from public.wawancara; raise exception 'GAGAL: petugas menghapus wawancara';
 exception when insufficient_privilege then null; end $$;
-update public.wawancara set "jadwalAt" = now(), tempat = 'Kantor', "selesaiAt" = now() where "santriId" = 'uji-wwc-a';
+update public.wawancara set "jadwalAt" = now(), tempat = 'Kantor', petugas = 'Petugas uji', "selesaiAt" = now() where "santriId" = 'uji-wwc-a';
 select pg_temp.pastikan(not public.catat_wawancara('uji-wwc-a', 'catatan', 'kisaran', '{"status": "BERUBAH"}'), 'wawancara yang ditutup tidak bisa dicatat');
 
 insert into public.tatib_santri (kelompok, judul, butir, "createdBy") values ('AKHWAT', 'Uji putri', '[]', auth.uid());

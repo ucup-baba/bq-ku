@@ -6,9 +6,9 @@ import { kelasInput } from '@/components/ui/kelas';
 import { TombolUtama } from '@/components/ui/Tombol';
 import { tahunAjaran } from '@/lib/pendaftaran/status';
 import type { Kelompok, Tatib } from '@/lib/wawancara/tatib';
-import { KertasPendaftaran, KertasTatib, KertasWawancara, type Pengembalian } from './FormulirKertas';
+import { KertasDaftarUlang, KertasPendaftaran, KertasTatib, KertasWawancara, type CalonDiterima, type Pengembalian } from './FormulirKertas';
 
-type Jenis = 'daftar' | 'ortu' | 'anak' | Kelompok;
+type Jenis = 'daftar' | 'ortu' | 'anak' | 'ulang' | Kelompok;
 const LEBAR_A4 = 794;
 const CSS_CETAK = `
 @page { size: A4 portrait; margin: 10mm 14mm; }
@@ -20,8 +20,8 @@ const CSS_CETAK = `
 }`;
 
 /** Pilih lembar yang diperlukan, lihat hasilnya, lalu cetak atau simpan sebagai PDF. */
-export function CetakFormulir({ tahunMasuk, kontakWa, tatib }: { tahunMasuk: number; kontakWa: string | null; tatib: Record<Kelompok, Tatib | null> }) {
-  const [pilih, setPilih] = useState<Jenis[]>(['daftar']);
+export function CetakFormulir({ tahunMasuk, kontakWa, tatib, calon }: { calon: CalonDiterima | null; tahunMasuk: number; kontakWa: string | null; tatib: Record<Kelompok, Tatib | null> }) {
+  const [pilih, setPilih] = useState<Jenis[]>([calon ? 'ulang' : 'daftar']);
   const [kembali, setKembali] = useState<Pengembalian>({ tempat: '', batas: '' });
   const [skala, setSkala] = useState(1);
   const wadah = useRef<HTMLDivElement>(null);
@@ -41,6 +41,7 @@ export function CetakFormulir({ tahunMasuk, kontakWa, tatib }: { tahunMasuk: num
     { id: 'anak', label: 'Wawancara, bagian calon santri', isi: <KertasWawancara bagian="anak" tahun={tahun} /> },
     { id: 'IKHWAN', label: 'Tata tertib putra', isi: tatib.IKHWAN && <KertasTatib tatib={tatib.IKHWAN} tahun={tahun} /> },
     { id: 'AKHWAT', label: 'Tata tertib putri', isi: tatib.AKHWAT && <KertasTatib tatib={tatib.AKHWAT} tahun={tahun} /> },
+    { id: 'ulang', label: 'Daftar ulang', isi: <KertasDaftarUlang tahun={tahun} calon={calon} /> },
   ];
   const tampil = lembar.filter(l => l.isi && pilih.includes(l.id));
 
@@ -50,9 +51,9 @@ export function CetakFormulir({ tahunMasuk, kontakWa, tatib }: { tahunMasuk: num
       <div className="mx-auto grid w-full max-w-6xl gap-6 px-4 py-5 sm:px-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-10 lg:py-10 print:block print:max-w-none print:p-0">
         <aside className="space-y-5 lg:sticky lg:top-10 lg:self-start print:hidden">
           <div>
-            <Link href="/pendaftaran" className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-bold text-bq-redup hover:text-bq-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru"><ArrowLeft size={18} weight="bold" aria-hidden="true" /> Pendaftaran</Link>
+            <Link href={calon ? `/pendaftaran/${calon.id}` : '/pendaftaran'} className="-ml-1 inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-bold text-bq-redup hover:text-bq-tinta focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru"><ArrowLeft size={18} weight="bold" aria-hidden="true" /> {calon ? calon.nama : 'Pendaftaran'}</Link>
             <h1 className="text-2xl font-extrabold tracking-tight">Cetak formulir</h1>
-            <p className="mt-1 text-sm text-bq-redup">Untuk keluarga yang tidak bisa mengisi online.</p>
+            <p className="mt-1 text-sm text-bq-redup">{calon ? 'Datanya sudah terisi. Sisanya diisi bersama saat keluarga datang.' : 'Untuk keluarga yang tidak bisa mengisi online, dan untuk daftar ulang.'}</p>
           </div>
           <fieldset className="min-w-0">
             <legend className="text-sm font-bold">Yang dicetak</legend>

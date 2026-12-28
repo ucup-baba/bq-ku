@@ -16,10 +16,11 @@ export const jadwalSchema = z.object({
   tanggal: z.string().min(1, 'Pilih tanggalnya'),
   jam: z.string().min(1, 'Pilih jamnya'),
   tempat: z.string({ message: 'Tempat wajib diisi' }).trim().min(3, 'Tulis tempatnya').max(150, 'Maksimal 150 huruf'),
+  petugas: z.string({ message: 'Petugas wajib diisi' }).trim().transform(v => v.replace(/\s+/g, ' ')).pipe(z.string().min(2, 'Tulis nama petugasnya').max(80, 'Maksimal 80 huruf')),
 }).transform((d, ctx) => {
   const jadwalAt = waktuJadwal(d.tanggal, d.jam);
   if (!jadwalAt) { ctx.addIssue({ code: 'custom', path: [d.tanggal ? 'jam' : 'tanggal'], message: 'Tanggal atau jamnya tidak valid' }); return z.NEVER; }
-  return { jadwalAt, tempat: d.tempat };
+  return { jadwalAt, tempat: d.tempat, petugas: d.petugas };
 });
 
 const ID = new Set(PERTANYAAN.map(p => p.id));

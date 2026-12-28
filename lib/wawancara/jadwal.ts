@@ -30,12 +30,16 @@ export function labelJadwalPendek(iso: string): string {
 
 export type RingkasWawancara = {
   santriId: string; ortuDikirimAt: string | null; anakDikirimAt: string | null; jadwalAt: string | null; selesaiAt: string | null;
+  petugas?: string | null;
 };
+
+/** Lama satu wawancara. Dalam rentang ini seorang petugas tidak bisa dijadwalkan untuk keluarga lain. */
+export const MENIT_WAWANCARA = 75;
 
 /** Satu keterangan pendek untuk daftar pendaftar. */
 export function keadaanWawancara(w: RingkasWawancara | undefined): string {
   if (w?.selesaiAt) return 'Sudah wawancara';
-  if (w?.jadwalAt) return `Wawancara ${labelJadwalPendek(w.jadwalAt)}`;
+  if (w?.jadwalAt) return `Wawancara ${labelJadwalPendek(w.jadwalAt)}${w.petugas ? ` bersama ${w.petugas}` : ''}`;
   const n = [w?.ortuDikirimAt, w?.anakDikirimAt].filter(Boolean).length;
   return n === 2 ? 'Formulir terisi, belum dijadwalkan' : n === 1 ? 'Formulir terisi sebagian' : 'Formulir wawancara belum diisi';
 }

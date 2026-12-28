@@ -50,7 +50,7 @@ export default async function HalamanWawancaraKeluarga({ params, searchParams }:
         <section aria-labelledby="judul-jadwal" className={`p-5 sm:p-6 ${kelasKertas}`}>
           <h2 id="judul-jadwal" className="text-sm font-bold text-bq-redup">Jadwal wawancara</h2>
           {w?.jadwalAt
-            ? <><p className="mt-1 text-xl font-extrabold leading-snug">{labelJadwal(w.jadwalAt)}</p><p className="mt-1">{w.tempat}</p></>
+            ? <><p className="mt-1 text-xl font-extrabold leading-snug">{labelJadwal(w.jadwalAt)}</p><p className="mt-1">{w.tempat}</p>{w.petugas && <p>Didampingi {w.petugas}</p>}</>
             : <p className="mt-1 font-semibold">Belum dijadwalkan. Panitia akan mengabari lewat WhatsApp.</p>}
         </section>
 

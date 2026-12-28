@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { belumSiap } from './pendaftaran-repo';
 import { VERSI_FORMULIR, type Bagian, type Konteks } from '@/lib/wawancara/pertanyaan';
-import type { RingkasWawancara } from '@/lib/wawancara/jadwal';
+import { MENIT_WAWANCARA, type RingkasWawancara } from '@/lib/wawancara/jadwal';
 import type { Catatan, IsiCatatan, IsiNilai, KunciNilai, Nilai } from '@/lib/wawancara/nilai';
 import type { ButirTatib, Kelompok, Tatib } from '@/lib/wawancara/tatib';
 
@@ -18,7 +18,7 @@ export type Wawancara = RingkasWawancara & {
   jawabanOrtu: Record<string, unknown>; jawabanAnak: Record<string, unknown>; tatibId: string | null;
   tempat: string | null; catatan: Catatan; nilai: Nilai;
 };
-const KOLOM_RINGKAS = 'santriId, ortuDikirimAt, anakDikirimAt, jadwalAt, selesaiAt';
+const KOLOM_RINGKAS = 'santriId, ortuDikirimAt, anakDikirimAt, jadwalAt, selesaiAt, petugas';
 const KOLOM = `${KOLOM_RINGKAS}, jawabanOrtu, jawabanAnak, tatibId, tempat, catatan, nilai`;
 
 export async function ambilWawancara(client: SupabaseClient, santriId: string): Promise<Wawancara | null> {
@@ -96,7 +96,20 @@ export async function kirimJawaban(
 
 // --------------------------------------------------------------------- Petugas (RLS berlaku)
 
-export async function simpanJadwal(client: SupabaseClient, santriId: string, d: { jadwalAt: string; tempat: string }): Promise<void> {
+/** Petugas ini sudah mendampingi keluarga lain di jam yang berdekatan. */
+export async function petugasBentrok(client: SupabaseClient, santriId: string, d: { jadwalAt: string; petugas: string }): Promise<boolean> {
+  const geser = (menit: number) => new Date(Date.parse(d.jadwalAt) + menit * 60_000).toISOString();
+  const { data, error } = await client.from('wawancara').select('santriId').eq('petugas', d.petugas).neq('santriId', santriId).is('selesaiAt', null)
+    .gt('jadwalAt', geser(-MENIT_WAWANCARA)).lt('jadwalAt', geser(MENIT_WAWANCARA)).limit(1);
+  pastikan(error, 'memeriksa jadwal petugas');
+  return (data ?? []).length > 0;
+}
+
+/** Nama petugas yang pernah dijadwalkan, untuk saran isian supaya ejaannya tetap sama. */
+export const namaPetugas = (daftar: RingkasWawancara[]): string[] =>
+  [...new Set(daftar.flatMap(w => w.petugas ?? []))].sort((a, b) => a.localeCompare(b, 'id'));
+
+export async function simpanJadwal(client: SupabaseClient, santriId: string, d: { jadwalAt: string; tempat: string; petugas: string }): Promise<void> {
   const { data, error } = await client.from('wawancara').update({ ...d, updatedAt: new Date().toISOString() }).eq('santriId', santriId).select('santriId');
   pastikan(error, 'menyimpan jadwal');
   if ((data ?? []).length) return;

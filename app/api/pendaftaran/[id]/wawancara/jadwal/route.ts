@@ -1,10 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireUser, authErrorResponse } from '@/lib/auth/session';
-import { simpanJadwal, WawancaraBelumSiapError } from '@/lib/db/wawancara-repo';
+import { petugasBentrok, simpanJadwal, WawancaraBelumSiapError } from '@/lib/db/wawancara-repo';
 import { validationResponse } from '@/lib/validation/errors';
 import { jadwalSchema } from '@/lib/validation/wawancara';
 
-/** Tanggal, jam (WIB), dan tempat wawancara. Keluarga melihatnya di tautan mereka. */
+/** Tanggal, jam (WIB), tempat, dan petugas wawancara. Satu petugas satu keluarga pada satu waktu. Keluarga melihatnya di tautan mereka. */
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
     const { supabase } = await requireUser(['SUPERADMIN', 'ADMIN_SANTRI']);
@@ -13,6 +13,10 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
     const { id } = await ctx.params;
     const { data } = await supabase.from('santri').select('id').eq('id', id).not('nomorPendaftaran', 'is', null).maybeSingle();
     if (!data) return NextResponse.json({ error: 'Pendaftar tidak ditemukan' }, { status: 404 });
+    if (await petugasBentrok(supabase, id, parsed.data)) {
+      const pesan = `${parsed.data.petugas} sudah mendampingi keluarga lain di sekitar jam itu. Pilih jam atau petugas lain.`;
+      return NextResponse.json({ error: 'Validasi gagal', fields: { petugas: pesan } }, { status: 409 });
+    }
     await simpanJadwal(supabase, id, parsed.data);
     return NextResponse.json({ success: true, data: parsed.data });
   } catch (e) {

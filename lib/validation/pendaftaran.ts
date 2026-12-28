@@ -85,6 +85,8 @@ export const pengaturanPendaftaranSchema = z.object({
   tahunMasuk: z.number().int().min(2020, 'Tahun masuk tidak valid').max(2100, 'Tahun masuk tidak valid'),
   kontakWa: z.string().trim().transform(v => (v === '' ? null : normalizeWa(v))).nullable()
     .refine(v => v == null || /^62\d{8,13}$/.test(v), 'Nomor WhatsApp tidak valid'),
+  daftarUlangSampai: z.string().trim().transform(v => v || null).nullable().default(null).refine(v => v == null || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))), 'Tanggalnya tidak valid'),
+  daftarUlangTempat: z.string().trim().max(90, 'Maksimal 90 huruf').transform(v => v || null).nullable().default(null),
 });
 
 export const putusanSchema = z.object({

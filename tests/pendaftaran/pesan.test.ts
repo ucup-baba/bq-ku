@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { pesanTautan, tautanWa } from '@/lib/pendaftaran/pesan';
+import { pesanBelumDiterima, pesanDiterima, pesanTautan, tautanWa } from '@/lib/pendaftaran/pesan';
 import { bacaBukti, lupakanBukti, simpanBukti } from '@/lib/pendaftaran/bukti-tersimpan';
 import { tanggalWib } from '@/lib/pendaftaran/status';
 
@@ -40,4 +40,18 @@ describe('tanda bukti di perangkat', () => {
 
 it('tanggal daftar mengikuti WIB, bukan UTC', () => {
   expect(tanggalWib('2026-12-22T22:30:00Z')).toBe('23 Desember 2026');
+});
+
+describe('kabar hasil', () => {
+  const c = { nama: 'Contoh', nomor: 'PSB-2027-0001' };
+  it('yang diterima mendapat waktu daftar ulang, atau keterangan menyusul', () => {
+    const t = pesanDiterima({ ...c, daftarUlang: 'paling lambat Minggu, 21 Februari 2027 di kantor' });
+    expect(t).toContain('daftar ulang, paling lambat Minggu, 21 Februari 2027 di kantor.');
+    expect(pesanDiterima({ ...c, daftarUlang: null })).toContain('Jadwal daftar ulang akan kami sampaikan');
+  });
+  it('yang belum diterima dikabari dengan baik, tanpa alasan panitia', () => {
+    const t = pesanBelumDiterima(c);
+    expect(t).toContain('Contoh belum dapat kami terima');
+    expect(t).not.toMatch(/alasan|ditolak/i);
+  });
 });

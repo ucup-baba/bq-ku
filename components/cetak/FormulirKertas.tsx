@@ -167,3 +167,37 @@ export function KertasTatib({ tatib, tahun }: { tatib: Tatib; tahun: string }) {
     </section>
   );
 }
+
+/** Data calon yang sudah diterima; tanpa ini lembarnya kosong untuk diisi tangan. */
+export type CalonDiterima = { id: string; nama: string; nomor: string; tujuan: string };
+
+const BAWA = ['Kartu keluarga', 'Akta kelahiran', 'KTP orang tua atau wali', 'Ijazah atau surat keterangan lulus'];
+
+/** Lembar terakhir: berkas asli dicocokkan, biaya disepakati, lalu ditandatangani. Biayanya sengaja tidak diisikan otomatis karena itu kesepakatan saat bertemu. */
+export function KertasDaftarUlang({ tahun, calon }: { tahun: string; calon: CalonDiterima | null }) {
+  return (
+    <section>
+      <Kepala judul="Lembar daftar ulang" tahun={tahun} />
+      <div className="mt-[3mm] grid grid-cols-2 gap-x-[8mm] gap-y-[2mm]">
+        {([['Nama santri:', calon?.nama], ['Nomor pendaftaran:', calon?.nomor], ['Sekolah dan kelas:', calon?.tujuan]] as const).map(([l, v], i) => <Garis key={l} awalan={v ? `${l} ${v}` : l} className={i ? '' : 'col-span-2'} />)}
+      </div>
+      <Judul>1. Berkas asli sudah dicocokkan petugas</Judul>
+      <Centang opsi={BAWA.map(label => ({ label }))} className="mt-[1mm]" />
+      <Garis awalan="Yang masih menyusul:" className="mt-[1mm]" />
+      <Judul>2. Kesanggupan biaya</Judul>
+      <p className="mt-[1mm] text-[10pt]">Diisi bersama petugas, sesuai hasil pembicaraan dan keputusan pengurus.</p>
+      <Centang opsi={[{ label: 'Biaya penuh' }, { label: 'Sebagian' }, { label: 'Dibebaskan' }]} className="mt-[1mm]" />
+      <div className="mt-[1mm] grid grid-cols-2 gap-x-[8mm]"><Garis awalan="Dibayar per bulan: Rp" /><Garis awalan="Paling lambat tanggal:" /></div>
+      <Judul>3. Kontak darurat selain wali</Judul>
+      <div className="mt-[1mm] grid grid-cols-[1.2fr_1fr_1.2fr] gap-x-[6mm]"><Garis awalan="Nama:" /><Garis awalan="Hubungan:" /><Garis awalan="Nomor HP:" /></div>
+      <Judul>4. Pernyataan</Judul>
+      <ol className="mt-[1mm] list-decimal space-y-[1mm] pl-[5mm] text-[10pt] leading-snug">
+        <li>Kami sudah membaca tata tertib santri dan setuju menjalankannya.</li>
+        <li>Wali sanggup memenuhi biaya sesuai bagian 2, dan memberi tahu pengurus kalau keadaan keluarga berubah.</li>
+        <li>Wali bersedia dihubungi, datang saat diundang, serta menjemput anak saat sakit atau libur.</li>
+        <li>Data dan berkas yang diserahkan benar.</li>
+      </ol>
+      <TandaTangan siapa={['Orang tua atau wali', 'Santri', 'Petugas']} />
+    </section>
+  );
+}

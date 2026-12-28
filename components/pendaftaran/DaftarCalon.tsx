@@ -26,7 +26,7 @@ export function DaftarCalon({ daftar, wawancara = [] }: { daftar: CalonRingkas[]
   const [cari, setCari] = useState('');
   const q = useDeferredValue(cari.trim().toLowerCase());
   const cocok = useMemo(() => daftar.filter(c => !q
-    || [c.namaLengkap, c.nomorPendaftaran, c.asalSekolahSebelumnya, c.kontakWali].some(v => v?.toLowerCase().includes(q))), [daftar, q]);
+    || [c.namaLengkap, c.nomorPendaftaran, c.asalSekolahSebelumnya, c.kontakWali, perCalon.get(c.id)?.petugas].some(v => v?.toLowerCase().includes(q))), [daftar, q, perCalon]);
   const tampil = cocok.filter(c => c.statusPendaftaran === status);
 
   return (
@@ -36,7 +36,7 @@ export function DaftarCalon({ daftar, wawancara = [] }: { daftar: CalonRingkas[]
           opsi={STATUS.map(s => ({ value: s, label: LABEL_STATUS[s], jumlah: cocok.filter(c => c.statusPendaftaran === s).length }))} />
         <div className="relative sm:w-72">
           <MagnifyingGlass size={18} weight="bold" aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-bq-redup" />
-          <input type="search" value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari nama, nomor, sekolah" aria-label="Cari pendaftar" className={twMerge(kelasInput, 'pl-11')} />
+          <input type="search" value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari nama, nomor, petugas" aria-label="Cari pendaftar" className={twMerge(kelasInput, 'pl-11')} />
         </div>
       </div>
       {tampil.length === 0 ? (

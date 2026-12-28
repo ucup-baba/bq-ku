@@ -38,13 +38,13 @@ export function RingkasanHasil({ nilai }: { nilai: Nilai }) {
 }
 
 /** Keadaan wawancara di halaman calon: formulir, jadwal, pesan ke wali, dan hasilnya. */
-export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
-  santriId: string; nama: string; nomor: string; wa: string | null; w: RingkasPanel | null; masihCalon: boolean;
+export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon, petugasLain }: {
+  santriId: string; nama: string; nomor: string; wa: string | null; w: RingkasPanel | null; masihCalon: boolean; petugasLain: string[];
 }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null);
   const awal = pecahJadwal(w?.jadwalAt);
-  const [isi, setIsi] = useState({ tanggal: awal.tanggal, jam: awal.jam, tempat: w?.tempat ?? '' });
+  const [isi, setIsi] = useState({ tanggal: awal.tanggal, jam: awal.jam, tempat: w?.tempat ?? '', petugas: w?.petugas ?? '' });
   const [fields, setFields] = useState<Record<string, string>>({});
   const [galat, setGalat] = useState<string | null>(null);
   const [sibuk, setSibuk] = useState(false);
@@ -80,10 +80,10 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
     if (sibuk) return;
     setSibuk(true); setGalat(null); setFields({});
     try {
-      const d = await kirimApi<{ jadwalAt: string; tempat: string }>(`/api/pendaftaran/${santriId}/wawancara/jadwal`, 'PUT', isi);
+      const d = await kirimApi<{ jadwalAt: string; tempat: string; petugas: string }>(`/api/pendaftaran/${santriId}/wawancara/jadwal`, 'PUT', isi);
       try { localStorage.setItem(KUNCI_TEMPAT, d.tempat); } catch { /* abaikan */ }
       router.refresh();
-      await siapkanPesan(url => pesanJadwalWawancara({ nama, nomor, url, jadwal: labelJadwal(d.jadwalAt), tempat: d.tempat, lengkap }));
+      await siapkanPesan(url => pesanJadwalWawancara({ nama, nomor, url, jadwal: labelJadwal(d.jadwalAt), tempat: d.tempat, petugas: d.petugas, lengkap }));
     } catch (e) {
       if (e instanceof GalatKirim) setFields(e.fields);
       setGalat(pesanGalat(e));
@@ -95,8 +95,8 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
     if (dialog === 'bantu') router.refresh();
     setDialog(null); setGalat(null);
   };
-  const kolom = (n: 'tanggal' | 'jam' | 'tempat', label: string, rest: React.InputHTMLAttributes<HTMLInputElement>) => (
-    <div className={n === 'tempat' ? 'col-span-2' : 'min-w-0'}>
+  const kolom = (n: 'tanggal' | 'jam' | 'tempat' | 'petugas', label: string, rest: React.InputHTMLAttributes<HTMLInputElement>) => (
+    <div className={n === 'tempat' || n === 'petugas' ? 'col-span-2' : 'min-w-0'}>
       <label htmlFor={`jadwal-${n}`} className="text-sm font-bold">{label}</label>
       <input id={`jadwal-${n}`} name={n} value={isi[n]} onChange={e => { setIsi(i => ({ ...i, [n]: e.target.value })); setFields({}); }} aria-invalid={!!fields[n] || undefined}
         aria-describedby={fields[n] ? `jadwal-${n}-galat` : undefined} className={`${kelasField(fields[n])} mt-1.5 min-w-0`} {...rest} />
@@ -114,7 +114,7 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
           {([['Formulir orang tua', w?.ortuDikirimAt], ['Formulir calon santri', w?.anakDikirimAt]] as const).map(([l, v]) => (
             <div key={l} className="flex justify-between gap-3"><dt className="text-bq-redup">{l}</dt><dd className="text-right font-semibold">{v ? tanggalWib(v) : 'Belum'}</dd></div>
           ))}
-          <div className="border-t border-bq-garis pt-2"><dt className="text-bq-redup">Jadwal</dt><dd className="font-semibold">{w?.jadwalAt ? <>{labelJadwal(w.jadwalAt)}<span className="block font-normal">{w.tempat}</span></> : 'Belum diatur'}</dd></div>
+          <div className="border-t border-bq-garis pt-2"><dt className="text-bq-redup">Jadwal</dt><dd className="font-semibold">{w?.jadwalAt ? <>{labelJadwal(w.jadwalAt)}<span className="block font-normal">{w.tempat}</span>{w.petugas && <span className="block font-normal">Petugas: {w.petugas}</span>}</> : 'Belum diatur'}</dd></div>
         </dl>
       )}
       <div className="grid gap-2">
@@ -135,7 +135,9 @@ export function PanelWawancara({ santriId, nama, nomor, wa, w, masihCalon }: {
           {kolom('tanggal', 'Tanggal', { type: 'date' })}
           {kolom('jam', 'Jam (WIB)', { type: 'time' })}
           {kolom('tempat', 'Tempat', { type: 'text', maxLength: 150, autoComplete: 'off' })}
-          <p className="col-span-2 text-sm text-bq-redup">Jadwal ini juga tampil di tautan keluarga. Setelah disimpan, pesan WhatsApp-nya sudah tertulis dan tinggal dikirim.</p>
+          {kolom('petugas', 'Petugas', { type: 'text', maxLength: 80, autoComplete: 'off', list: 'daftar-petugas' })}
+          <datalist id="daftar-petugas">{petugasLain.map(p => <option key={p} value={p} />)}</datalist>
+          <p className="col-span-2 text-sm text-bq-redup">Satu petugas mendampingi satu keluarga dari awal sampai selesai. Jadwal ini juga tampil di tautan keluarga. Setelah disimpan, pesan WhatsApp-nya sudah tertulis dan tinggal dikirim.</p>
           {galat && <div className="col-span-2"><PesanGalat pesan={galat} /></div>}
           <TombolUtama type="submit" aria-disabled={sibuk} className="col-span-2">{sibuk ? 'Menyimpan…' : 'Simpan jadwal'}</TombolUtama>
         </form>

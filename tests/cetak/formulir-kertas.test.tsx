@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { KertasPendaftaran, KertasTatib, KertasWawancara } from '@/components/cetak/FormulirKertas';
+import { KertasDaftarUlang, KertasPendaftaran, KertasTatib, KertasWawancara } from '@/components/cetak/FormulirKertas';
 import { BERKAS_DAFTAR } from '@/lib/pendaftaran/berkas';
 import { IZIN, KEADAAN, PERNYATAAN } from '@/lib/pendaftaran/pilihan';
 import { cariPertanyaan, LANGKAH, pemicuKolom, PERTANYAAN, type Bagian } from '@/lib/wawancara/pertanyaan';
@@ -57,4 +57,11 @@ it('tata tertib menampilkan ringkasan dengan centang orang tua dan anak', () => 
   expect(t).toContain('Isi ringkas.');
   expect(t).not.toContain('Isi panjang.');
   expect(t.match(/Setuju/g)).toHaveLength(2);
+});
+
+it('lembar daftar ulang memuat data calon, tetapi biayanya tetap kosong untuk disepakati', () => {
+  const t = baca(<KertasDaftarUlang tahun="2027/2028" calon={{ id: 'x', nama: 'Contoh Santri', nomor: 'PSB-2027-0001', tujuan: 'SMP kelas 7' }} />);
+  for (const x of ['Nama santri: Contoh Santri', 'PSB-2027-0001', 'SMP kelas 7', 'Kesanggupan biaya', 'tata tertib', 'Petugas']) expect(t).toContain(x);
+  expect(t).toMatch(/Dibayar per bulan: Rp(?!\d)/);
+  expect(baca(<KertasDaftarUlang tahun="2027/2028" calon={null} />)).toContain('Nama santri:');
 });

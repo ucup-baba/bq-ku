@@ -53,13 +53,15 @@ create table if not exists public.wawancara (
   "createdAt" timestamptz not null default now(),
   "updatedAt" timestamptz not null default now()
 );
+-- Satu petugas mendampingi satu keluarga dari awal sampai akhir; namanya juga dilihat keluarga.
+alter table public.wawancara add column if not exists petugas text;
 create index if not exists wawancara_jadwal_idx on public.wawancara ("jadwalAt");
 alter table public.wawancara enable row level security;
 revoke all on public.wawancara from anon, authenticated;
 grant select on public.wawancara to authenticated;
-grant insert ("santriId", "jadwalAt", tempat) on public.wawancara to authenticated;
+grant insert ("santriId", "jadwalAt", tempat, petugas) on public.wawancara to authenticated;
 -- Jawaban keluarga sengaja tidak termasuk: petugas tidak bisa menimpanya.
-grant update ("jadwalAt", tempat, catatan, nilai, "selesaiAt", "selesaiOleh", "updatedAt") on public.wawancara to authenticated;
+grant update ("jadwalAt", tempat, petugas, catatan, nilai, "selesaiAt", "selesaiOleh", "updatedAt") on public.wawancara to authenticated;
 
 drop policy if exists "wawancara: baca" on public.wawancara;
 create policy "wawancara: baca" on public.wawancara for select to authenticated

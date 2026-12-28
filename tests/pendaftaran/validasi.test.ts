@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { galatLangkah, langkahGalat, pendaftaranSchema, pengaturanPendaftaranSchema, periksaBerkasSchema, putusanSchema } from '@/lib/validation/pendaftaran';
-import { bacaPengaturan, sudahSantri, tahunAjaran } from '@/lib/pendaftaran/status';
+import { bacaPengaturan, sudahSantri, tahunAjaran, waktuDaftarUlang } from '@/lib/pendaftaran/status';
 import { isPublicPath } from '@/lib/auth/public-paths';
 
 const tahun = new Date().getFullYear();
@@ -54,6 +54,14 @@ describe('panitia', () => {
   it('pengaturan: nomor WA dirapikan, tahun dibatasi', () => {
     expect(pengaturanPendaftaranSchema.parse({ buka: true, tahunMasuk: 2027, kontakWa: '0812-3456-7890' }).kontakWa).toBe('6281234567890');
     expect(pengaturanPendaftaranSchema.safeParse({ buka: true, tahunMasuk: 27, kontakWa: null }).success).toBe(false);
+  });
+  it('pengaturan: tanggal daftar ulang boleh kosong, tetapi harus nyata', () => {
+    const p = (d: object) => pengaturanPendaftaranSchema.safeParse({ buka: true, tahunMasuk: 2027, kontakWa: null, ...d });
+    expect(p({}).data).toMatchObject({ daftarUlangSampai: null, daftarUlangTempat: null });
+    expect(p({ daftarUlangSampai: '', daftarUlangTempat: ' ' }).data).toMatchObject({ daftarUlangSampai: null, daftarUlangTempat: null });
+    expect(p({ daftarUlangSampai: '2027-13-40' }).success).toBe(false);
+    expect(waktuDaftarUlang({ daftarUlangSampai: '2027-02-21', daftarUlangTempat: 'kantor' })).toBe('paling lambat Minggu, 21 Februari 2027 di kantor');
+    expect(waktuDaftarUlang({ daftarUlangSampai: null, daftarUlangTempat: 'kantor' })).toBeNull();
   });
   it('pengaturan rusak atau belum ada dianggap tertutup', () => {
     for (const n of [null, undefined, 'x', { buka: 'ya' }]) expect(bacaPengaturan(n, new Date('2026-12-23')).buka).toBe(false);

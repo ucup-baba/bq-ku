@@ -4,7 +4,7 @@ export function Kepala({ judul, tahun, kanan }: { judul: string; tahun: string; 
   return (
     <header className="flex items-center gap-[4mm] border-b-2 border-black pb-[3mm]">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icons/icon-192.png" alt="" className="h-[14mm] w-[14mm] rounded-[3mm]" />
+      <img src="/icons/logo-bq.webp" alt="" className="h-[16mm] w-[16mm]" />
       <div className="min-w-0 flex-1">
         <h2 className="text-[15pt] font-extrabold leading-tight">{judul}</h2>
         <p className="text-[10pt]">Baitul Qowwam, tahun ajaran {tahun}</p>
@@ -58,9 +58,9 @@ export function Centang({ label, ket, opsi, className = '' }: { label?: string; 
 
 export function TandaTangan({ siapa }: { siapa: string[] }) {
   return (
-    <div className="mt-[4mm] flex break-inside-avoid justify-end gap-[12mm] text-[10pt]">
+    <div className="mt-[4mm] flex break-inside-avoid justify-end gap-[8mm] text-[10pt]">
       {siapa.map(s => (
-        <div key={s} className="w-[60mm]">
+        <div key={s} className="w-[55mm]">
           <p>{s}</p>
           <div className="h-[17mm] border-b border-neutral-500" />
           <p className="mt-[1mm]">Nama jelas dan tanggal</p>
