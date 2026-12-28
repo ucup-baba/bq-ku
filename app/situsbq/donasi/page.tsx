@@ -2,39 +2,24 @@ import type { Metadata } from 'next';
 import { Kalam } from 'next/font/google';
 import { DonasiKlien } from '@/components/situs-publik/donasi/DonasiKlien';
 import { ambilSitus } from '@/lib/situs/data';
-import { alamatPerpus, alamatSitus } from '@/lib/situs/domain';
+import { alamatSitus } from '@/lib/situs/domain';
 import './donasi.css';
 
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Donasi',
-  description: 'Cara donasi ke Baitul Qowwam: pilih nominal, transfer, lalu kabari kami. Bisa lewat rekening, QRIS, atau barang.',
+  description: 'Bantu santri Baitul Qowwam lewat transfer, QRIS, barang, atau buku. Nomor rekeningnya langsung terlihat.',
   alternates: { canonical: '/donasi' },
 };
 
-const kalam = Kalam({ weight: '400', subsets: ['latin'], variable: '--font-kalam', display: 'swap' });
+/** Tulisan tangan di contoh surat. */
+const kalam = Kalam({ weight: '400', subsets: ['latin'], variable: '--font-kalam' });
 
 export default async function HalamanDonasi() {
-  const situs = await ambilSitus();
-  const { isi, rekening } = situs;
-  const d = isi.donasi;
-  const perpus = alamatPerpus();
+  const { isi: { donasi, kontak, profil }, rekening, perpus } = await ambilSitus(), alamat = alamatSitus();
   return (
     <main id="isi" tabIndex={-1} className={kalam.variable}>
-      <DonasiKlien
-        pilihan={d.pilihan.map(x => ({ nominal: x.nominal, kata: x.kata, foto: x.foto, warna: x.warna }))}
-        rekening={rekening.rekening.map(r => ({ bank: r.bank, nomor: r.nomor, nama: r.nama }))}
-        qris={rekening.qris}
-        barang={d.barang}
-        fotoBebas={d.fotoBebas}
-        fotoBarang={d.fotoBarang}
-        guna={d.guna}
-        wa={isi.kontak.wa}
-        alamat={isi.profil.alamat}
-        peta={isi.kontak.peta}
-        perpus={perpus ? `${perpus}` : null}
-        alamatDonasi={`${alamatSitus() ?? ''}/donasi`}
-      />
+      <DonasiKlien {...donasi} {...rekening} wa={kontak.wa} peta={kontak.peta} alamat={profil.alamat} perpus={perpus} alamatDonasi={alamat && `${alamat}/donasi`} />
     </main>
   );
 }

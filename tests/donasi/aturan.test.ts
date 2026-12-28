@@ -51,10 +51,10 @@ describe('aturan donasi', () => {
 
 describe('tampilan bulatan', () => {
   it('bulatan awal dan akhir memakai titik tekan yang sama', () => {
-    expect(bulatan(10.4, 20.6, 30)).toBe('circle(30px at 10px 21px)');
+    expect(bulatan({ x: 10.4, y: 20.6, r: 0 }, 30)).toBe('circle(30px at 10px 21px)');
   });
   it('jarak menutup mencakup sudut terjauh layar', () => {
-    expect(jariMenutup(0, 0, 300, 400)).toBeCloseTo(Math.hypot(300, 400) + 10);
+    expect(jariMenutup({ x: 0, y: 0, r: 0 }, 300, 400)).toBeCloseTo(Math.hypot(300, 400) + 10);
   });
   it('bukti: tipe dan ukuran', () => {
     expect(galatBukti('image/jpeg', 1000)).toBeNull();
