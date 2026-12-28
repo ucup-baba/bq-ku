@@ -5,6 +5,7 @@ import { bucketBerkas, periksaObjekUnggahan } from '@/lib/lembaga/konteks-berkas
 import { calonDariToken, type CalonWali } from '@/lib/db/pendaftaran-repo';
 import { saveDocument } from '@/lib/db/santri-repo';
 import { berkasTerkunci, folderCalon, isiCocok, pathBerkasCalon, pathMilikCalon, periksaBerkas, type KategoriDaftar } from '@/lib/pendaftaran/berkas';
+import { byteAwal } from '@/lib/publik/penjaga';
 import { konfirmasiBerkasSchema, tiketBerkasSchema } from '@/lib/validation/pendaftaran';
 import { validationResponse } from '@/lib/validation/errors';
 
@@ -49,15 +50,6 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/** Byte awal objek di storage, tanpa mengunduh seluruh berkas. */
-async function byteAwal(admin: SupabaseClient, path: string): Promise<Uint8Array> {
-  const { data, error } = await admin.storage.from(bucketBerkas()).createSignedUrl(path, 60);
-  if (error || !data) throw new Error(error?.message ?? 'objek tidak ada');
-  const res = await fetch(data.signedUrl, { headers: { Range: 'bytes=0-15' }, cache: 'no-store' });
-  if (!res.ok) throw new Error(`storage ${res.status}`);
-  return new Uint8Array(await res.arrayBuffer()).slice(0, 16);
-}
-
 /** Konfirmasi setelah unggah: isi berkas diperiksa, lalu dicatat menunggu pemeriksaan panitia. */
 export async function PUT(req: NextRequest) {
   try {
@@ -73,7 +65,7 @@ export async function PUT(req: NextRequest) {
 
     const tolakObjek = await periksaObjekUnggahan(path, ukuran, mime);
     if (tolakObjek) return galat(tolakObjek, 400);
-    if (!isiCocok(await byteAwal(admin, path), mime)) {
+    if (!isiCocok(await byteAwal(admin, bucketBerkas(), path), mime)) {
       await admin.storage.from(bucketBerkas()).remove([path]);
       return galat('Isi berkas tidak dikenali. Unggah foto JPG, PNG, atau PDF asli.', 400);
     }

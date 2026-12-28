@@ -5,6 +5,8 @@ import { terbilang } from '@/lib/utils/terbilang';
 import type { JenisDonasi } from '@/lib/db/donatur-repo';
 import { PilihDonatur } from '@/components/donatur/PilihDonatur';
 import { KELAS_FONT_GAYA } from '@/components/donatur/PratinjauSurat';
+import { namaKabar, waktuKabar } from '@/lib/donatur/kabar-masuk';
+import { rupiah } from '@/lib/situs/donasi';
 import { Kartu } from '@/components/ui/Kartu';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { kelasField, kelasLabel } from '@/components/ui/kelas';
@@ -49,6 +51,16 @@ export function BagianDonatur({ f }: { f: FormSuratCtx }) {
             <button type="button" onClick={f.pulihkanDraf} className="tekan rounded-xl bg-[#0B5FA5] px-3 py-2 font-bold text-white hover:bg-[#094d86]">Pulihkan</button>
             <button type="button" onClick={f.buangDraf} className="tekan rounded-xl border border-bq-garis bg-bq-surface px-3 py-2 font-bold text-bq-tinta">Buang</button>
           </div>
+        </div>
+      )}
+      {f.kabar && (
+        <div role="status" className="flex items-center gap-3 rounded-2xl border border-sky-200 bg-sky-50 px-3 py-1 text-xs text-sky-950 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-100">
+          <p className="min-w-0 flex-1 py-2">
+            <strong>Kabar dari website:</strong> {namaKabar(f.kabar)}, {rupiah(f.kabar.nominal)}{f.kabar.lewat && ` lewat ${f.kabar.lewat}`}, {waktuKabar(f.kabar.createdAt)}.
+          </p>
+          {f.kabar.adaBukti && (
+            <a href={`/api/donatur/masuk/${f.kabar.id}/bukti`} target="_blank" rel="noreferrer" className="inline-flex min-h-11 shrink-0 items-center font-bold text-bq-biru hover:underline">Lihat bukti</a>
+          )}
         </div>
       )}
       {f.pesanDonaturAwal && <p className="text-xs text-bq-jingga">{f.pesanDonaturAwal}</p>}

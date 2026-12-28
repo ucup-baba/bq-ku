@@ -1,21 +1,14 @@
-import { createHmac } from 'crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { createAdminSupabase } from '@/lib/supabase/admin';
-import { kunciSesi } from '@/lib/bagikan/keamanan';
 import { DuplicateNikError } from '@/lib/db/santri-repo';
 import { ambilPengaturan, bolehMencoba, buatCalon, buatTautan, PendaftaranBelumSiapError } from '@/lib/db/pendaftaran-repo';
+import { jejakJaringan } from '@/lib/publik/penjaga';
 import { pendaftaranSchema } from '@/lib/validation/pendaftaran';
 import { validationResponse } from '@/lib/validation/errors';
 
 /** Cukup longgar untuk satu WiFi kantor saat hari pendaftaran, cukup sempit untuk menahan robot. */
 const MAKS_PER_JAM = 20;
 const MAKS_BODY = 20_000;
-
-/** Hash alamat jaringan: cukup untuk membatasi percobaan tanpa menyimpan alamat IP pendaftar. */
-function jejakJaringan(req: NextRequest): string {
-  const ip = req.headers.get('x-real-ip') ?? req.headers.get('x-forwarded-for')?.split(',')[0].trim() ?? 'tanpa-ip';
-  return createHmac('sha256', kunciSesi()).update(`daftar:${ip}`).digest('hex');
-}
 
 const galat = (error: string, status: number, code?: string) => NextResponse.json({ error, code }, { status });
 
@@ -34,7 +27,7 @@ export async function POST(req: NextRequest) {
     if (!pengaturan.buka) return galat('Pendaftaran sedang ditutup', 403, 'DITUTUP');
     const parsed = pendaftaranSchema.safeParse(body);
     if (!parsed.success) return validationResponse(parsed.error);
-    if (!(await bolehMencoba(admin, jejakJaringan(req), MAKS_PER_JAM))) {
+    if (!(await bolehMencoba(admin, jejakJaringan(req, 'daftar'), MAKS_PER_JAM))) {
       return galat('Terlalu banyak pendaftaran dari jaringan ini. Coba lagi satu jam lagi.', 429, 'TERLALU_SERING');
     }
 

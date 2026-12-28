@@ -1,5 +1,8 @@
 'use client';
 import { useState } from 'react';
+import { BarisNotifikasi } from '@/components/notifikasi/BarisNotifikasi';
+import { useNotifikasi } from '@/components/notifikasi/NotifikasiProvider';
+import { Kartu } from '@/components/ui/Kartu';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { susunRingkasan } from '@/lib/donatur/ringkasan';
 import { bandingkanBulan, keteranganPeriode, porsiAkad } from '@/lib/donatur/beranda';
@@ -14,11 +17,12 @@ import { PanelPeriode } from './beranda/PanelPeriode';
 import { unduhCsv } from './beranda/unduh-csv';
 
 /**
- * Beranda Ruang Donatur. Urutan HP: hero → angka → perlu dikirim → terbaru.
+ * Beranda Ruang Donatur. Urutan HP: kabar donasi yang perlu dicek (bila ada) → hero → angka → perlu dikirim → terbaru.
  * Desktop (bento 12 kolom): hero | perlu dikirim; angka; tren | terbaru; barang.
  */
 export function RingkasanDonatur() {
   const b = useDataBeranda();
+  const masuk = useNotifikasi().daftar?.find(n => n.id === 'donasi-masuk');
   const [periodeBuka, setPeriodeBuka] = useState(false);
   const memuat = b.statusRekap === 'memuat';
   const ringkasan = b.rekap && b.suratPeriode ? susunRingkasan(b.rekap, b.suratPeriode.filter(s => s.terkirimWa).length) : null;
@@ -27,6 +31,7 @@ export function RingkasanDonatur() {
   return (
     <>
       {b.statusRekap === 'error' && <PesanGalat className="mb-4" pesan={b.galatRekap ?? 'Gagal memuat ringkasan donasi.'} />}
+      {masuk && <Kartu varian="peringatan" className="mb-4 md:mb-5"><BarisNotifikasi n={masuk} denganBagian={false} className="p-3 md:p-4" /></Kartu>}
       <div className="bergilir grid grid-cols-1 gap-4 md:grid-cols-12 md:gap-5">
         <KartuHero className="order-1 md:col-span-7"
           total={b.rekap?.totalUang ?? null} memuat={memuat}

@@ -29,7 +29,7 @@ describe('susunMenu', () => {
     expect(href('lembaga', 'PENGURUS', 'ADMIN_SANTRI')).toEqual(['/lembaga', '/lembaga/donatur', '/lembaga/surat', '/lembaga/berkas', '/lembaga/keuangan']);
   });
   it('"Ringkasan" hanya ada bila Beranda berisi gabungan beberapa bagian', () => {
-    expect(href('donatur', 'ADMIN_DONATUR')).toEqual(['/donatur/daftar', '/donatur/surat']);
+    expect(href('donatur', 'ADMIN_DONATUR')).toEqual(['/donatur/daftar', '/donatur/surat', '/donatur/masuk']);
     expect(href('donatur', 'ADMIN_DONATUR', 'ADMIN_SANTRI')![0]).toBe('/donatur');
     expect(ruangTunggal(['ADMIN_DONATUR'])).toBe('donatur');
     expect(ruangTunggal(['SUPERADMIN'])).toBeNull();

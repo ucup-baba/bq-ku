@@ -3,13 +3,13 @@
 begin;
 
 insert into auth.users (id, email) values
-  ('00000000-0000-4000-8000-0000000000b1', 'uji-humas@contoh.test'),
-  ('00000000-0000-4000-8000-0000000000b2', 'uji-santri@contoh.test'),
-  ('00000000-0000-4000-8000-0000000000b3', 'uji-super@contoh.test');
+  ('00000000-0000-4000-8000-0000000000b1', 'uji-rls-humas@contoh.test'),
+  ('00000000-0000-4000-8000-0000000000b2', 'uji-rls-santri@contoh.test'),
+  ('00000000-0000-4000-8000-0000000000b3', 'uji-rls-super@contoh.test');
 insert into public.profiles (id, email, nama, roles, aktif) values
-  ('00000000-0000-4000-8000-0000000000b1', 'uji-humas@contoh.test', 'Uji Humas', '{HUMAS}', true),
-  ('00000000-0000-4000-8000-0000000000b2', 'uji-santri@contoh.test', 'Uji Santri', '{ADMIN_SANTRI}', true),
-  ('00000000-0000-4000-8000-0000000000b3', 'uji-super@contoh.test', 'Uji Super', '{SUPERADMIN}', true)
+  ('00000000-0000-4000-8000-0000000000b1', 'uji-rls-humas@contoh.test', 'Uji Humas', '{HUMAS}', true),
+  ('00000000-0000-4000-8000-0000000000b2', 'uji-rls-santri@contoh.test', 'Uji Santri', '{ADMIN_SANTRI}', true),
+  ('00000000-0000-4000-8000-0000000000b3', 'uji-rls-super@contoh.test', 'Uji Super', '{SUPERADMIN}', true)
   on conflict (id) do update set roles = excluded.roles, aktif = true;
 
 create or replace function pg_temp.sebagai(p uuid) returns void language sql as $$

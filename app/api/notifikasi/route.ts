@@ -23,14 +23,17 @@ export async function GET() {
     }
     if (roomsFor(user.roles).includes('donatur')) {
       tugas.push((async () => {
-        const [surat, tanpaWa] = await Promise.all([
+        const [surat, tanpaWa, masuk] = await Promise.all([
           supabase.from('surat').select('id', { head: true, count: 'exact' }).eq('terkirimWa', false),
           supabase.from('donatur').select('id', { head: true, count: 'exact' }).is('noWa', null),
+          supabase.from('donasi_masuk').select('id', { head: true, count: 'exact' }).eq('status', 'BARU'),
         ]);
         if (surat.error) throw surat.error;
         if (tanpaWa.error) throw tanpaWa.error;
         hitung.suratBelumTerkirim = surat.count ?? 0;
         hitung.donaturTanpaWa = tanpaWa.count ?? 0;
+        // Tabel belum ada (migrasi 0022) → abaikan.
+        if (!masuk.error) hitung.donasiMasuk = masuk.count ?? 0;
       })());
     }
     if (roomsFor(user.roles).includes('lembaga')) {

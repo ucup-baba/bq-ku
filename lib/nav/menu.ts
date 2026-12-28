@@ -3,7 +3,7 @@ import { roomOfPath, roomsFor, ROOM_HOME, ROOM_LABEL, type Room } from '@/lib/au
 import type { Notifikasi } from '@/lib/notifikasi/jenis';
 
 export type KunciIkon = 'beranda' | 'ringkasan' | 'donatur' | 'surat' | 'direktori' | 'pendaftaran' | 'pengguna' | 'ai' | 'tambah'
-  | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek' | 'kabar';
+  | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek' | 'kabar' | 'masuk';
 export type ItemMenu = {
   href: string; label: string; ikon: KunciIkon;
   /** Nama pendek di bar bawah HP (maks. ±9 huruf). */
@@ -23,6 +23,7 @@ const SURAT_SANTRI: ItemMenu = { href: '/surat', label: 'Surat santri', ikon: 's
 const RINGKASAN_DONATUR: ItemMenu = { href: '/donatur', label: 'Ringkasan donasi', ikon: 'ringkasan' };
 const DAFTAR_DONATUR: ItemMenu = { href: '/donatur/daftar', label: 'Daftar donatur', pendek: 'Donatur', ikon: 'donatur' };
 const SURAT_DONATUR: ItemMenu = { href: '/donatur/surat', label: 'Surat donatur', pendek: 'Surat', ikon: 'surat' };
+const DONASI_MASUK: ItemMenu = { href: '/donatur/masuk', label: 'Donasi dari website', ikon: 'masuk' };
 
 const RINGKASAN_PERPUS: ItemMenu = { href: '/perpus', label: 'Ringkasan perpus', ikon: 'ringkasan' };
 const PINJAMAN: ItemMenu = { href: '/perpus/pinjaman', label: 'Pinjaman', ikon: 'pinjaman' };
@@ -75,7 +76,7 @@ export function susunMenu(roles: UserRole[]): KelompokMenu[] {
 
   const isi: Record<Room, ItemMenu[]> = {
     santri: [DIREKTORI, ...jika(editor, PENDAFTARAN, SURAT_SANTRI)],
-    donatur: [...jika(banyak, RINGKASAN_DONATUR), DAFTAR_DONATUR, SURAT_DONATUR],
+    donatur: [...jika(banyak, RINGKASAN_DONATUR), DAFTAR_DONATUR, SURAT_DONATUR, DONASI_MASUK],
     perpus: [...jika(banyak, RINGKASAN_PERPUS), PINJAMAN, BUKU, ANGGOTA, PENULIS, DONASI_PERPUS, AUDIT, CEK, ...jika(canManageUsers(roles), CATATAN)],
     lembaga: [...jika(banyak, RINGKASAN_LEMBAGA), ...jika(!punya('santri'), SANTRI_LEMBAGA),
       ...jika(!punya('donatur'), DONATUR_LEMBAGA, SURAT_LEMBAGA), BERKAS_LEMBAGA, KEUANGAN],

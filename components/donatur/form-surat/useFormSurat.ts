@@ -4,8 +4,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { formatRupiah } from '@/lib/utils/terbilang';
 import type { JenisDonasi, GayaTulisan, SuratWithRelasi } from '@/lib/db/donatur-repo';
 import type { PilihDonaturValue } from '@/components/donatur/PilihDonatur';
+import { useNotifikasi } from '@/components/notifikasi/NotifikasiProvider';
 import { simpanDraf, bacaDraf, hapusDraf, labelWaktuDraf } from '@/lib/draf';
 import { hitungPratinjau, petakanErrorField, hariIni, FIELD_DONATUR_DIKENAL, FIELD_SURAT_DIKENAL, type FormState } from './logika';
+import { useKabarMasuk } from './useKabarMasuk';
 
 const KUNCI_DRAF = 'surat_baru';
 
@@ -37,6 +39,8 @@ export function useFormSurat(awal?: SuratWithRelasi) {
   const searchParams = useSearchParams();
   const modeEdit = !!awal;
   const donaturIdAwal = modeEdit ? null : searchParams.get('donaturId');
+  const masukId = modeEdit ? null : searchParams.get('masuk');
+  const { muatUlang } = useNotifikasi();
   const d0 = awal?.donasi;
 
   const [donatur, setDonatur] = useState<PilihDonaturValue>(
@@ -89,6 +93,12 @@ export function useFormSurat(awal?: SuratWithRelasi) {
   const [nomorDiedit, setNomorDiedit] = useState(false);
   const [gayaTulisan, setGayaTulisan] = useState<GayaTulisan>(awal?.gayaTulisan ?? 'KALAM');
 
+  // Datang dari "Cocok, buat surat" di Donasi dari website (?masuk=...): isiannya diambil dari kabar donatur.
+  const { kabar, pesan: pesanKabar } = useKabarMasuk(masukId, i => {
+    setDonatur(i.donatur); setJenis(i.jenis); setBentuk('UANG'); setKeterangan(i.keterangan); ubahTanggalDonasi(i.tanggal);
+    setNominal(i.nominal); setNominalTeks(formatRupiah(i.nominal));
+  });
+
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [donaturFieldErrors, setDonaturFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -117,25 +127,27 @@ export function useFormSurat(awal?: SuratWithRelasi) {
   }, [tanggalSurat]);
 
   // ── Draf (surat baru saja): isian disimpan di perangkat, ditawarkan dipulihkan saat dibuka lagi.
+  // Surat dari kabar website tidak memakainya: isiannya selalu bisa diambil lagi dari kabarnya.
+  const tanpaDraf = modeEdit || !!masukId;
   const [drafTersedia, setDrafTersedia] = useState<{ nama: string; waktu: string; isi: IsiDrafSurat } | null>(null);
   const drafDicek = useRef(false);
   useEffect(() => {
-    if (modeEdit) return;
+    if (tanpaDraf) return;
     const d = bacaDraf<IsiDrafSurat>(KUNCI_DRAF);
     if (d && drafBermakna(d.isi)) {
       setDrafTersedia({ nama: d.isi.donatur.nama.trim(), waktu: labelWaktuDraf(d.savedAt), isi: d.isi });
     }
     drafDicek.current = true;
-  }, [modeEdit]);
+  }, [tanpaDraf]);
 
   useEffect(() => {
     // Jangan menimpa draf lama yang belum diputuskan (pulihkan/buang).
-    if (modeEdit || !drafDicek.current || drafTersedia) return;
+    if (tanpaDraf || !drafDicek.current || drafTersedia) return;
     const isi: IsiDrafSurat = { donatur, jenis, bentuk, nominal, deskripsiBarang, tanggalDonasi, tanggalSurat, tanggalSuratManual, keterangan, gayaTulisan };
     if (!drafBermakna(isi)) return;
     const t = setTimeout(() => simpanDraf(KUNCI_DRAF, isi), 600);
     return () => clearTimeout(t);
-  }, [modeEdit, drafTersedia, donatur, jenis, bentuk, nominal, deskripsiBarang, tanggalDonasi, tanggalSurat, tanggalSuratManual, keterangan, gayaTulisan]);
+  }, [tanpaDraf, drafTersedia, donatur, jenis, bentuk, nominal, deskripsiBarang, tanggalDonasi, tanggalSurat, tanggalSuratManual, keterangan, gayaTulisan]);
 
   const pulihkanDraf = () => {
     if (!drafTersedia) return;
@@ -234,6 +246,7 @@ export function useFormSurat(awal?: SuratWithRelasi) {
         nomorSurat,
         tanggalSurat,
         gayaTulisan,
+        masukId: kabar?.id,
       };
       const res = await fetch('/api/donatur/surat', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -254,10 +267,11 @@ export function useFormSurat(awal?: SuratWithRelasi) {
       }
       if (!res.ok) { setError(data.error || 'Gagal membuat surat.'); return; }
 
-      hapusDraf(KUNCI_DRAF);
+      if (!tanpaDraf) hapusDraf(KUNCI_DRAF);
+      if (kabar) muatUlang();
       router.push('/donatur/surat/' + data.data.id);
     } catch {
-      setError(pesanGagalJaringan(true));
+      setError(pesanGagalJaringan(!tanpaDraf));
     } finally {
       setBusy(false);
     }
@@ -272,7 +286,7 @@ export function useFormSurat(awal?: SuratWithRelasi) {
   };
 
   return {
-    donatur, ubahDonatur, pesanDonaturAwal,
+    donatur, ubahDonatur, pesanDonaturAwal: pesanDonaturAwal ?? pesanKabar, kabar,
     jenis, setJenis, bentuk, setBentuk, nominal, nominalTeks, ubahNominal,
     deskripsiBarang, setDeskripsiBarang, tanggalDonasi, setTanggalDonasi: ubahTanggalDonasi,
     tanggalSurat, setTanggalSurat, tanggalSuratIkut: !tanggalSuratManual, keterangan, setKeterangan,

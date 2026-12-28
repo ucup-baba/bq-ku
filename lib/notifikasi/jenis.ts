@@ -1,7 +1,7 @@
 import type { Room } from '@/lib/auth/rooms';
 
 export type Notifikasi = {
-  id: 'calon-baru' | 'surat-belum-terkirim' | 'donatur-tanpa-wa' | 'akun-menunggu' | 'berkas-lembaga' | 'perpus-pengajuan' | 'perpus-klaim' | 'perpus-cek';
+  id: 'calon-baru' | 'donasi-masuk' | 'surat-belum-terkirim' | 'donatur-tanpa-wa' | 'akun-menunggu' | 'berkas-lembaga' | 'perpus-pengajuan' | 'perpus-klaim' | 'perpus-cek';
   judul: string;
   sub: string;
   href: string;
@@ -20,7 +20,7 @@ export function labelLencana(total: number): string {
 }
 
 /** Menyusun daftar notifikasi dari hitungan mentah; hitungan 0/undefined tidak ditampilkan. */
-export function susunNotifikasi(h: { calonBaru?: number; suratBelumTerkirim?: number; donaturTanpaWa?: number; akunMenunggu?: number; berkasLembaga?: number; perpusPengajuan?: number; perpusKlaim?: number;
+export function susunNotifikasi(h: { calonBaru?: number; donasiMasuk?: number; suratBelumTerkirim?: number; donaturTanpaWa?: number; akunMenunggu?: number; berkasLembaga?: number; perpusPengajuan?: number; perpusKlaim?: number;
   /** dicek null = sesi bulan ini belum dimulai. */
   perpusCek?: { label: string; dicek: number | null; total?: number };
 }): Notifikasi[] {
@@ -29,6 +29,11 @@ export function susunNotifikasi(h: { calonBaru?: number; suratBelumTerkirim?: nu
     id: 'calon-baru', ruang: 'santri', jumlah: h.calonBaru,
     judul: `${h.calonBaru} calon santri menunggu keputusan`, sub: 'Periksa berkasnya, lalu terima atau tolak',
     href: '/pendaftaran',
+  });
+  if (h.donasiMasuk) out.push({
+    id: 'donasi-masuk', ruang: 'donatur', jumlah: h.donasiMasuk,
+    judul: `${h.donasiMasuk} donasi dari website perlu dicek`, sub: 'Cocokkan dengan mutasi bank, lalu buat suratnya',
+    href: '/donatur/masuk',
   });
   if (h.berkasLembaga) out.push({
     id: 'berkas-lembaga', ruang: 'lembaga', jumlah: h.berkasLembaga,

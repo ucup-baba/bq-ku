@@ -21,9 +21,9 @@ export const PESAN_KELOLA_MATI = 'Pengelolaan berkas sedang dinonaktifkan Supera
  * Pastikan objek hasil unggah langsung benar-benar ada, dengan ukuran & tipe sesuai klaim klien.
  * Memakai kunci admin karena sebelum baris versi ada, RLS belum mengizinkan siapa pun membacanya.
  */
-export async function periksaObjekUnggahan(path: string, ukuran: number, mime: string): Promise<string | null> {
+export async function periksaObjekUnggahan(path: string, ukuran: number, mime: string, bucket = bucketBerkas()): Promise<string | null> {
   const i = path.lastIndexOf('/');
-  const { data, error } = await createAdminSupabase().storage.from(bucketBerkas())
+  const { data, error } = await createAdminSupabase().storage.from(bucket)
     .list(path.slice(0, i), { search: path.slice(i + 1), limit: 1 });
   const obj = data?.find(o => o.name === path.slice(i + 1));
   if (error || !obj) return 'Berkas belum terunggah. Coba unggah ulang.';

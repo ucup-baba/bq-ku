@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireRoom, authErrorResponse } from '@/lib/auth/session';
+import { cocokkanKabar, pastikanBelumCocok } from '@/lib/db/donasi-masuk-repo';
 import { createDonasi, createSurat, listSurat, peekNomorUrut, bumpNomorUrut, NomorSuratDipakaiError } from '@/lib/db/donatur-repo';
+import { GalatSitus } from '@/lib/situs/api';
 import { donasiSchema, suratSchema } from '@/lib/validation/donatur';
 import { validationResponse } from '@/lib/validation/errors';
 import { isTanggalIso, parseLimit } from '@/lib/validation/query';
@@ -14,6 +16,8 @@ const bodySchema = z.object({
   nomorSurat: suratSchema.shape.nomorSurat,
   tanggalSurat: suratSchema.shape.tanggalSurat,
   gayaTulisan: suratSchema.shape.gayaTulisan,
+  /** Kabar donasi dari website yang diselesaikan oleh surat ini. */
+  masukId: z.uuid().optional(),
 }).refine(d => d.donasi || d.donasiId, { path: ['donasi'], message: 'Data donasi wajib ada' });
 
 /** Balasan 409 standar berikut usulan nomor pengganti (hanya mengintip, tidak menaikkan counter). */
@@ -60,7 +64,8 @@ export async function POST(req: NextRequest) {
     const { supabase, user } = await requireRoom('donatur');
     const parsed = bodySchema.safeParse(await req.json());
     if (!parsed.success) return validationResponse(parsed.error);
-    const { donasi, donasiId, nomorSurat, tanggalSurat, gayaTulisan } = parsed.data;
+    const { donasi, donasiId, nomorSurat, tanggalSurat, gayaTulisan, masukId } = parsed.data;
+    if (masukId) await pastikanBelumCocok(supabase, masukId);
 
     // Lapisan 1: nomorSurat dikirim klien, jadi bentrok sering terjadi
     // (dua admin, formulir lama) bukan cuma saat balapan murni. Periksa
@@ -93,6 +98,11 @@ export async function POST(req: NextRequest) {
       } catch (bumpErr) {
         console.error('Gagal memperbarui counter nomor surat setelah surat tersimpan:', bumpErr);
       }
+      // Sama seperti counter: suratnya sudah jadi, jadi gagal menandai kabar tidak boleh terlihat sebagai gagal menyimpan.
+      if (masukId) {
+        await cocokkanKabar(supabase, masukId, idDonasi, user.id)
+          .catch(e => console.error('Gagal menandai kabar donasi setelah surat tersimpan:', e));
+      }
 
       return NextResponse.json({ success: true, data: surat }, { status: 201 });
     } catch (e) {
@@ -108,6 +118,7 @@ export async function POST(req: NextRequest) {
   } catch (e: any) {
     const authRes = authErrorResponse(e);
     if (authRes) return authRes;
+    if (e instanceof GalatSitus) return NextResponse.json({ error: e.message }, { status: e.status });
     console.error('Create surat error:', e);
     return NextResponse.json({ error: 'Gagal membuat surat' }, { status: 500 });
   }
