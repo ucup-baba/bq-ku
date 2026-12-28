@@ -7,7 +7,7 @@ export function BingkaiPublik({ children, className }: { children: React.ReactNo
       <div className={twMerge('mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-4 py-5 sm:px-8 sm:py-8', className)}>
         <header className="flex items-center gap-3 print:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/icons/icon-192.png" alt="" width={40} height={40} className="h-10 w-10 rounded-xl" />
+          <img src="/icons/logo-bq.webp" alt="" width={44} height={44} className="h-11 w-11 dark:rounded-xl dark:bg-white dark:p-0.5" />
           <p className="text-sm font-extrabold">Baitul Qowwam</p>
         </header>
         {children}

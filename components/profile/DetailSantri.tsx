@@ -9,6 +9,7 @@ import { TautanUtama } from '@/components/ui/Tombol';
 import { useMedia } from '@/components/ui/useMedia';
 import { SantriPosterCv } from './SantriPosterCv';
 import { TabBerkas } from './TabBerkas';
+import { IzinPublikasi } from '@/components/santri/IzinPublikasi';
 import { MenuSantri } from './MenuSantri';
 import { useModeRuang } from '@/components/ruang/ModeRuang';
 
@@ -23,6 +24,13 @@ export function DetailSantri({ santri, bolehUbah = true }: { santri: Santri; bol
   // Desktop: CV & Berkas berdampingan tanpa tab. HP: bertab.
   const desktop = useMedia('(min-width: 1024px)');
   const pilih = (t: Tab) => router.replace(pathname + (t === 'berkas' ? '?tab=berkas' : ''), { scroll: false });
+
+  const berkas = (
+    <>
+      <TabBerkas santri={santri} bolehUbah={bolehUbah} />
+      {!mode.bacaSaja && bolehUbah && <IzinPublikasi santri={santri} />}
+    </>
+  );
 
   return (
     <div className="space-y-4">
@@ -41,12 +49,12 @@ export function DetailSantri({ santri, bolehUbah = true }: { santri: Santri; bol
         <div className="grid grid-cols-[minmax(0,1fr)_380px] items-start gap-6">
           <SantriPosterCv santri={santri as never} />
           <aside className="sticky top-6 space-y-3 print:hidden" aria-label="Kelengkapan berkas">
-            <TabBerkas santri={santri} bolehUbah={bolehUbah} />
+            {berkas}
           </aside>
         </div>
       ) : (
         <div key={tab} className="animate-halaman">
-          {tab === 'cv' ? <SantriPosterCv santri={santri as never} /> : <TabBerkas santri={santri} bolehUbah={bolehUbah} />}
+          {tab === 'cv' ? <SantriPosterCv santri={santri as never} /> : <div className="space-y-3">{berkas}</div>}
         </div>
       )}
     </div>

@@ -103,3 +103,6 @@ export const skemaLangkahSantri = {
   4: santriBase.pick({ jenjang: true, kelas: true, sekolahSekarang: true })
     .refine(kelasCocokJenjang, { path: ['kelas'], message: 'Kelas tidak sesuai jenjang (SMP 7–9, SMA/SMK 10–12)' }),
 } as const;
+
+export const izinSantriSchema = z.object({ izinNama: z.boolean().optional(), izinFoto: z.boolean().optional() })
+  .refine(d => d.izinNama !== undefined || d.izinFoto !== undefined, 'Tidak ada yang diubah');

@@ -62,10 +62,14 @@ export type Santri = {
   tanggalDaftar?: string | null;
   catatanPendaftaran?: string | null;
   diputuskanAt?: string | null;
+  /** Izin wali untuk website (migrasi 0023); tidak ada = migrasinya belum dijalankan. */
+  izinNama?: boolean;
+  izinFoto?: boolean;
+  izinDiubahAt?: string | null;
   documents?: SantriDocument[];
 };
 
-type KolomPendaftaran = 'statusPendaftaran' | 'nomorPendaftaran' | 'tanggalDaftar' | 'catatanPendaftaran' | 'diputuskanAt';
+type KolomPendaftaran = 'statusPendaftaran' | 'nomorPendaftaran' | 'tanggalDaftar' | 'catatanPendaftaran' | 'diputuskanAt' | 'izinNama' | 'izinFoto' | 'izinDiubahAt';
 export type SantriInput = Omit<Santri, 'id' | 'createdAt' | 'updatedAt' | 'documents' | 'fotoFormalUrl' | 'fotoProfilUrl' | 'keahlian' | KolomPendaftaran> & {
   keahlian?: string[] | string | null;
 };

@@ -22,6 +22,10 @@ describe('skema pengguna', () => {
   });
 });
 
+it('peran HUMAS bisa diundang', () => {
+  expect(invitePenggunaSchema.safeParse({ nama: 'Uji', email: 'h@x.id', roles: ['HUMAS'] }).success).toBe(true);
+});
+
 describe('peran PENGURUS', () => {
   it('diterima saat mengundang', () => {
     const r = invitePenggunaSchema.safeParse({ nama: 'Ketua', email: 'k@x.id', roles: ['PENGURUS', 'ADMIN_SANTRI'] });

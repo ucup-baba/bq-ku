@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowSquareOut, Check, Copy, GearSix } from '@phosphor-icons/react';
+import { ArrowSquareOut, Check, Copy, GearSix, Printer } from '@phosphor-icons/react';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { LembarBawah } from '@/components/ui/LembarBawah';
 import { PesanGalat } from '@/components/ui/PesanGalat';
@@ -19,12 +20,13 @@ export function PengaturanFormulir({ awal }: { awal: PengaturanPendaftaran }) {
   const [dialog, setDialog] = useState(false);
   const [tahun, setTahun] = useState(String(awal.tahunMasuk));
   const [wa, setWa] = useState(awal.kontakWa ?? '');
+  const [ulang, setUlang] = useState({ sampai: awal.daftarUlangSampai ?? '', tempat: awal.daftarUlangTempat ?? '' });
   const [fields, setFields] = useState<Record<string, string>>({});
   const [galat, setGalat] = useState<string | null>(null);
   const [sibuk, setSibuk] = useState(false);
   const [tersalin, setTersalin] = useState(false);
 
-  const simpan = async (baru: { buka: boolean; tahunMasuk: number; kontakWa: string | null }) => {
+  const simpan = async (baru: PengaturanPendaftaran) => {
     setSibuk(true); setGalat(null); setFields({});
     try {
       setP(await kirimApi<PengaturanPendaftaran>('/api/pendaftaran/pengaturan', 'PUT', baru));
@@ -40,7 +42,7 @@ export function PengaturanFormulir({ awal }: { awal: PengaturanPendaftaran }) {
     try { await navigator.clipboard.writeText(url); setTersalin(true); setTimeout(() => setTersalin(false), 2500); }
     catch { window.prompt('Salin tautan ini:', url); }
   };
-  const bukaDialog = () => { setTahun(String(p.tahunMasuk)); setWa(p.kontakWa ?? ''); setGalat(null); setFields({}); setDialog(true); };
+  const bukaDialog = () => { setTahun(String(p.tahunMasuk)); setWa(p.kontakWa ?? ''); setUlang({ sampai: p.daftarUlangSampai ?? '', tempat: p.daftarUlangTempat ?? '' }); setGalat(null); setFields({}); setDialog(true); };
 
   return (
     <section aria-label="Formulir publik" className={kelasKartu('biasa', 'p-4 sm:p-5')}>
@@ -67,16 +69,18 @@ export function PengaturanFormulir({ awal }: { awal: PengaturanPendaftaran }) {
           ) : <TombolUtama onClick={bukaDialog}>Buka pendaftaran</TombolUtama>}
           <a href="/pendaftaranbq" target="_blank" rel="noopener"
             className={kelasTombol}><ArrowSquareOut size={18} aria-hidden="true" /> Lihat formulir</a>
-
+          <Link href="/pendaftaran/cetak" className={kelasTombol}><Printer size={18} aria-hidden="true" /> Cetak formulir</Link>
         </div>
       </div>
       {galat && !dialog && <PesanGalat pesan={galat} className="mt-3" />}
 
       <LembarBawah buka={dialog} onTutup={() => { if (!sibuk) setDialog(false); }} judul={p.buka ? 'Pengaturan pendaftaran' : 'Buka pendaftaran'}>
-        <form noValidate className="space-y-5" onSubmit={e => { e.preventDefault(); simpan({ buka: true, tahunMasuk: Number(tahun), kontakWa: wa }); }}>
+        <form noValidate className="space-y-5" onSubmit={e => { e.preventDefault(); simpan({ buka: true, tahunMasuk: Number(tahun), kontakWa: wa, daftarUlangSampai: ulang.sampai, daftarUlangTempat: ulang.tempat }); }}>
           <Isian nama="tahunMasuk" label="Tahun masuk" nilai={tahun} onUbah={v => setTahun(v.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" galat={fields.tahunMasuk}
             petunjuk={/^\d{4}$/.test(tahun) ? `Tampil sebagai tahun ajaran ${tahunAjaran(Number(tahun))}` : undefined} />
           <Isian nama="kontakWa" label="WhatsApp panitia" opsional nilai={wa} onUbah={setWa} type="tel" inputMode="tel" galat={fields.kontakWa} petunjuk="Tampil di halaman publik untuk wali yang ingin bertanya" />
+          <Isian nama="daftarUlangSampai" label="Daftar ulang paling lambat" opsional nilai={ulang.sampai} onUbah={v => setUlang(u => ({ ...u, sampai: v }))} type="date" galat={fields.daftarUlangSampai} />
+          <Isian nama="daftarUlangTempat" label="Tempat daftar ulang" opsional nilai={ulang.tempat} onUbah={v => setUlang(u => ({ ...u, tempat: v }))} maxLength={90} placeholder="Contoh: kantor pondok" galat={fields.daftarUlangTempat} petunjuk="Otomatis masuk ke pesan WhatsApp untuk calon yang diterima" />
           {galat && <PesanGalat pesan={galat} />}
           <TombolUtama type="submit" disabled={sibuk} className="w-full">{sibuk ? 'Menyimpan…' : p.buka ? 'Simpan' : 'Buka pendaftaran'}</TombolUtama>
           {p.buka && (

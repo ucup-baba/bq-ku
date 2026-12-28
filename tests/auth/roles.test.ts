@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { canEditSantri, canDeleteSantri, canManageUsers, canManageDonatur, getRoleLabel, ALL_ROLES } from '@/lib/auth/roles';
+import { canEditSantri, canDeleteSantri, canManageUsers, canManageDonatur, canManageSitus, getRoleLabel, ALL_ROLES } from '@/lib/auth/roles';
 
 describe('izin berbasis banyak peran', () => {
   it('ADMIN_SANTRI boleh mengubah santri, tidak boleh menghapus', () => {
@@ -29,5 +29,13 @@ describe('izin berbasis banyak peran', () => {
   it('peran Pustakawan terdaftar', () => {
     expect(ALL_ROLES).toContain('PUSTAKAWAN');
     expect(getRoleLabel('PUSTAKAWAN')).toBe('Pustakawan');
+  });
+  it('peran Humas hanya mengelola website', () => {
+    expect(ALL_ROLES).toContain('HUMAS');
+    expect(getRoleLabel('HUMAS')).toBe('Humas');
+    expect(canManageSitus(['HUMAS'])).toBe(true);
+    expect(canManageSitus(['SUPERADMIN'])).toBe(true);
+    expect(canManageSitus(['ADMIN_SANTRI', 'ADMIN_DONATUR', 'PENGURUS', 'PUSTAKAWAN', 'VIEWER'])).toBe(false);
+    expect(canEditSantri(['HUMAS']) || canManageDonatur(['HUMAS']) || canManageUsers(['HUMAS'])).toBe(false);
   });
 });

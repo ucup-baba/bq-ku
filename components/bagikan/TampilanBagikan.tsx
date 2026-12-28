@@ -12,7 +12,7 @@ export function KerangkaBagikan({ children }: { children: React.ReactNode }) {
     <main className="flex min-h-dvh items-start justify-center bg-bq-bg px-4 py-8 text-bq-tinta sm:items-center">
       <div className="w-full max-w-xl space-y-4">
         <div className="flex items-center gap-3">
-          <img src="/icons/icon-192.png" alt="" width={44} height={44} className="h-11 w-11 rounded-2xl" />
+          <img src="/icons/logo-bq.webp" alt="" width={44} height={44} className="h-11 w-11 dark:rounded-xl dark:bg-white dark:p-0.5" />
           <div>
             <p className="text-sm font-extrabold">Panti Asuhan Baitul Qowwam</p>
             <p className="text-xs text-bq-redup">Berkas yang dibagikan</p>

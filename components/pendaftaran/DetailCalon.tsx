@@ -6,6 +6,8 @@ import type { Santri } from '@/lib/db/santri-repo';
 import { tahunAjaran, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { calculateAge, formatDateIndonesian, formatNikDisplay } from '@/lib/utils/formatters';
 import { nomorWali } from '@/lib/santri/pengingat';
+import { IzinPublikasi } from '@/components/santri/IzinPublikasi';
+import { PanelWawancara, type RingkasPanel } from '@/components/wawancara/PanelWawancara';
 import { HapusCalon } from './HapusCalon';
 import { LencanaStatus } from './LencanaStatus';
 import { PanelKeputusan } from './PanelKeputusan';
@@ -30,7 +32,7 @@ function Rincian({ judul, isi, awal }: { judul: string; isi: [string, React.Reac
 }
 
 /** Satu pendaftar: berkas & biodata untuk diperiksa, keputusan di samping. */
-export function DetailCalon({ santri, bolehHapus }: { santri: Santri; bolehHapus: boolean }) {
+export function DetailCalon({ santri, bolehHapus, wawancara, petugasLain, daftarUlang }: { santri: Santri; bolehHapus: boolean; petugasLain: string[]; daftarUlang: string | null; /** undefined = migrasi wawancara belum dijalankan. */ wawancara?: RingkasPanel | null }) {
   const wa = nomorWali(santri.kontakWali);
   const usia = calculateAge(santri.tanggalLahir);
   return (
@@ -39,7 +41,10 @@ export function DetailCalon({ santri, bolehHapus }: { santri: Santri; bolehHapus
         kembali={{ href: '/pendaftaran', label: 'Kembali ke pendaftaran' }}
         aksi={<><LencanaStatus status={(santri.statusPendaftaran ?? 'CALON') as StatusPendaftaran} /><TombolIkon href={`/santri/${santri.id}/edit`} ikon={PencilSimple} label="Ubah biodata" /></>} />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
-        <aside className="lg:sticky lg:top-6 lg:order-2"><PanelKeputusan santri={santri} /></aside>
+        <aside className="tanpa-scrollbar space-y-4 lg:sticky lg:top-6 lg:order-2 lg:-mx-4 lg:max-h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:px-4 lg:pb-6">
+          {wawancara !== undefined && <PanelWawancara santriId={santri.id} nama={santri.namaLengkap} nomor={santri.nomorPendaftaran ?? ''} wa={wa} w={wawancara} masihCalon={(santri.statusPendaftaran ?? 'CALON') === 'CALON'} petugasLain={petugasLain} />}
+          <PanelKeputusan santri={santri} daftarUlang={daftarUlang} />
+        </aside>
         <div className="min-w-0 space-y-4">
           <PeriksaBerkas santriId={santri.id} nama={santri.namaLengkap} docs={santri.documents ?? []} />
           <Rincian judul="Calon santri"
@@ -61,6 +66,7 @@ export function DetailCalon({ santri, bolehHapus }: { santri: Santri; bolehHapus
             ['Tujuan', `${santri.jenjang} kelas ${santri.kelas}`], ['Tahun ajaran', santri.tahunMasuk ? tahunAjaran(santri.tahunMasuk) : null],
             ['Sekolah asal', santri.asalSekolahSebelumnya], ['Sekolah tujuan', santri.sekolahSekarang], ['Hafalan', santri.riwayatTahfidz],
           ]} />
+          <IzinPublikasi santri={santri} />
           {bolehHapus && santri.statusPendaftaran !== 'DITERIMA' && <HapusCalon id={santri.id} nama={santri.namaLengkap} nomor={santri.nomorPendaftaran ?? ''} />}
         </div>
       </div>

@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {
-  CaretRight, PaperPlaneTilt, WhatsappLogo, UserCirclePlus, UserPlus, FolderSimple, BookBookmark, ArrowUUpLeft, QrCode, CheckCircle, type Icon,
+  CaretRight, PaperPlaneTilt, WhatsappLogo, UserCirclePlus, UserPlus, FolderSimple, BookBookmark, ArrowUUpLeft, QrCode, CheckCircle, HandCoins, type Icon,
 } from '@phosphor-icons/react';
 import { IkonUbin, type WarnaUbin } from '@/components/ui/IkonUbin';
 import { ROOM_LABEL } from '@/lib/auth/rooms';
@@ -9,6 +9,7 @@ import type { Notifikasi } from '@/lib/notifikasi/jenis';
 
 const IKON: Record<Notifikasi['id'], { ikon: Icon; warna: WarnaUbin }> = {
   'calon-baru': { ikon: UserPlus, warna: 'hijau' },
+  'donasi-masuk': { ikon: HandCoins, warna: 'jingga' },
   'surat-belum-terkirim': { ikon: PaperPlaneTilt, warna: 'jingga' },
   'donatur-tanpa-wa': { ikon: WhatsappLogo, warna: 'hijau' },
   'akun-menunggu': { ikon: UserCirclePlus, warna: 'ungu' },

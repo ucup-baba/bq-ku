@@ -15,9 +15,16 @@ export const BERKAS_DAFTAR = [
   { kategori: 'SERTIFIKAT_PRESTASI', label: 'Sertifikat prestasi atau hafalan', petunjuk: 'Bila punya', wajib: false },
 ] as const;
 
-export type KategoriDaftar = (typeof BERKAS_DAFTAR)[number]['kategori'];
-export const KATEGORI_DAFTAR = BERKAS_DAFTAR.map(b => b.kategori) as [KategoriDaftar, ...KategoriDaftar[]];
-export const labelBerkasDaftar = (k: string): string => BERKAS_DAFTAR.find(b => b.kategori === k)?.label ?? k;
+/** Diminta di halaman wawancara, bukan saat mendaftar (butuh migrasi 0024). */
+export const BERKAS_WAWANCARA = [
+  { kategori: 'RAPOR_AKHIR', label: 'Rapor semester terakhir', petunjuk: 'Halaman nilai', wajib: false },
+  { kategori: 'RAPOR_SEBELUM', label: 'Rapor semester sebelumnya', petunjuk: 'Halaman nilai', wajib: false },
+] as const;
+export const BERKAS_CALON = [...BERKAS_DAFTAR, ...BERKAS_WAWANCARA] as const;
+
+export type KategoriDaftar = (typeof BERKAS_CALON)[number]['kategori'];
+export const KATEGORI_DAFTAR = BERKAS_CALON.map(b => b.kategori) as [KategoriDaftar, ...KategoriDaftar[]];
+export const labelBerkasDaftar = (k: string): string => BERKAS_CALON.find(b => b.kategori === k)?.label ?? k;
 
 export const UKURAN_MAKS = 10 * 1024 * 1024;
 export const EKSTENSI: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'application/pdf': 'pdf' };
@@ -70,8 +77,9 @@ export type BerkasCalon = { kategori: KategoriDaftar; status: StatusBerkasCalon;
 /** Status tiap berkas untuk halaman wali. Pas foto tersimpan di kolom foto, jadi tidak punya status periksa. */
 export function susunBerkasCalon(
   docs: { kategori: string; statusVerifikasi: string; catatanVerifikasi?: string | null }[], punyaPasFoto: boolean,
+  jenis: readonly { kategori: KategoriDaftar }[] = BERKAS_DAFTAR,
 ): BerkasCalon[] {
-  return BERKAS_DAFTAR.map(({ kategori }) => {
+  return jenis.map(({ kategori }) => {
     if (kategori === 'PAS_FOTO') return { kategori, status: punyaPasFoto ? 'menunggu' : 'belum', catatan: null };
     const d = docs.find(x => x.kategori === kategori);
     if (!d) return { kategori, status: 'belum', catatan: null };

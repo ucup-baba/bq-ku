@@ -1,4 +1,4 @@
-export type UserRole = 'SUPERADMIN' | 'PENGURUS' | 'ADMIN_SANTRI' | 'ADMIN_DONATUR' | 'PUSTAKAWAN' | 'VIEWER';
+export type UserRole = 'SUPERADMIN' | 'PENGURUS' | 'ADMIN_SANTRI' | 'ADMIN_DONATUR' | 'PUSTAKAWAN' | 'HUMAS' | 'VIEWER';
 
 export interface UserSession {
   id: string;
@@ -14,8 +14,9 @@ export function canDeleteSantri(roles: UserRole[]): boolean { return has(roles, 
 export function canVerifyDocuments(roles: UserRole[]): boolean { return has(roles, 'SUPERADMIN', 'ADMIN_SANTRI'); }
 export function canManageUsers(roles: UserRole[]): boolean { return has(roles, 'SUPERADMIN'); }
 export function canManageDonatur(roles: UserRole[]): boolean { return has(roles, 'SUPERADMIN', 'ADMIN_DONATUR'); }
+export function canManageSitus(roles: UserRole[]): boolean { return has(roles, 'SUPERADMIN', 'HUMAS'); }
 
-export const ALL_ROLES: UserRole[] = ['SUPERADMIN', 'PENGURUS', 'ADMIN_SANTRI', 'ADMIN_DONATUR', 'PUSTAKAWAN', 'VIEWER'];
+export const ALL_ROLES: UserRole[] = ['SUPERADMIN', 'PENGURUS', 'ADMIN_SANTRI', 'ADMIN_DONATUR', 'PUSTAKAWAN', 'HUMAS', 'VIEWER'];
 
 export function getRoleLabel(role: UserRole): string {
   switch (role) {
@@ -24,6 +25,7 @@ export function getRoleLabel(role: UserRole): string {
     case 'ADMIN_SANTRI': return 'Admin Santri';
     case 'ADMIN_DONATUR': return 'Admin Donatur';
     case 'PUSTAKAWAN': return 'Pustakawan';
+    case 'HUMAS': return 'Humas';
     case 'VIEWER': return 'Viewer / Wali Santri';
     default: return role;
   }

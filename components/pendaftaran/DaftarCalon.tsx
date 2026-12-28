@@ -9,6 +9,7 @@ import { InisialUbin } from '@/components/ui/InisialUbin';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { kelasInput } from '@/components/ui/kelas';
 import type { CalonRingkas } from '@/lib/db/pendaftaran-repo';
+import { keadaanWawancara, type RingkasWawancara } from '@/lib/wawancara/jadwal';
 import { LABEL_STATUS, tanggalWib, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 
 const STATUS: StatusPendaftaran[] = ['CALON', 'DITERIMA', 'DITOLAK'];
@@ -19,12 +20,13 @@ const KOSONG: Record<StatusPendaftaran, string> = {
 };
 
 /** Daftar pendaftar per status, terbaru dulu. */
-export function DaftarCalon({ daftar }: { daftar: CalonRingkas[] }) {
+export function DaftarCalon({ daftar, wawancara = [] }: { daftar: CalonRingkas[]; wawancara?: RingkasWawancara[] }) {
+  const perCalon = useMemo(() => new Map(wawancara.map(w => [w.santriId, w])), [wawancara]);
   const [status, setStatus] = useState<StatusPendaftaran>('CALON');
   const [cari, setCari] = useState('');
   const q = useDeferredValue(cari.trim().toLowerCase());
   const cocok = useMemo(() => daftar.filter(c => !q
-    || [c.namaLengkap, c.nomorPendaftaran, c.asalSekolahSebelumnya, c.kontakWali].some(v => v?.toLowerCase().includes(q))), [daftar, q]);
+    || [c.namaLengkap, c.nomorPendaftaran, c.asalSekolahSebelumnya, c.kontakWali, perCalon.get(c.id)?.petugas].some(v => v?.toLowerCase().includes(q))), [daftar, q, perCalon]);
   const tampil = cocok.filter(c => c.statusPendaftaran === status);
 
   return (
@@ -34,7 +36,7 @@ export function DaftarCalon({ daftar }: { daftar: CalonRingkas[] }) {
           opsi={STATUS.map(s => ({ value: s, label: LABEL_STATUS[s], jumlah: cocok.filter(c => c.statusPendaftaran === s).length }))} />
         <div className="relative sm:w-72">
           <MagnifyingGlass size={18} weight="bold" aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-bq-redup" />
-          <input type="search" value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari nama, nomor, sekolah" aria-label="Cari pendaftar" className={twMerge(kelasInput, 'pl-11')} />
+          <input type="search" value={cari} onChange={e => setCari(e.target.value)} placeholder="Cari nama, nomor, petugas" aria-label="Cari pendaftar" className={twMerge(kelasInput, 'pl-11')} />
         </div>
       </div>
       {tampil.length === 0 ? (
@@ -52,6 +54,7 @@ export function DaftarCalon({ daftar }: { daftar: CalonRingkas[] }) {
                   </span>
                   <span className="min-w-0 text-xs text-bq-redup lg:text-sm lg:text-bq-tinta">
                     <span className="block truncate">{c.jenjang} kelas {c.kelas}<span className="hidden lg:inline">{c.asalSekolahSebelumnya ? `, dari ${c.asalSekolahSebelumnya}` : ''}</span></span>
+                    {status === 'CALON' && <span className={`block truncate lg:text-xs ${perCalon.get(c.id)?.jadwalAt ? 'font-semibold text-bq-tinta' : 'text-bq-redup'}`}>{keadaanWawancara(perCalon.get(c.id))}</span>}
                   </span>
                   <span className="hidden truncate text-sm text-bq-redup lg:block">{tanggalWib(c.tanggalDaftar)}</span>
                 </span>

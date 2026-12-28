@@ -1,9 +1,9 @@
-import { canEditSantri, canManageDonatur, canManageUsers, type UserRole } from '@/lib/auth/roles';
+import { canEditSantri, canManageDonatur, canManageSitus, canManageUsers, type UserRole } from '@/lib/auth/roles';
 import { roomOfPath, roomsFor, ROOM_HOME, ROOM_LABEL, type Room } from '@/lib/auth/rooms';
 import type { Notifikasi } from '@/lib/notifikasi/jenis';
 
 export type KunciIkon = 'beranda' | 'ringkasan' | 'donatur' | 'surat' | 'direktori' | 'pendaftaran' | 'pengguna' | 'ai' | 'tambah'
-  | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek';
+  | 'folder' | 'keuangan' | 'buku' | 'audit' | 'pinjaman' | 'anggota' | 'penulis' | 'catatan' | 'cek' | 'kabar' | 'masuk' | 'galeri' | 'isi';
 export type ItemMenu = {
   href: string; label: string; ikon: KunciIkon;
   /** Nama pendek di bar bawah HP (maks. ±9 huruf). */
@@ -23,6 +23,7 @@ const SURAT_SANTRI: ItemMenu = { href: '/surat', label: 'Surat santri', ikon: 's
 const RINGKASAN_DONATUR: ItemMenu = { href: '/donatur', label: 'Ringkasan donasi', ikon: 'ringkasan' };
 const DAFTAR_DONATUR: ItemMenu = { href: '/donatur/daftar', label: 'Daftar donatur', pendek: 'Donatur', ikon: 'donatur' };
 const SURAT_DONATUR: ItemMenu = { href: '/donatur/surat', label: 'Surat donatur', pendek: 'Surat', ikon: 'surat' };
+const DONASI_MASUK: ItemMenu = { href: '/donatur/masuk', label: 'Donasi dari website', ikon: 'masuk' };
 
 const RINGKASAN_PERPUS: ItemMenu = { href: '/perpus', label: 'Ringkasan perpus', ikon: 'ringkasan' };
 const PINJAMAN: ItemMenu = { href: '/perpus/pinjaman', label: 'Pinjaman', ikon: 'pinjaman' };
@@ -40,6 +41,11 @@ const DONATUR_LEMBAGA: ItemMenu = { href: '/lembaga/donatur', label: 'Donatur', 
 const SURAT_LEMBAGA: ItemMenu = { href: '/lembaga/surat', label: 'Surat', ikon: 'surat' };
 const BERKAS_LEMBAGA: ItemMenu = { href: '/lembaga/berkas', label: 'Berkas lembaga', pendek: 'Berkas', ikon: 'folder' };
 const KEUANGAN: ItemMenu = { href: '/lembaga/keuangan', label: 'Keuangan', ikon: 'keuangan', segera: true };
+
+const RINGKASAN_SITUS: ItemMenu = { href: '/situs', label: 'Ringkasan website', ikon: 'ringkasan' };
+const KABAR: ItemMenu = { href: '/situs/kabar', label: 'Kabar', ikon: 'kabar' };
+const GALERI: ItemMenu = { href: '/situs/galeri', label: 'Galeri', ikon: 'galeri' };
+const ISI_SITUS: ItemMenu = { href: '/situs/isi', label: 'Isi halaman', ikon: 'isi' };
 
 const PENGGUNA: ItemMenu = { href: '/pengguna', label: 'Pengguna & peran', ikon: 'pengguna' };
 const AI: ItemMenu = { href: '/ai', label: 'AI & OCR', ikon: 'ai' };
@@ -72,12 +78,13 @@ export function susunMenu(roles: UserRole[]): KelompokMenu[] {
 
   const isi: Record<Room, ItemMenu[]> = {
     santri: [DIREKTORI, ...jika(editor, PENDAFTARAN, SURAT_SANTRI)],
-    donatur: [...jika(banyak, RINGKASAN_DONATUR), DAFTAR_DONATUR, SURAT_DONATUR],
+    donatur: [...jika(banyak, RINGKASAN_DONATUR), DAFTAR_DONATUR, SURAT_DONATUR, DONASI_MASUK],
     perpus: [...jika(banyak, RINGKASAN_PERPUS), PINJAMAN, BUKU, ANGGOTA, PENULIS, DONASI_PERPUS, AUDIT, CEK, ...jika(canManageUsers(roles), CATATAN)],
     lembaga: [...jika(banyak, RINGKASAN_LEMBAGA), ...jika(!punya('santri'), SANTRI_LEMBAGA),
       ...jika(!punya('donatur'), DONATUR_LEMBAGA, SURAT_LEMBAGA), BERKAS_LEMBAGA, KEUANGAN],
+    situs: [...jika(banyak, RINGKASAN_SITUS), KABAR, GALERI, ISI_SITUS],
   };
-  const urutan: Room[] = ['santri', 'donatur', 'perpus', 'lembaga'];
+  const urutan: Room[] = ['santri', 'donatur', 'perpus', 'lembaga', 'situs'];
   return [
     { id: 'utama', label: 'Utama', item: [BERANDA] },
     ...urutan.filter(punya).map(r => ({ id: r, label: ROOM_LABEL[r], item: isi[r] })),
@@ -90,6 +97,7 @@ export function aksiCepat(roles: UserRole[]): AksiCepat[] {
   const out: AksiCepat[] = [];
   if (canEditSantri(roles)) out.push({ href: '/tambah', label: 'Santri baru', sub: 'Isi data dan pindai berkas', ikon: 'direktori', ruang: 'santri' });
   if (canManageDonatur(roles)) out.push({ href: '/donatur/surat/baru', label: 'Surat donatur', sub: 'Catat donasi dan buat ucapan terima kasih', ikon: 'surat', ruang: 'donatur' });
+  if (canManageSitus(roles)) out.push({ href: '/situs/kabar/baru', label: 'Kabar baru', sub: 'Tulis cerita atau kegiatan untuk website', ikon: 'kabar', ruang: 'situs' });
   return out;
 }
 
@@ -111,8 +119,9 @@ export function slotHp(roles: UserRole[]): SlotHp[] {
     donatur: [DAFTAR_DONATUR, SURAT_DONATUR],
     perpus: [PINJAMAN, ANGGOTA],
     lembaga: [...(rooms.includes('santri') ? [] : [SANTRI_LEMBAGA]), ...(rooms.includes('donatur') ? [] : [DONATUR_LEMBAGA])],
+    situs: [KABAR, GALERI],
   };
-  const urutan = (['santri', 'donatur', 'perpus', 'lembaga'] as Room[]).filter(r => rooms.includes(r) && pintas[r].length > 0);
+  const urutan = (['santri', 'donatur', 'perpus', 'lembaga', 'situs'] as Room[]).filter(r => rooms.includes(r) && pintas[r].length > 0);
   const [a, b] = urutan.length > 1 ? [pintas[urutan[0]][0], pintas[urutan[1]][0]] : (pintas[urutan[0]] ?? []);
 
   const aksi = aksiCepat(roles);
@@ -123,11 +132,12 @@ export function slotHp(roles: UserRole[]): SlotHp[] {
   return [...tautan(BERANDA), ...tautan(a), ...(tengah ? [tengah] : []), ...tautan(b), { jenis: 'menu' }];
 }
 
-const HANYA_PERSIS = new Set(['/', '/donatur', '/lembaga', '/perpus']);
+const HANYA_PERSIS = new Set(['/', '/donatur', '/lembaga', '/perpus', '/situs']);
 
 export function itemAktif(pathname: string, href: string): boolean {
   if (HANYA_PERSIS.has(href)) return pathname === href;
   if (href === '/donatur/surat' && (pathname === '/donatur/surat/baru' || pathname.startsWith('/donatur/surat/baru/'))) return false;
+  if (href === '/situs/kabar' && pathname === '/situs/kabar/baru') return false;
   return pathname === href || pathname.startsWith(href + '/');
 }
 
@@ -143,8 +153,9 @@ export function jumlahTugas(href: string, daftar: Notifikasi[] | null, roles: Us
   return (daftar ?? []).filter(n => samakanPath(n.href.split('?')[0], roles) === href).reduce((a, n) => a + n.jumlah, 0);
 }
 
-/** Layar satu tugas (Buat Surat, wizard santri) punya tombol aksi menempel di bawah sendiri. */
+/** Layar satu tugas (Buat Surat, wizard santri, tulis kabar) punya tombol aksi menempel di bawah sendiri. */
 export function sembunyikanNavHp(pathname: string): boolean {
   return pathname === '/donatur/surat/baru' || pathname === '/tambah'
+    || /^\/situs\/(kabar|isi)\/[^/]+$/.test(pathname)
     || /^\/santri\/[^/]+\/edit$/.test(pathname) || /^\/donatur\/surat\/[^/]+\/edit$/.test(pathname);
 }

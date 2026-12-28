@@ -1,4 +1,4 @@
-import { House, HandHeart, Scroll, Users, UserPlus, ShieldCheck, Plus, FolderSimple, Wallet, Books, ListChecks, BookBookmark, UserList, PenNib, ChatCircleText, QrCode, ChartBar, Robot, type Icon } from '@phosphor-icons/react';
+import { House, HandHeart, Scroll, Users, UserPlus, ShieldCheck, Plus, FolderSimple, Wallet, Books, ListChecks, BookBookmark, UserList, PenNib, ChatCircleText, QrCode, ChartBar, Robot, Newspaper, HandCoins, Images, Browser, type Icon } from '@phosphor-icons/react';
 import type { KunciIkon } from '@/lib/nav/menu';
 
 export const IKON_MENU: Record<KunciIkon, Icon> = {
@@ -20,4 +20,8 @@ export const IKON_MENU: Record<KunciIkon, Icon> = {
   penulis: PenNib,
   catatan: ChatCircleText,
   cek: QrCode,
+  kabar: Newspaper,
+  masuk: HandCoins,
+  galeri: Images,
+  isi: Browser,
 };

@@ -9,7 +9,7 @@ import { LembarBawah } from '@/components/ui/LembarBawah';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { TombolUtama } from '@/components/ui/Tombol';
 import type { SantriDocument } from '@/lib/db/santri-repo';
-import { BERKAS_DAFTAR } from '@/lib/pendaftaran/berkas';
+import { BERKAS_DAFTAR, BERKAS_WAWANCARA } from '@/lib/pendaftaran/berkas';
 import { kirimApi, pesanGalat } from './kirim';
 
 const STATUS: Record<string, { teks: string; kelas: string }> = {
@@ -53,7 +53,8 @@ export function PeriksaBerkas({ santriId, nama, docs }: { santriId: string; nama
     } catch (e) { setGalat(pesanGalat(e)); } finally { setSibuk(null); }
   };
 
-  const baris = BERKAS_DAFTAR.filter(b => b.kategori !== 'PAS_FOTO')
+  // Rapor baru diminta di formulir wawancara, jadi barisnya muncul setelah ada.
+  const baris = [...BERKAS_DAFTAR.filter(b => b.kategori !== 'PAS_FOTO'), ...BERKAS_WAWANCARA.filter(b => docs.some(d => d.kategori === b.kategori))]
     .map(b => ({ ...b, dok: docs.find(d => d.kategori === b.kategori) }));
   const belumAda = baris.filter(b => b.wajib && !b.dok).map(b => b.label);
 

@@ -2,14 +2,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowCounterClockwise, Check, CheckCircle, Copy, WhatsappLogo } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, Check, Printer, CheckCircle, Copy, WhatsappLogo } from '@phosphor-icons/react';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { kelasField } from '@/components/ui/kelas';
 import { LembarBawah } from '@/components/ui/LembarBawah';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { kelasTombolUtama, TombolUtama } from '@/components/ui/Tombol';
 import type { Santri } from '@/lib/db/santri-repo';
-import { pesanDiterima, pesanTautan, tautanWa } from '@/lib/pendaftaran/pesan';
+import { pesanBelumDiterima, pesanDiterima, pesanTautan, tautanWa } from '@/lib/pendaftaran/pesan';
 import { tanggalWib, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { nomorWali } from '@/lib/santri/pengingat';
 import { statusBerkas } from '@/lib/santri/ringkasan';
@@ -19,7 +19,7 @@ type Dialog = 'terima' | 'tolak' | 'tautan' | null;
 const kelasLembut = 'tekan inline-flex h-11 w-full items-center justify-center gap-2 rounded-2xl border border-bq-garis px-4 text-sm font-bold hover:border-bq-biru disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru';
 
 /** Keputusan panitia dan jalur menghubungi wali. */
-export function PanelKeputusan({ santri }: { santri: Santri }) {
+export function PanelKeputusan({ santri, daftarUlang }: { santri: Santri; daftarUlang: string | null }) {
   const router = useRouter();
   const [dialog, setDialog] = useState<Dialog>(null);
   const [alasan, setAlasan] = useState('');
@@ -78,18 +78,22 @@ export function PanelKeputusan({ santri }: { santri: Santri }) {
         <>
           <div>
             <h2 id="judul-keputusan" className="flex items-center gap-2 text-base font-extrabold"><CheckCircle size={22} weight="fill" className="text-bq-hijau" aria-hidden="true" /> Diterima sebagai santri</h2>
-            <p className="mt-0.5 text-sm text-bq-redup">Diputuskan {tanggalWib(santri.diputuskanAt)}. {siap ? '' : `Masih ada ${keadaan}.`}</p>
+            <p className="mt-0.5 text-sm text-bq-redup">{daftarUlang ? `Daftar ulang ${daftarUlang}. ` : 'Tanggal daftar ulang belum diisi di Pendaftaran, Pengaturan. '}{siap ? '' : `Masih ada ${keadaan}.`}</p>
           </div>
-          {wa && <a href={tautanWa(wa, pesanDiterima({ nama, nomor }))} target="_blank" rel="noopener noreferrer" className={`${kelasTombolUtama} w-full`}><WhatsappLogo size={20} weight="fill" aria-hidden="true" /> Kabari wali</a>}
+          {wa && <a href={tautanWa(wa, pesanDiterima({ nama, nomor, daftarUlang }))} target="_blank" rel="noopener noreferrer" className={`${kelasTombolUtama} w-full`}><WhatsappLogo size={20} weight="fill" aria-hidden="true" /> Kabari wali</a>}
+          <Link href={`/pendaftaran/cetak?calon=${santri.id}`} className={kelasLembut}><Printer size={20} aria-hidden="true" /> Cetak lembar daftar ulang</Link>
           <Link href={`/santri/${santri.id}`} className={kelasLembut}>Buka profil santri</Link>
         </>
       )}
       {status === 'DITOLAK' && (
+        <>
         <div>
           <h2 id="judul-keputusan" className="text-base font-extrabold">Tidak diterima</h2>
           <p className="mt-0.5 text-sm text-bq-redup">Diputuskan {tanggalWib(santri.diputuskanAt)}.</p>
           {santri.catatanPendaftaran && <p className="mt-2 text-sm">Alasan: {santri.catatanPendaftaran}</p>}
         </div>
+        {wa && <a href={tautanWa(wa, pesanBelumDiterima({ nama, nomor }))} target="_blank" rel="noopener noreferrer" className={kelasLembut}><WhatsappLogo size={20} weight="fill" className="text-bq-hijau" aria-hidden="true" /> Kabari wali</a>}
+        </>
       )}
       {status !== 'DITOLAK' && <button type="button" onClick={siapkanTautan} className={kelasLembut}><WhatsappLogo size={20} weight="fill" className="text-bq-hijau" aria-hidden="true" /> {siap ? 'Kirim tautan tanda bukti' : 'Minta berkas ke wali'}</button>}
       {status !== 'CALON' && (

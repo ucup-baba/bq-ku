@@ -11,6 +11,8 @@ import { BagianSantri, KerangkaSantri, type TataSantri } from '@/components/sant
 import { RingkasanDonatur } from '@/components/donatur/RingkasanDonatur';
 import { BerandaPerpus } from '@/components/perpus/BerandaPerpus';
 import { BerandaLembaga } from '@/components/lembaga/BerandaLembaga';
+import { BerandaSitus } from '@/components/situs/BerandaSitus';
+import { alamatSitus } from '@/lib/situs/domain';
 
 export const metadata = { title: 'Beranda — BQ-ku' };
 
@@ -33,6 +35,7 @@ export default async function BerandaPage() {
   const ruang = ruangTunggal(user.roles);
   if (ruang === 'perpus') return <BerandaPerpus kepala={kepala} />;
   if (ruang === 'lembaga') return <BerandaLembaga kepala={kepala} />;
+  if (ruang === 'situs') return <BerandaSitus kepala={kepala} alamatSitus={alamatSitus()} />;
 
   const editor = canEditSantri(user.roles);
   const tata = tataSantri(editor);

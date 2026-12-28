@@ -59,6 +59,9 @@ export function PilihDonatur({
   const namaSebelumnyaRef = useRef(value.nama);
   const donaturIdSebelumnyaRef = useRef(value.donaturId);
 
+  // Nama tanpa id datang dari luar (kabar donasi website, draf yang dipulihkan): tampilkan sebagai donatur baru, bukan kotak cari yang kosong.
+  useEffect(() => { if (!value.donaturId && value.nama) setModeBaru(true); }, [value.donaturId, value.nama]);
+
   useEffect(() => {
     if (tandaiDonaturBaru({
       modeBaru,

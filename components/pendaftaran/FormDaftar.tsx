@@ -6,6 +6,7 @@ import { PesanGalat } from '@/components/ui/PesanGalat';
 import { TombolUtama } from '@/components/ui/Tombol';
 import { bacaDraf, hapusDraf, simpanDraf } from '@/lib/draf';
 import { labelBerkasDaftar, BERKAS_DAFTAR, type KategoriDaftar } from '@/lib/pendaftaran/berkas';
+import { IZIN, JENJANG, KEADAAN, KELAMIN, kelasUntuk, KET_IZIN, PERNYATAAN, TANYA_IZIN } from '@/lib/pendaftaran/pilihan';
 import { simpanBukti } from '@/lib/pendaftaran/bukti-tersimpan';
 import { unggahBerkas } from '@/lib/pendaftaran/unggah';
 import { tahunAjaran } from '@/lib/pendaftaran/status';
@@ -27,15 +28,6 @@ const KUNCI_DRAF = 'daftar-santri';
 const rapikanData = (d: Data): Data => ({
   ...d, namaLengkap: rapikanNamaOrang(d.namaLengkap), namaAyah: rapikanNamaOrang(d.namaAyah), namaIbu: rapikanNamaOrang(d.namaIbu), tempatLahir: rapikanNamaTempat(d.tempatLahir),
 });
-
-const KELAMIN = [{ nilai: 'IKHWAN', label: 'Laki-laki' }, { nilai: 'AKHWAT', label: 'Perempuan' }];
-const KEADAAN = [
-  { nilai: 'REGULER', label: 'Orang tua lengkap' }, { nilai: 'YATIM', label: 'Yatim', ket: 'Ayah sudah wafat' },
-  { nilai: 'PIATU', label: 'Piatu', ket: 'Ibu sudah wafat' }, { nilai: 'YATIM_PIATU', label: 'Yatim piatu', ket: 'Keduanya sudah wafat' },
-  { nilai: 'DHUAFA', label: 'Dhuafa', ket: 'Orang tua lengkap, keluarga kurang mampu' },
-];
-const JENJANG = [{ nilai: 'SMP', label: 'SMP' }, { nilai: 'SMA', label: 'SMA' }, { nilai: 'SMK', label: 'SMK' }];
-const kelasUntuk = (jenjang: string) => (jenjang === 'SMP' ? ['7', '8', '9'] : ['10', '11', '12']).map(k => ({ nilai: k, label: `Kelas ${k}` }));
 
 /** Isi tiap bagian pada langkah Periksa, sekaligus jalan pintas untuk mengubahnya. */
 const RINGKAS: { langkah: IdLangkahDaftar; judul: string; baris: [string, Nama][] }[] = [
@@ -88,6 +80,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
   const [data, setData] = useState<Data>(KOSONG);
   const [berkas, setBerkas] = useState<BerkasTerpilih>({});
   const [setuju, setSetuju] = useState(false);
+  const [izin, setIzin] = useState({ izinNama: false, izinFoto: false });
   const [situsWeb, setSitusWeb] = useState('');
   const [aktif, setAktif] = useState<IdLangkahDaftar>(1);
   const [tertinggi, setTertinggi] = useState(1);
@@ -147,7 +140,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
     setKirim({ teks: 'Menyimpan data…', persen: 5 });
     let hasil: { nomor: string; token: string };
     try {
-      const res = await fetch('/api/pendaftaranbq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, setuju, situsWeb }) });
+      const res = await fetch('/api/pendaftaranbq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, ...izin, setuju, situsWeb }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setKirim(null);
@@ -269,10 +262,20 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
                   ? 'Belum ada berkas. Anda tetap bisa mengirim dan menyusulkannya lewat tautan tanda bukti.'
                   : `${adaBerkas.map(b => b.label).join(', ')}.`}</p>
               </section>
+              <fieldset aria-describedby="ket-izin">
+                <legend className="font-extrabold">{TANYA_IZIN}</legend>
+                <p id="ket-izin" className="mt-1 text-sm text-bq-redup">{KET_IZIN}</p>
+                {IZIN.map(([k, teks]) => (
+                  <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3 pt-2">
+                    <input type="checkbox" name={k} checked={izin[k]} onChange={e => setIzin(i => ({ ...i, [k]: e.target.checked }))} className="h-5 w-5 shrink-0 accent-bq-tombol" />
+                    <span>{teks}</span>
+                  </label>
+                ))}
+              </fieldset>
               <div>
                 <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${galat.setuju ? 'border-rose-400' : 'border-bq-garis'}`}>
                   <input type="checkbox" name="setuju" checked={setuju} onChange={e => { setSetuju(e.target.checked); setGalat({}); }} className="mt-0.5 h-5 w-5 shrink-0 accent-bq-tombol" />
-                  <span>Data di atas benar, dan saya mengizinkan Baitul Qowwam menyimpannya beserta berkasnya untuk keperluan pendaftaran santri.</span>
+                  <span>{PERNYATAAN}</span>
                 </label>
                 {galat.setuju && <p role="alert" className="mt-1.5 text-sm font-semibold text-rose-600 dark:text-rose-400">{galat.setuju}</p>}
               </div>

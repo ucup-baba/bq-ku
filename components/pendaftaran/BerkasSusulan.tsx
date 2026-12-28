@@ -2,7 +2,7 @@
 import { useId, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle, CircleNotch, Clock, UploadSimple, WarningCircle } from '@phosphor-icons/react';
-import { berkasTerkunci, BERKAS_DAFTAR, TERIMA_BERKAS, TERIMA_FOTO, type BerkasCalon } from '@/lib/pendaftaran/berkas';
+import { berkasTerkunci, BERKAS_CALON, TERIMA_BERKAS, TERIMA_FOTO, type BerkasCalon } from '@/lib/pendaftaran/berkas';
 import type { StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { unggahBerkas } from '@/lib/pendaftaran/unggah';
 
@@ -18,7 +18,7 @@ function Baris({ b, token, terkunci }: { b: BerkasCalon; token: string; terkunci
   const router = useRouter();
   const [sibuk, setSibuk] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
-  const info = BERKAS_DAFTAR.find(x => x.kategori === b.kategori)!;
+  const info = BERKAS_CALON.find(x => x.kategori === b.kategori)!;
   const t = TANDA[b.status];
   const teks = b.kategori === 'PAS_FOTO' && b.status === 'menunggu' ? 'Terkirim' : t.teks;
 

@@ -46,7 +46,11 @@ export type IdLangkahDaftar = (typeof LANGKAH_DAFTAR)[number]['id'];
 
 const PANJANG_MAKS = 500;
 export const pendaftaranSchema = calon.merge(keluarga).merge(sekolah)
-  .extend({ setuju: z.literal(true, { message: 'Centang pernyataan ini untuk mengirim' }) })
+  .extend({
+    setuju: z.literal(true, { message: 'Centang pernyataan ini untuk mengirim' }),
+    // Izin untuk website terpisah dari persetujuan pendaftaran, dan boleh tidak dicentang.
+    izinNama: z.boolean().default(false), izinFoto: z.boolean().default(false),
+  })
   .refine(kelasCocokJenjang, PESAN_KELAS)
   .superRefine((d, ctx) => {
     for (const [k, v] of Object.entries(d)) {
@@ -81,6 +85,8 @@ export const pengaturanPendaftaranSchema = z.object({
   tahunMasuk: z.number().int().min(2020, 'Tahun masuk tidak valid').max(2100, 'Tahun masuk tidak valid'),
   kontakWa: z.string().trim().transform(v => (v === '' ? null : normalizeWa(v))).nullable()
     .refine(v => v == null || /^62\d{8,13}$/.test(v), 'Nomor WhatsApp tidak valid'),
+  daftarUlangSampai: z.string().trim().transform(v => v || null).nullable().default(null).refine(v => v == null || (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))), 'Tanggalnya tidak valid'),
+  daftarUlangTempat: z.string().trim().max(90, 'Maksimal 90 huruf').transform(v => v || null).nullable().default(null),
 });
 
 export const putusanSchema = z.object({

@@ -6,6 +6,7 @@ import type { UserRole } from '@/lib/auth/roles';
 import { identitasDari } from '@/lib/auth/identitas';
 import type { Bahasa } from '@/lib/perpus/ddc';
 import { hostPerpus, putusanSesi, ruteHostPerpus, type HalamanSesi } from '@/lib/perpus/domain';
+import { hostSitus, ruteHostSitus } from '@/lib/situs/domain';
 
 /**
  * Hanya memutuskan redirect. Halaman di baliknya tidak membaca cookie di server, jadi cukup
@@ -53,9 +54,21 @@ async function proxyPerpus(request: NextRequest) {
   return NextResponse.redirect(url);
 }
 
+/** Situs publik: tanpa sesi sama sekali, jadi tidak ada cookie yang dibaca atau ditulis. */
+function proxySitus(request: NextRequest) {
+  const rute = ruteHostSitus(request.nextUrl.pathname);
+  if (rute.jenis === 'lewat') return NextResponse.next();
+  if (rute.jenis === 'tolak') return new NextResponse('Not Found', { status: 404 });
+  const url = request.nextUrl.clone();
+  url.pathname = rute.ke;
+  return NextResponse.rewrite(url);
+}
+
 export async function proxy(request: NextRequest) {
-  if (hostPerpus(request.headers.get('host'))) return proxyPerpus(request);
-  if (/^\/(perpusbq|api\/perpus-publik)(\/|$)/.test(request.nextUrl.pathname)) return new NextResponse('Not Found', { status: 404 });
+  const host = request.headers.get('host');
+  if (hostPerpus(host)) return proxyPerpus(request);
+  if (hostSitus(host)) return proxySitus(request);
+  if (/^\/(perpusbq|situsbq|api\/(?:perpus|situs)-publik)(\/|$)/.test(request.nextUrl.pathname)) return new NextResponse('Not Found', { status: 404 });
 
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
