@@ -13,7 +13,7 @@ import { ambilDaftarKabar, ambilKabar } from './kabar-publik';
 import { judulKartu, potongFoto, UKURAN_KARTU, type Bidik } from './tautan';
 
 type Kartu = {
-  foto: string | null; bidik: Bidik; judul: string[]; ukuran: number; atas?: string;
+  foto: string | null; bidik: Bidik; judul: string[]; ukuran: number; atas?: string; bawah?: string;
   /** Judul kabar memakai titik putih biasa: di tengah kalimat titik warna mengganggu bacaan. */
   polos?: boolean;
   /** Warna latar kartu donasi. Fotonya menjadi lingkaran di kanan, seperti di halaman donasi. */
@@ -55,7 +55,7 @@ export async function isiKartu(nama: string[]): Promise<Kartu | null> {
     // Benda bundar di film beranda (helm) digeser ke kanan supaya tidak tertutup judul.
     case 'beranda': return {
       ...dariFoto(film?.foto ?? isi.pembuka.foto), ...(film ? { bidik: { x: film.x, y: film.y, diX: 0.8, besar: 1.18 } } : {}),
-      judul: ['Bisa jadi', 'apa saja.'], ukuran: 178,
+      judul: ['Bisa jadi', 'apa saja.'], ukuran: 148, bawah: judulKartu(isi.pembuka.keyakinan, 170),
     };
     case 'donasi': {
       const p = isi.donasi.pilihan.find(x => x.foto) ?? isi.donasi.pilihan[0];
@@ -119,14 +119,16 @@ async function lapisanTulisan(k: Kartu): Promise<Buffer> {
   const { logo, fonts } = await ambilAset();
   const gambar = new ImageResponse(
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', fontFamily: 'Gabarito, GabaritoExt', color: k.latar ? TINTA : '#fff' }}>
-      <div style={{ position: 'absolute', top: 0, left: 0, display: 'flex', alignItems: 'center', gap: 16, padding: '16px 34px 16px 28px', background: '#fff', color: TINTA, borderBottomRightRadius: 44, fontSize: 42, fontWeight: 700, letterSpacing: '-0.01em' }}>
-        <img src={logo} width={72} height={72} alt="" />
-        Baitul Qowwam
-      </div>
       <div style={{ display: 'flex', flexDirection: 'column', padding: '150px 48px 44px 52px',
         ...(k.latar ? {} : { backgroundImage: 'linear-gradient(to top, rgba(22,17,47,.86) 0%, rgba(22,17,47,.64) 52%, rgba(22,17,47,.4) 74%, rgba(22,17,47,.1) 91%, rgba(22,17,47,0) 100%)' }) }}>
         {k.atas && <div style={{ display: 'flex', marginBottom: 14, fontSize: k.latar ? 56 : 38, fontWeight: 700 }}>{k.atas}</div>}
         <Judul {...k} />
+        {k.bawah && <div style={{ display: 'flex', marginTop: 26, fontSize: 37, lineHeight: 1.26, fontWeight: 700, letterSpacing: '-0.01em' }}>{k.bawah}</div>}
+      </div>
+      {/* Ditulis terakhir supaya bayangan foto tidak menutupi alas putih logonya. */}
+      <div style={{ position: 'absolute', top: 0, left: 0, display: 'flex', alignItems: 'center', gap: 16, padding: '16px 34px 16px 28px', background: '#fff', color: TINTA, borderBottomRightRadius: 44, fontSize: 42, fontWeight: 700, letterSpacing: '-0.01em' }}>
+        <img src={logo} width={72} height={72} alt="" />
+        Baitul Qowwam
       </div>
     </div>,
     { ...UKURAN_KARTU, fonts },
