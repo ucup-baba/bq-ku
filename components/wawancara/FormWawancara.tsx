@@ -9,8 +9,8 @@ import { GalatKirim, kirimApi, pesanGalat } from '@/components/pendaftaran/kirim
 import { bacaDraf, hapusDraf, simpanDraf } from '@/lib/draf';
 import { langkahBergalat, periksaPertanyaan, periksaTatib } from '@/lib/wawancara/jawaban';
 import { berlaku, cariPertanyaan, kolomTampil, LANGKAH, type Bagian, type Jawaban, type Kolom, type Konteks, type NilaiJawaban, type Pertanyaan } from '@/lib/wawancara/pertanyaan';
-import { bacaTatib, type PilihanTatib, type Tatib } from '@/lib/wawancara/tatib';
-import { BacaTatib } from './BacaTatib';
+import { bacaTatib, pisahTatib, type PilihanTatib, type Tatib } from '@/lib/wawancara/tatib';
+import { AturanLain, BacaTatib } from './BacaTatib';
 
 type Data = Record<string, unknown>;
 const titik = (v: unknown) => String(v ?? '').replace(/\D/g, '').slice(0, 9).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
@@ -52,7 +52,7 @@ export function FormWawancara({ token, bagian, nomor, konteks, tatib }: {
   const router = useRouter();
   const langkah = LANGKAH[bagian];
   const anak = bagian === 'anak';
-  const butir = tatib?.butir ?? [];
+  const { pokok: butir, lain } = pisahTatib(tatib?.butir ?? []);
   const KUNCI = `wawancara-${nomor}-${bagian}`;
   const [data, setData] = useState<Data>({});
   const [aktif, setAktif] = useState(0);
@@ -161,6 +161,13 @@ export function FormWawancara({ token, bagian, nomor, konteks, tatib }: {
             <BacaTatib butir={butir} nilai={bacaTatib(data.tatib)} galat={galat} onUbah={ubahTatib} />
             <Isian nama="tatibTanya" label={anak ? 'Ada yang mau kamu tanyakan soal aturan ini?' : 'Ada yang ingin ditanyakan tentang tata tertib?'} opsional besar baris={3}
               nilai={String(data.tatibTanya ?? '')} onUbah={v => ubah('tatibTanya', v)} galat={galat.tatibTanya} className="border-t border-bq-garis pt-6" />
+            {lain.length > 0 && (
+              <section aria-labelledby="aturan-lain" className="mt-8 border-t border-bq-garis pt-6">
+                <h2 id="aturan-lain" className="text-lg font-extrabold">Aturan lainnya</h2>
+                <p className="mb-2 mt-1 text-sm text-bq-redup">{anak ? 'Tidak perlu dijawab sekarang. Kalau kamu diterima, semuanya kita baca bareng saat daftar ulang.' : 'Tidak perlu dijawab sekarang. Kalau diterima, semuanya dibaca lengkap dan ditandatangani saat daftar ulang.'}</p>
+                <AturanLain butir={lain} />
+              </section>
+            )}
           </>
         )}
         {terakhir && <p className="mt-7 text-sm text-bq-redup">{anak ? 'Setelah dikirim, jawabanmu tidak bisa diubah dari sini. Kalau ada yang keliru, bilang saja saat wawancara.' : 'Setelah dikirim, jawabannya tidak bisa diubah dari sini. Kalau ada yang keliru, sampaikan saat wawancara.'}</p>}

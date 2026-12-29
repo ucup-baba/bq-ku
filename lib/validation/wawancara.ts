@@ -52,6 +52,7 @@ export const tatibSchema = z.object({
     pasal: optionalText.transform(v => v ?? ''),
     inti: baris.refine(a => a.length > 0, 'Tulis minimal satu aturan'),
     lengkap: baris,
+    pokok: z.boolean().optional(),
   })).min(1, 'Tambah minimal satu aturan').max(40, 'Maksimal 40 kelompok aturan')
     .refine(b => new Set(b.map(x => x.id)).size === b.length, 'Ada aturan yang kembar'),
 });

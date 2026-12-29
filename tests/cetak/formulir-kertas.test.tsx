@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { KertasDaftarUlang, KertasPendaftaran, KertasTatib, KertasWawancara } from '@/components/cetak/FormulirKertas';
+import { KertasDaftarUlang, KertasPendaftaran, KertasTatib, KertasTatibLengkap, KertasWawancara } from '@/components/cetak/FormulirKertas';
 import { BERKAS_DAFTAR } from '@/lib/pendaftaran/berkas';
 import { IZIN, KEADAAN, PERNYATAAN } from '@/lib/pendaftaran/pilihan';
 import { cariPertanyaan, LANGKAH, pemicuKolom, PERTANYAAN, type Bagian } from '@/lib/wawancara/pertanyaan';
@@ -57,6 +57,14 @@ it('tata tertib menampilkan ringkasan dengan centang orang tua dan anak', () => 
   expect(t).toContain('Isi ringkas.');
   expect(t).not.toContain('Isi panjang.');
   expect(t.match(/Setuju/g)).toHaveLength(2);
+});
+
+it('aturan pokok dicentang sebelum wawancara, teks lengkapnya untuk daftar ulang', () => {
+  const b = (id: string, pokok?: boolean) => ({ id, judul: `Aturan ${id}`, pasal: 'Pasal 1', inti: [`Ringkas ${id}.`], lengkap: ['Pasal 1', `Panjang ${id}.`], pokok });
+  const tatib = { kelompok: 'AKHWAT', butir: [b('a', true), b('b')] } as never;
+  const t = baca(<KertasTatib tahun="2027/2028" tatib={tatib} />), l = baca(<KertasTatibLengkap tahun="2027/2028" tatib={tatib} />);
+  expect(t).toContain('Ringkas a.'); expect(t).not.toContain('Ringkas b.'); expect(t).toContain('saat daftar ulang');
+  for (const x of ['santri putri', 'Panjang a.', 'Panjang b.']) expect(l).toContain(x);
 });
 
 it('lembar daftar ulang memuat data calon, tetapi biayanya tetap kosong untuk disepakati', () => {

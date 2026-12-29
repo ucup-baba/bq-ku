@@ -8,8 +8,8 @@ import { kelasKartu } from '@/components/ui/Kartu';
 import { kirimApi, pesanGalat } from '@/components/pendaftaran/kirim';
 import { PEGANGAN, type Catatan, type IsiCatatan, type IsiNilai, type KunciNilai, type Nilai, type StatusCatatan } from '@/lib/wawancara/nilai';
 import { berlaku, PERTANYAAN, tampilJawaban, terjawab, type Bagian, type Jawaban, type Konteks, type Pertanyaan, type Topik, labelUmum } from '@/lib/wawancara/pertanyaan';
-import { bacaTatib, bandingkanTatib, kunciButir, KUNCI_TANYA_TATIB, KUNCI_TATIB, NAMA_KELOMPOK, type BandingTatib, type Kelompok, type PilihanTatib, type Tatib } from '@/lib/wawancara/tatib';
-import { IsiButir } from './BacaTatib';
+import { bacaTatib, bandingkanTatib, kunciButir, KUNCI_TANYA_TATIB, KUNCI_TATIB, NAMA_KELOMPOK, pisahTatib, type BandingTatib, type Kelompok, type PilihanTatib, type Tatib } from '@/lib/wawancara/tatib';
+import { AturanLain, IsiButir } from './BacaTatib';
 import { HasilWawancara } from './HasilWawancara';
 import { KartuTanya } from './KartuTanya';
 import { useCatat } from './useCatat';
@@ -54,7 +54,8 @@ export function RuangWawancara({ d }: { d: DataRuang }) {
 
   const jawabanOrtu = (d.ortu ?? {}) as Jawaban, jawabanAnak = (d.anak ?? {}) as Jawaban;
   const tatibOrtu = bacaTatib(d.ortu?.[KUNCI_TATIB]), tatibAnak = bacaTatib(d.anak?.[KUNCI_TATIB]);
-  const banding = bandingkanTatib(d.tatib?.butir ?? [], tatibOrtu, tatibAnak);
+  const { pokok, lain } = pisahTatib(d.tatib?.butir ?? []);
+  const banding = bandingkanTatib(pokok, tatibOrtu, tatibAnak);
   const bahas = banding.filter(b => b.bahas), setuju = banding.filter(b => !b.bahas);
   const pertanyaan = PERTANYAAN.filter(p => berlaku(p, d.konteks, p.oleh === 'ortu' ? jawabanOrtu : jawabanAnak));
   const wajibTanya = [...pertanyaan.map(p => p.id), ...bahas.map(b => kunciButir(b.butir.id))];
@@ -138,7 +139,7 @@ export function RuangWawancara({ d }: { d: DataRuang }) {
                   ) : (
                     <>
                       <p className="mt-1 text-sm text-bq-redup">{!d.ortu && !d.anak ? 'Keluarga belum membacanya di formulir. Bacakan yang penting, lalu tandai.'
-                        : bahas.length ? 'Yang perlu dibahas: masih ada pertanyaan, atau belum disetujui keduanya.' : 'Semua aturan sudah dibaca dan disetujui orang tua dan anak.'}</p>
+                        : bahas.length ? 'Yang perlu dibahas: masih ada pertanyaan, atau belum disetujui keduanya.' : `Semua aturan${lain.length ? ' pokok' : ''} sudah dibaca dan disetujui orang tua dan anak.`}</p>
                       {bahas.length > 0 && <div className="mt-4 divide-y divide-bq-garis">{bahas.map(kartuButir)}</div>}
                       {setuju.length > 0 && (
                         <details className="group mt-3 border-t border-bq-garis pt-3">
@@ -146,6 +147,14 @@ export function RuangWawancara({ d }: { d: DataRuang }) {
                             {setuju.length} aturan sudah disetujui keduanya <CaretDown size={16} weight="bold" aria-hidden="true" className="transition-transform group-open:rotate-180" />
                           </summary>
                           <ul className="mt-2 space-y-5 text-sm">{setuju.map(({ butir }) => <li key={butir.id}><h3 className="text-base font-extrabold">{butir.judul}</h3><IsiButir butir={butir} /></li>)}</ul>
+                        </details>
+                      )}
+                      {lain.length > 0 && (
+                        <details className="group mt-3 border-t border-bq-garis pt-3">
+                          <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-2 font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru [&::-webkit-details-marker]:hidden">
+                            {lain.length} aturan lainnya, dibaca lengkap saat daftar ulang <CaretDown size={16} weight="bold" aria-hidden="true" className="transition-transform group-open:rotate-180" />
+                          </summary>
+                          <div className="mt-2 text-sm"><AturanLain butir={lain} /></div>
                         </details>
                       )}
                     </>

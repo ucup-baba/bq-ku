@@ -1,7 +1,7 @@
 import { BERKAS_DAFTAR } from '@/lib/pendaftaran/berkas';
 import { IZIN, JENJANG, KEADAAN, KELAMIN, kelasUntuk, KET_IZIN, PERNYATAAN, TANYA_IZIN } from '@/lib/pendaftaran/pilihan';
 import { cariPertanyaan, labelUmum, LANGKAH, pemicuKolom, type Bagian, type Kolom, type Pertanyaan } from '@/lib/wawancara/pertanyaan';
-import { NAMA_KELOMPOK, type Tatib } from '@/lib/wawancara/tatib';
+import { NAMA_KELOMPOK, pisahTatib, type Tatib } from '@/lib/wawancara/tatib';
 import { Centang, Garis, Judul, Kepala, Kotak, KotakAngka, TandaTangan } from './kertas';
 
 export type Pengembalian = { tempat: string; batas: string };
@@ -142,19 +142,20 @@ export function KertasWawancara({ bagian, tahun }: { bagian: Bagian; tahun: stri
   );
 }
 
-/** Ringkasan tata tertib dengan kotak centang untuk orang tua dan anak. */
+/** Aturan pokok dengan kotak centang untuk orang tua dan anak, diisi sebelum wawancara. */
 export function KertasTatib({ tatib, tahun }: { tatib: Tatib; tahun: string }) {
-  const sel = 'border border-neutral-600 p-[2mm] align-top';
-  const jawab = <td className={`${sel} w-[24mm]`}>{['Setuju', 'Tanya'].map(t => <span key={t} className="mb-[2mm] flex gap-[1.5mm]"><Kotak />{t}</span>)}</td>;
+  const { pokok, lain } = pisahTatib(tatib.butir);
+  const sel = 'border border-neutral-600 px-[2mm] py-[1.5mm] align-top';
+  const jawab = <td className={`${sel} w-[20mm]`}>{['Setuju', 'Tanya'].map(t => <span key={t} className="mb-[1.5mm] flex gap-[1.5mm]"><Kotak />{t}</span>)}</td>;
   return (
     <section>
-      <Kepala judul={`Tata tertib santri ${NAMA_KELOMPOK[tatib.kelompok].toLowerCase()}`} tahun={tahun} />
+      <Kepala judul={`${lain.length ? 'Aturan pokok' : 'Tata tertib'} santri ${NAMA_KELOMPOK[tatib.kelompok].toLowerCase()}`} tahun={tahun} />
       <div className="mt-[1mm] grid grid-cols-[1fr_70mm] gap-x-[8mm]"><Garis awalan="Nama calon santri:" /><Garis awalan="Nomor pendaftaran:" /></div>
-      <p className="mt-[3mm] text-[10pt]">Ini ringkasannya. Baca bersama, lalu orang tua dan anak mencentang masing-masing. Teks lengkapnya bisa dibaca di pondok saat wawancara.</p>
-      <table className="mt-[3mm] w-full border-collapse text-[9.5pt] leading-snug">
+      <p className="mt-[3mm] text-[10pt]">{lain.length ? 'Ini aturan pokoknya' : 'Ini ringkasannya'}. Baca bersama, lalu orang tua dan anak mencentang masing-masing. {lain.length ? 'Aturan lainnya dibaca lengkap saat daftar ulang.' : 'Teks lengkapnya bisa dibaca di pondok saat wawancara.'}</p>
+      <table className="mt-[3mm] w-full border-collapse text-[9pt] leading-snug">
         <thead><tr>{['Aturan', 'Orang tua', 'Anak'].map(t => <th key={t} className={`${sel} text-left`}>{t}</th>)}</tr></thead>
         <tbody>
-          {tatib.butir.map(b => (
+          {pokok.map(b => (
             <tr key={b.id} className="break-inside-avoid">
               <td className={sel}><b>{b.judul}</b>{b.pasal && ` (${b.pasal})`}<ul className="mt-[0.5mm] list-disc pl-[4.5mm]">{b.inti.map((t, i) => <li key={i}>{t}</li>)}</ul></td>
               {jawab}{jawab}
@@ -163,7 +164,26 @@ export function KertasTatib({ tatib, tahun }: { tatib: Tatib; tahun: string }) {
         </tbody>
       </table>
       <Garis label="Yang mau ditanyakan" baris={2} className="mt-[4mm]" />
-      <TandaTangan siapa={['Orang tua atau wali', 'Calon santri']} />
+      {/* Kalau hanya yang pokok, tanda tangannya di lembar daftar ulang setelah semua aturan dibaca. */}
+      {!lain.length && <TandaTangan siapa={['Orang tua atau wali', 'Calon santri']} />}
+    </section>
+  );
+}
+
+/** Teks lengkap untuk dibaca keluarga sebelum menandatangani lembar daftar ulang. */
+export function KertasTatibLengkap({ tatib, tahun }: { tatib: Tatib; tahun: string }) {
+  return (
+    <section>
+      <Kepala judul={`Tata tertib lengkap santri ${NAMA_KELOMPOK[tatib.kelompok].toLowerCase()}`} tahun={tahun} />
+      <p className="mt-[3mm] text-[10pt]">Dibaca orang tua dan santri sebelum menandatangani lembar daftar ulang.</p>
+      <div className="mt-[3mm] columns-2 gap-[7mm] text-[8.5pt] leading-snug">
+        {tatib.butir.map(b => (
+          <div key={b.id} className="mb-[4mm]">
+            <h3 className="break-after-avoid text-[10.5pt] font-extrabold">{b.judul}</h3>
+            {(b.lengkap.length ? b.lengkap : b.inti).map((t, i) => <p key={i} className={`whitespace-pre-wrap break-words ${/^Pasal \d+/.test(t) ? 'mt-[1.5mm] break-after-avoid font-bold' : ''}`}>{t}</p>)}
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

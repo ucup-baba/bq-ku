@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LANGKAH, perluTambahan, PERTANYAAN, tampilJawaban, type Konteks } from '@/lib/wawancara/pertanyaan';
 import { langkahBergalat, periksaBagian, periksaPertanyaan, periksaTatib } from '@/lib/wawancara/jawaban';
-import { bandingkanTatib, type ButirTatib } from '@/lib/wawancara/tatib';
+import { bandingkanTatib, pisahTatib, type ButirTatib } from '@/lib/wawancara/tatib';
 import { kurangNilai } from '@/lib/wawancara/nilai';
 import { keadaanWawancara, labelJadwal, pecahJadwal, waktuJadwal } from '@/lib/wawancara/jadwal';
 import { tatibSchema } from '@/lib/validation/wawancara';
@@ -78,6 +78,19 @@ describe('periksa jawaban', () => {
   });
 });
 
+describe('aturan pokok', () => {
+  const [satu, dua] = butir;
+  it('hanya yang ditandai yang ditanyakan; kalau belum ada tanda, semuanya', () => {
+    expect(pisahTatib([satu, { ...dua, pokok: true }])).toEqual({ pokok: [{ ...dua, pokok: true }], lain: [satu] });
+    expect(pisahTatib(butir)).toEqual({ pokok: butir, lain: [] });
+    expect(pisahTatib([satu, { ...dua, pokok: false }]).lain).toEqual([]);
+  });
+  it('jawaban untuk aturan lain dari draf lama dibuang', () => {
+    const h = periksaTatib(pisahTatib([satu, { ...dua, pokok: true }]).pokok, { tatib: { satu: 'TANYA', dua: 'SETUJU' } });
+    expect(h).toEqual({ data: { tatib: { dua: 'SETUJU' } }, galat: {} });
+  });
+});
+
 describe('petugas', () => {
   it('aturan yang ditanyakan atau belum dijawab dibahas lebih dulu', () => {
     const h = bandingkanTatib(butir, { satu: 'SETUJU', dua: 'SETUJU' }, { satu: 'SETUJU', dua: 'TANYA' });
@@ -123,6 +136,7 @@ describe('menyimpan tata tertib', () => {
     expect(b.lengkap).toEqual(['1. Ayat', '   a. Huruf']);
   });
   it('menolak aturan kosong dan id kembar', () => {
+    expect(tatibSchema.parse({ ...isi, butir: [{ ...isi.butir[0], pokok: true }] }).butir[0].pokok).toBe(true);
     expect(tatibSchema.safeParse({ ...isi, butir: [] }).success).toBe(false);
     expect(tatibSchema.safeParse({ ...isi, butir: [{ ...isi.butir[0], inti: [''] }] }).success).toBe(false);
     expect(tatibSchema.safeParse({ ...isi, butir: [isi.butir[0], isi.butir[0]] }).success).toBe(false);

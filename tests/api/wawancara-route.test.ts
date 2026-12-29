@@ -68,6 +68,11 @@ describe('formulir keluarga', () => {
     expect(Object.keys((await r.json()).fields)).toEqual(['bangga', 'tatib:satu']);
     expect(s.panggilan).toHaveLength(0);
   });
+  it('hanya aturan pokok yang wajib dijawab', async () => {
+    s.tatib = { ...s.tatib, butir: [{ ...butir[0], pokok: true }, { ...butir[0], id: 'lain' }] };
+    expect((await kirim()).status).toBe(201);
+    expect((await (await kirim({ jawaban: { ...jawaban, tatib: { lain: 'SETUJU' } } })).json()).fields).toEqual({ 'tatib:satu': 'Pilih salah satu' });
+  });
   it('tidak bisa dikirim dua kali, termasuk saat dua HP mengirim bersamaan', async () => {
     s.keluarga = { anakDikirimAt: 'x' };
     expect((await kirim()).status).toBe(409);
