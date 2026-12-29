@@ -6,9 +6,9 @@ import { kelasInput } from '@/components/ui/kelas';
 import { TombolUtama } from '@/components/ui/Tombol';
 import { tahunAjaran } from '@/lib/pendaftaran/status';
 import type { Kelompok, Tatib } from '@/lib/wawancara/tatib';
-import { KertasDaftarUlang, KertasPendaftaran, KertasTatib, KertasWawancara, type CalonDiterima, type Pengembalian } from './FormulirKertas';
+import { KertasDaftarUlang, KertasPendaftaran, KertasTatib, KertasTatibLengkap, KertasWawancara, type CalonDiterima, type Pengembalian } from './FormulirKertas';
 
-type Jenis = 'daftar' | 'ortu' | 'anak' | 'ulang' | Kelompok;
+type Jenis = 'daftar' | 'ortu' | 'anak' | 'ulang' | Kelompok | `lengkap-${Kelompok}`;
 const LEBAR_A4 = 794;
 const CSS_CETAK = `
 @page { size: A4 portrait; margin: 10mm 14mm; }
@@ -39,9 +39,11 @@ export function CetakFormulir({ tahunMasuk, kontakWa, tatib, calon }: { calon: C
     { id: 'daftar', label: 'Pendaftaran', isi: <KertasPendaftaran tahun={tahun} kontakWa={kontakWa} kembali={kembali} /> },
     { id: 'ortu', label: 'Wawancara, bagian orang tua', isi: <KertasWawancara bagian="ortu" tahun={tahun} /> },
     { id: 'anak', label: 'Wawancara, bagian calon santri', isi: <KertasWawancara bagian="anak" tahun={tahun} /> },
-    { id: 'IKHWAN', label: 'Tata tertib putra', isi: tatib.IKHWAN && <KertasTatib tatib={tatib.IKHWAN} tahun={tahun} /> },
-    { id: 'AKHWAT', label: 'Tata tertib putri', isi: tatib.AKHWAT && <KertasTatib tatib={tatib.AKHWAT} tahun={tahun} /> },
+    { id: 'IKHWAN', label: 'Wawancara, tata tertib putra', isi: tatib.IKHWAN && <KertasTatib tatib={tatib.IKHWAN} tahun={tahun} /> },
+    { id: 'AKHWAT', label: 'Wawancara, tata tertib putri', isi: tatib.AKHWAT && <KertasTatib tatib={tatib.AKHWAT} tahun={tahun} /> },
     { id: 'ulang', label: 'Daftar ulang', isi: <KertasDaftarUlang tahun={tahun} calon={calon} /> },
+    { id: 'lengkap-IKHWAN', label: 'Daftar ulang, tata tertib lengkap putra', isi: tatib.IKHWAN && <KertasTatibLengkap tatib={tatib.IKHWAN} tahun={tahun} /> },
+    { id: 'lengkap-AKHWAT', label: 'Daftar ulang, tata tertib lengkap putri', isi: tatib.AKHWAT && <KertasTatibLengkap tatib={tatib.AKHWAT} tahun={tahun} /> },
   ];
   const tampil = lembar.filter(l => l.isi && pilih.includes(l.id));
 

@@ -49,6 +49,25 @@ function Butir({ b, nilai, galat, onUbah }: { b: ButirTatib; nilai?: PilihanTati
   );
 }
 
+/** Aturan yang tidak ditanyakan sekarang: cukup judulnya, isinya dibuka bila perlu. */
+export function AturanLain({ butir }: { butir: ButirTatib[] }) {
+  return (
+    <ul className="divide-y divide-bq-garis">
+      {butir.map(b => (
+        <li key={b.id}>
+          <details className="group/lain py-1">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-lg font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru [&::-webkit-details-marker]:hidden">
+              {b.judul}
+              <CaretDown size={16} weight="bold" aria-hidden="true" className="shrink-0 text-bq-redup transition-transform group-open/lain:rotate-180" />
+            </summary>
+            <div className="pb-3"><IsiButir butir={b} /></div>
+          </details>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export function BacaTatib({ butir, nilai, galat, onUbah }: {
   butir: ButirTatib[]; nilai: JawabanTatib; galat: Record<string, string>; onUbah: (id: string, v: PilihanTatib) => void;
 }) {

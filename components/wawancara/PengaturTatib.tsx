@@ -12,10 +12,10 @@ import { GalatKirim, kirimApi, pesanGalat } from '@/components/pendaftaran/kirim
 import { tanggalWib } from '@/lib/pendaftaran/status';
 import { NAMA_KELOMPOK, type ButirTatib, type Kelompok, type Tatib } from '@/lib/wawancara/tatib';
 
-type Isian = { id: string; judul: string; pasal: string; inti: string; lengkap: string };
-const buka = (b: ButirTatib): Isian => ({ ...b, inti: b.inti.join('\n'), lengkap: b.lengkap.join('\n') });
+type Isian = { id: string; judul: string; pasal: string; inti: string; lengkap: string; pokok: boolean };
+const buka = (b: ButirTatib): Isian => ({ ...b, inti: b.inti.join('\n'), lengkap: b.lengkap.join('\n'), pokok: !!b.pokok });
 const tutup = (b: Isian): ButirTatib => ({ ...b, inti: b.inti.split('\n'), lengkap: b.lengkap.split('\n') });
-const kosong = (): Isian => ({ id: crypto.randomUUID().slice(0, 8), judul: '', pasal: '', inti: '', lengkap: '' });
+const kosong = (): Isian => ({ id: crypto.randomUUID().slice(0, 8), judul: '', pasal: '', inti: '', lengkap: '', pokok: false });
 type Draf = { judul: string; butir: Isian[]; pada: string | null };
 const muat = (k: Kelompok, t: Tatib | null): Draf => ({ judul: t?.judul ?? `Tata tertib santri ${NAMA_KELOMPOK[k].toLowerCase()}`, butir: t?.butir.map(buka) ?? [], pada: t?.createdAt ?? null });
 
@@ -35,6 +35,7 @@ function Butir({ b, i, jumlah, galat, awalBuka, onUbah, onGeser, onHapus }: {
     <details open={awalBuka || !!g('judul') || !!g('inti') || !!g('lengkap') || undefined} className="group">
       <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-bq-biru sm:px-5 [&::-webkit-details-marker]:hidden">
         <span className="min-w-0 flex-1"><span className="block truncate font-bold">{b.judul || 'Aturan baru'}</span>{b.pasal && <span className="block truncate text-xs text-bq-redup">{b.pasal}</span>}</span>
+        {b.pokok && <span className="shrink-0 rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">Pokok</span>}
         <CaretDown size={18} weight="bold" aria-hidden="true" className="shrink-0 text-bq-redup transition-transform group-open:rotate-180" />
       </summary>
       <div className="space-y-4 px-4 pb-5 sm:px-5">
@@ -43,6 +44,10 @@ function Butir({ b, i, jumlah, galat, awalBuka, onUbah, onGeser, onHapus }: {
             {g('judul') && <p role="alert" className="mt-1 text-sm font-semibold text-rose-600 dark:text-rose-400">{g('judul')}</p>}</div>
           <div><label htmlFor={id('pasal')} className="text-sm font-bold">Pasal <span className="font-normal text-bq-redup">(boleh kosong)</span></label><input id={id('pasal')} value={b.pasal} maxLength={60} onChange={e => onUbah({ ...b, pasal: e.target.value })} className={twMerge(kelasInput, 'mt-1.5')} /></div>
         </div>
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 py-1">
+          <input type="checkbox" checked={b.pokok} onChange={e => onUbah({ ...b, pokok: e.target.checked })} className="mt-0.5 h-5 w-5 shrink-0 accent-bq-tombol" />
+          <span><span className="block text-sm font-bold">Aturan pokok</span><span className="block text-sm text-bq-redup">Dijawab orang tua dan anak di formulir sebelum wawancara.</span></span>
+        </label>
         {teks('inti', 'Yang paling penting', 'Satu aturan per baris. Ini yang langsung terbaca di formulir.', 4)}
         {teks('lengkap', 'Teks lengkap', 'Dibuka bila keluarga ingin membaca semuanya. Boleh kosong.', 6)}
         <div className="flex flex-wrap items-center gap-2">
@@ -67,6 +72,7 @@ export function PengaturTatib({ awal }: { awal: Record<Kelompok, Tatib | null> }
   const [sibuk, setSibuk] = useState(false);
   const [tersimpan, setTersimpan] = useState(false);
   const d = draf[kelompok];
+  const pokok = d.butir.filter(b => b.pokok).length;
 
   const ubah = (baruDraf: Partial<Draf>) => { setDraf(x => ({ ...x, [kelompok]: { ...x[kelompok], ...baruDraf } })); setKotor(k => ({ ...k, [kelompok]: true })); setTersimpan(false); setFields({}); setGalat(null); };
   const geser = (i: number, arah: -1 | 1) => { const b = [...d.butir]; [b[i], b[i + arah]] = [b[i + arah], b[i]]; ubah({ butir: b }); };
@@ -95,6 +101,7 @@ export function PengaturTatib({ awal }: { awal: Record<Kelompok, Tatib | null> }
       <form noValidate onSubmit={e => { e.preventDefault(); simpan(); }} className="space-y-4">
         <div><label htmlFor="tatib-judul" className="text-sm font-bold">Judul</label><input id="tatib-judul" value={d.judul} maxLength={150} onChange={e => ubah({ judul: e.target.value })} className={`${kelasField(fields.judul)} mt-1.5`} />
           {fields.judul && <p role="alert" className="mt-1 text-sm font-semibold text-rose-600 dark:text-rose-400">{fields.judul}</p>}</div>
+        {d.butir.length > 0 && <p aria-live="polite" className="text-sm"><b>{pokok ? `${pokok} aturan pokok.` : 'Belum ada aturan pokok, jadi semuanya ditanyakan di formulir.'}</b> <span className="text-bq-redup">{pokok ? 'Hanya ini yang dijawab sebelum wawancara. Sisanya dibaca lengkap saat daftar ulang.' : 'Tandai sekitar 6 yang paling penting supaya formulirnya ringan.'}</span></p>}
         {d.butir.length > 0 && (
           <div className={kelasKartu('biasa', 'divide-y divide-bq-garis overflow-hidden')}>
             {d.butir.map((b, i) => <Butir key={b.id} b={b} i={i} jumlah={d.butir.length} galat={fields} awalBuka={b.id === baru} onGeser={a => geser(i, a)}

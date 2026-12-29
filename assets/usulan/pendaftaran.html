@@ -67,12 +67,23 @@ svg{display:block;width:100%;height:auto}
 .tahap [aria-pressed=true] span{display:block}
 .orang{transition:transform .7s cubic-bezier(.3,.8,.3,1)}
 .ucap{transition:opacity .3s}
+/* tata tertib */
+#tatib .tahap [aria-pressed=true]{background:var(--mint);box-shadow:none}
+.lembar{background:var(--mint);border-radius:22px;padding:clamp(18px,2.4vw,30px);min-height:412px;align-self:stretch;display:flex;flex-direction:column;gap:9px}
+.lembar ul{display:grid;gap:5px}
+.lembar li,.lembar li button{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;min-height:44px;border:0;border-radius:12px;background:var(--panel);font-weight:700;line-height:1.3}
+.lembar li{padding:0 14px}.lembar li.tekan{display:block;padding:0}.lembar li button{padding:3px 14px}
+.lembar em{font-style:normal;font-size:14px;border-radius:999px;padding:3px 12px;background:var(--green);color:#fff}
+.lembar .tanya em{background:var(--sun);color:#111a3a}
+.lembar .kecil{margin-top:auto}
+.teken{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px;font-size:14px;color:var(--soft)}
+.teken span{border-top:2px solid currentColor;padding-top:6px}
 /* kenapa */
 @media(min-width:901px){#duaK{grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}}
-.pilih{display:grid;gap:2px}
-.pilih button{border:0;background:none;text-align:left;padding:11px 14px;border-radius:12px;font-size:18px;font-weight:700;min-height:46px;color:var(--soft)}
+.pilih{display:grid}
+.pilih button{border:0;background:none;text-align:left;padding:6px 14px;border-radius:12px;font-size:18px;line-height:1.35;font-weight:700;min-height:44px;color:var(--soft)}
 .pilih [aria-pressed=true]{background:#fff;color:var(--blue)}
-.alasan{align-self:stretch;display:grid;align-content:center;gap:20px;border-left:1px solid var(--line);padding-left:clamp(20px,3vw,44px);min-height:330px}
+.alasan{align-self:stretch;display:grid;align-content:center;gap:16px;border-left:1px solid var(--line);padding-left:clamp(20px,3vw,44px);min-height:330px}
 .alasan p{font-size:clamp(18px,1.8vw,23px);line-height:1.45}
 .alasan h3{font-size:15px;color:var(--soft);margin-bottom:4px}
 .alasan .ya{font-weight:700}
@@ -117,6 +128,7 @@ nav small{display:none}
  .in{justify-content:flex-start}#mulai .in{justify-content:center}
  .jalur{grid-template-columns:minmax(0,1fr)}.jalur::before{left:15px;right:auto;top:10px;bottom:20px;width:4px;height:auto}
  .jalur button{display:grid;grid-template-columns:34px minmax(0,1fr);gap:0 14px;padding:0 0 10px;min-height:48px}.jalur i{grid-row:1/3;margin:0}
+ .lembar{min-height:0}
  .alasan{border-left:0;border-top:1px solid var(--line);padding:22px 0 0;min-height:0;align-content:start}
  .daftar{grid-template-columns:minmax(0,1fr)}
  nav ol{display:none}nav small{display:block;flex:1;text-align:center;font-size:15px;font-weight:700}
@@ -151,6 +163,11 @@ nav small{display:none}
   <p class="kecil" style="margin-top:14px">Menitnya perkiraan. Beberapa petugas bisa mewawancarai keluarga berbeda pada jam yang sama.</p>
  </div>
 </div></div></section>
+
+<section id="tatib" aria-label="Tata tertib"><div class="in">
+ <div><h2>Tata tertib disampaikan bertahap</h2><p class="sub">Yang pokok dulu, lengkapnya setelah diterima. Isinya sama untuk putra dan putri, kecuali hal yang memang harus beda.</p></div>
+ <div class="dua"><div class="tahap" id="langkahT" style="margin-top:0"></div><div class="lembar" id="lembarT" aria-live="polite"></div></div>
+</div></section>
 
 <section id="kenapa" class="biru" aria-label="Kenapa"><div class="in">
  <h2>Kenapa dibuat begini</h2>
@@ -227,21 +244,36 @@ const keTahap=n=>{tekan($('tahap'),n);atur(meja,n)};
 const L=[
  ['Daftar','1–31 Januari',['Wali mengisi formulir di HP, lalu mendapat nomor dan tautan pribadi.','Wali mengisi formulir kertas dan mengumpulkannya dalam amplop tertutup. Petugas menyalinnya ke sistem, dan wali membawa pulang tanda terima.'],['Yang jauh tidak perlu bolak-balik hanya untuk mengambil formulir.','Orang tua yang tidak terbiasa dengan HP tetap punya kesempatan yang sama.']],
  ['Berkas','Boleh menyusul',['Wali memotret KK, akta, KTP, dan ijazah, lalu mengirimnya lewat tautan itu.','Wali melampirkan fotokopi. Petugas memotretnya dan memasukkannya ke data yang sama.'],['Kelihatan siapa yang berkasnya masih kurang, jadi kita tinggal mengingatkan yang perlu.']],
- ['Formulir wawancara','Sebelum hari wawancara',['Orang tua dan anak mengisi bagiannya masing-masing, sekitar 10 menit.','Diisi di kertas, lewat telepon, atau dikosongkan dan ditanyakan saat bertemu.'],['Waktu bertemu dipakai untuk mendengarkan, bukan untuk mencatat dari nol.']],
+ ['Formulir wawancara','Sebelum hari wawancara',['Orang tua dan anak mengisi bagiannya masing-masing, sekitar 10 menit, termasuk menjawab 6 aturan pokok.','Diisi di kertas, lewat telepon, atau dikosongkan dan ditanyakan saat bertemu.'],['Waktu bertemu dipakai untuk mendengarkan, bukan untuk mencatat dari nol.']],
  ['Wawancara','Sabtu–Minggu, 16 Januari–7 Februari',['Satu petugas mendampingi satu keluarga: akademik, ekonomi, lalu tata tertib. Catatannya langsung masuk sistem.'],['Keluarga cukup bercerita sekali, dan ada satu orang yang mengenal mereka dengan utuh.']],
  ['Pengumuman','Minggu, 14 Februari',['Pengurus membahas hasilnya bersama. Hari itu semua keluarga dikabari satu per satu lewat WhatsApp atau telepon.'],['Tidak ada yang menunggu lebih lama dari yang lain, dan nama yang belum diterima tidak dipajang.']],
- ['Daftar ulang','Usulan: sampai 21 Februari',['Keluarga datang membawa berkas asli, lalu menandatangani tata tertib dan kesanggupan biaya.'],['Kesepakatannya jelas untuk kedua pihak, dan kita tahu kursi mana yang benar-benar terisi.']]];
+ ['Daftar ulang','Usulan: sampai 21 Februari',['Keluarga datang membawa berkas asli, membaca tata tertib lengkap, lalu menandatanganinya bersama kesanggupan biaya.'],['Kesepakatannya jelas untuk kedua pihak, dan kita tahu kursi mana yang benar-benar terisi.']]];
 let cara=0,lk=0;
 const alur=()=>{tekan($('cara'),cara);$('jalur').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===lk);b.classList.toggle('lewat',i<lk)});
  const [,,a,w]=L[lk];$('isiAlur').innerHTML=`<div><h3>Yang terjadi</h3><p class="besar">${a[cara]||a[0]}</p></div><div class="why"><h3>Kenapa begini</h3><p class="besar">${w[cara]||w[0]}</p></div>`};
 $('cara').innerHTML='<button>Lewat HP</button><button>Lewat kertas</button>';[...$('cara').children].forEach((b,i)=>b.onclick=()=>{cara=i;if(lk>2)lk=0;alur()});
 $('jalur').innerHTML=L.map(l=>`<button><i></i><b>${l[0]}</b><span>${l[1]}</span></button>`).join('');[...$('jalur').children].forEach((b,i)=>b.onclick=()=>{lk=i;alur()});alur();
 
+/* ---------- tata tertib ---------- */
+const POKOK=['Pergaulan','Pakaian dan penampilan','HP dan barang elektronik','Izin keluar, penjengukan, dan pulang','Rokok, minuman keras, dan obat terlarang','Sanksi dan penghargaan'], tanya=new Set([2,3]);
+const baris=a=>`<ul>${a.map(([x,y])=>`<li>${x}${y?`<em>${y}</em>`:''}</li>`).join('')}</ul>`;
+const T=[
+ ['Sebelum wawancara','6 aturan pokok','Dibaca di formulir, lewat HP atau satu lembar kertas. Orang tua dan anak menjawab sendiri-sendiri.',()=>`<h3>Formulir keluarga</h3><p class="kecil">Ketuk aturannya untuk mencoba jawaban “Tanya”.</p><ul>${POKOK.map((x,i)=>`<li class="tekan"><button data-i="${i}" class="${tanya.has(i)?'tanya':''}">${x}<em>${tanya.has(i)?'Tanya':'Setuju'}</em></button></li>`).join('')}</ul>`],
+ ['Saat wawancara','15 menit','Petugas hanya membahas yang ditandai “Tanya”, jadi waktunya tidak habis untuk membacakan semuanya.',()=>`<h3>Layar petugas</h3>${tanya.size?`<p>${tanya.size} aturan perlu dibahas</p>${baris([...tanya].sort().map(i=>[POKOK[i],'Bahas']))}`:'<p>Semua sudah setuju. Petugas cukup memastikan anaknya memang paham.</p>'}<p class="kecil">Daftar ini mengikuti jawaban di langkah sebelumnya.</p>`],
+ ['Daftar ulang','Semua pasal','Setelah diterima, tata tertib lengkap dibaca bersama. Wali dan santri baru tanda tangan setelah itu.',()=>`<h3>Lembar tata tertib lengkap</h3><p>Rancangannya 16 pasal: 6 yang pokok, ditambah ibadah, Al-Qur’an, sopan santun, belajar, makan, piket, kebersihan, asrama, barang, dan ketentuan umum.</p><p>Yang ditandatangani adalah isi yang sudah dibaca utuh.</p><div class="teken"><span>Orang tua atau wali</span><span>Santri</span></div>`],
+ ['Minggu pertama di pondok','Sambil praktik','Kebiasaan harian lebih mudah diingat kalau langsung dijalani dan didampingi.',()=>`<h3>Dikenalkan sambil jalan</h3>${baris([['Jam bangun, mandi, dan tidur'],['Pembagian piket'],['Mencuci dan menjemur'],['Ke mana kalau sakit atau ada masalah']])}`]];
+let lt=0;
+$('langkahT').innerHTML=T.map(t=>`<button><b>${t[0]}</b><em>${t[1]}</em><span>${t[2]}</span></button>`).join('');
+const keT=n=>{lt=n;tekan($('langkahT'),n);$('lembarT').innerHTML=T[n][3]()};
+[...$('langkahT').children].forEach((b,i)=>b.onclick=()=>{keT(i);if(innerWidth<=900)$('lembarT').scrollIntoView({block:'nearest',behavior:pelan.matches?'auto':'smooth'})});keT(0);
+$('lembarT').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const i=+b.dataset.i;tanya.has(i)?tanya.delete(i):tanya.add(i);b.classList.toggle('tanya');b.lastChild.textContent=tanya.has(i)?'Tanya':'Setuju'};
+
 /* ---------- kenapa ---------- */
 const K=[
  ['Satu petugas, satu keluarga','Keluarga mengulang cerita yang sama ke beberapa orang, dan catatannya terpencar.','Ceritanya cukup sekali. Kalau ada yang perlu ditanyakan lagi, jelas harus ke siapa. Keputusannya tetap dibahas bersama.'],
  ['Formulir diisi sebelum bertemu','Waktu habis untuk menanyakan dan mencatat data dasar.','Petugas sudah punya gambaran, jadi tinggal memastikan dan menggali lebih dalam.'],
  ['Semua petugas memakai pedoman yang sama','Hasilnya tergantung siapa yang mewawancarai.','Setiap anak ditanya hal yang sama, jadi adil dan bisa dibandingkan.'],
+ ['Hanya 6 aturan pokok di awal','Keluarga disodori belasan pasal sekaligus, lalu asal setuju tanpa sempat membaca.','Yang paling berpengaruh dibaca sungguh-sungguh sebelum memutuskan mondok. Lengkapnya tetap dibaca sebelum tanda tangan.'],
  ['Ekonomi ditanyakan ke semua keluarga','Yang butuh bantuan merasa dibedakan sejak awal.','Semua mendapat pertanyaan yang sama. Jawabannya menentukan besar bantuan, bukan diterima atau tidaknya.'],
  ['Diumumkan per gelombang, serentak','Seperti tahun lalu, semua menunggu sampai akhir. Keluarga yang daftar paling awal menunggu paling lama.','Gelombang 1 sudah tahu hasilnya 14 Februari dan masih sempat menyiapkan sekolah.','MBS Yogyakarta juga mengumumkan per gelombang.','https://psb24.mbs.sch.id/'],
  ['Tidak ada status cadangan','Keluarga digantung, dan panitia harus mengurus daftar tambahan.','Hasilnya hanya diterima atau belum diterima. Kalau masih ada kursi, kita buka gelombang 2.','Darush Sholihin juga meniadakan gelombang 2 kalau kuotanya sudah terpenuhi.','https://darushsholihin.com/6438-informasi-penerimaan-santri-baru-pondok-pesantren-yatim-dan-dhuafa-darush-sholihin-tahun-ajaran-2024-2025.html'],
@@ -278,7 +310,7 @@ const kal=()=>{tekan($('kursi'),sisaKursi);$('kal').querySelectorAll('[data-w="1
 [...$('kursi').children].forEach((b,i)=>b.onclick=()=>{sisaKursi=i;kal()});$('kal').onclick=e=>{const b=e.target.closest('[data-g]');if(b){const g=G[b.dataset.g][0];ketKal(g[6],g[7])}};kal();
 
 /* ---------- keputusan ---------- */
-const P=[['cara','Setuju satu petugas untuk satu keluarga','Catatan, kalau ada'],['nama','Nama petugas wawancara','Siapa saja'],['kursi','Jumlah kursi putra dan putri','Putra berapa, putri berapa'],['biaya','Besar biaya penuh, dan siapa yang memutuskan keringanan','Rp per bulan, diputuskan oleh'],['ulang','Batas dan tempat daftar ulang','Usulan: 21 Februari'],['tatib','Tata tertib putri','Siapa yang menyiapkan, kapan'],['nyata','Isi pernyataan yang ditandatangani wali','Siapa yang memeriksa'],['wa','Nomor WhatsApp panitia','Nomor yang dibagikan ke wali']],KUNCI='rapat-santri-2027';
+const P=[['cara','Setuju satu petugas untuk satu keluarga','Catatan, kalau ada'],['nama','Nama petugas wawancara','Siapa saja'],['kursi','Jumlah kursi putra dan putri','Putra berapa, putri berapa'],['biaya','Besar biaya penuh, dan siapa yang memutuskan keringanan','Rp per bulan, diputuskan oleh'],['ulang','Batas dan tempat daftar ulang','Usulan: 21 Februari'],['tatib-pokok','Tata tertib 2027/2028 dan 6 aturan pokoknya','Setuju, atau pasal yang diubah'],['nyata','Isi pernyataan yang ditandatangani wali','Siapa yang memeriksa'],['wa','Nomor WhatsApp panitia','Nomor yang dibagikan ke wali']],KUNCI='rapat-santri-2027';
 let S={};try{S=JSON.parse(localStorage.getItem(KUNCI))||{}}catch{}
 $('daftar').innerHTML=P.map(([k,t,c])=>`<li><input type="checkbox" id="c-${k}"><label for="c-${k}">${t}</label><input type="text" id="t-${k}" maxlength="200" placeholder="${c}" aria-label="Hasil: ${t}"></li>`).join('');
 P.forEach(([k])=>{$('c-'+k).checked=!!S[k]?.c;$('t-'+k).value=S[k]?.t||''});

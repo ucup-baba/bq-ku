@@ -7,6 +7,7 @@ import { validationResponse } from '@/lib/validation/errors';
 import { jawabanKeluargaSchema } from '@/lib/validation/wawancara';
 import { bolehMengisi } from '@/lib/wawancara/jadwal';
 import { periksaBagian } from '@/lib/wawancara/jawaban';
+import { pisahTatib } from '@/lib/wawancara/tatib';
 
 const MAKS_PER_JAM = 60;
 const MAKS_BODY = 40_000;
@@ -37,7 +38,7 @@ export async function POST(req: NextRequest) {
     // Yang disetujui harus sama dengan yang dibaca.
     if ((tatib?.id ?? null) !== tatibId) return galat('Tata tertibnya baru saja diperbarui. Muat ulang halaman ini, lalu baca bagian tata tertib lagi.', 409, 'TATIB_BERUBAH');
 
-    const hasil = periksaBagian(bagian, konteks, tatib?.butir ?? [], jawaban);
+    const hasil = periksaBagian(bagian, konteks, pisahTatib(tatib?.butir ?? []).pokok, jawaban);
     if (Object.keys(hasil.galat).length) return NextResponse.json({ error: 'Validasi gagal', fields: hasil.galat }, { status: 400 });
     if (!(await kirimJawaban(admin, calon.id, bagian, hasil.data, tatibId))) return galat('Bagian ini sudah pernah dikirim.', 409, 'SUDAH_DIKIRIM');
     return NextResponse.json({ success: true }, { status: 201 });
