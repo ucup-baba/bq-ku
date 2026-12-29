@@ -18,6 +18,8 @@ function alamatHost(daftar: string | undefined): string | null {
 }
 /** Alamat resmi situs, untuk canonical, sitemap, dan tautan dari dasbor. */
 export const alamatSitus = (daftar = process.env.SITUS_HOST) => alamatHost(daftar);
+/** Selama alamat resminya masih `*.vercel.app`, situs ini percobaan dan tidak boleh muncul di mesin pencari. */
+export const situsPercobaan = (daftar = process.env.SITUS_HOST) => !!alamatHost(daftar)?.endsWith('.vercel.app');
 export const alamatPerpus = (daftar = process.env.PERPUS_HOST) => alamatHost(daftar);
 
 const BERKAS_SITUS: Record<string, string> = {
