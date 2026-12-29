@@ -25,6 +25,14 @@ const keBenda = (b: Bingkai): Benda => ({ x: b.x, y: b.y, r: b.r, rasio: b.foto.
 const persen = (n: number) => `${n * 100}%`;
 const gayaBola = (b: Benda): CSSProperties => ({ left: persen(b.x), top: persen(b.y), width: persen(b.r * 2) });
 
+/** Pengeras suara; dicoret bila tombolnya untuk mematikan. */
+const IkonSuara = ({ nyala }: { nyala: boolean }) => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round">
+    <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor" />
+    <path d={nyala ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18.3 6.2a8.2 8.2 0 0 1 0 11.6' : 'M16 9.5l5 5M21 9.5l-5 5'} />
+  </svg>
+);
+
 export function Pembuka({ pembuka, film }: { pembuka: IsiSitus['pembuka']; film: IsiSitus['film'] }) {
   const { kata, jumlahSantri } = pembuka;
   const bingkai = { luas: film.luas ?? film.hp, hp: film.hp ?? film.luas };
@@ -37,8 +45,9 @@ export function Pembuka({ pembuka, film }: { pembuka: IsiSitus['pembuka']; film:
   const akar = useRef<HTMLElement>(null);
   const panggung = useRef<Panggung | null>(null);
   const [jalan, setJalan] = useState(false);
+  const [bersuara, setBersuara] = useState(false);
   useLayoutEffect(() => {
-    const p = panggung.current = pasangPanggung(akar.current!, { benda, film: sumber, saatPutar: setJalan });
+    const p = panggung.current = pasangPanggung(akar.current!, { benda, film: sumber, saatPutar: setJalan, saatSuara: setBersuara });
     return p.lepas;
     // Isi halaman tidak berubah selama halamannya terbuka.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -80,13 +89,19 @@ export function Pembuka({ pembuka, film }: { pembuka: IsiSitus['pembuka']; film:
             <p>{pembuka.keyakinan}</p>
             <div>
               <a className="s-pil" href="#film" onClick={e => { e.preventDefault(); panggung.current?.keFilm(); }}>Lihat ceritanya</a>
-              <button type="button" className="s-polos s-ulang" onClick={() => panggung.current?.ulang()}>
-                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5" /></svg>
-                Putar pembuka
+              <button type="button" className="s-polos s-ulang" onClick={() => (bersuara ? panggung.current?.tekanSuara() : panggung.current?.putarBersuara())}>
+                <IkonSuara nyala={!bersuara} />
+                {bersuara ? 'Matikan suara' : 'Putar dengan suara'}
               </button>
             </div>
           </div>
-          <button type="button" className="s-pil s-lewati" onClick={() => panggung.current?.lewati()}>Lewati</button>
+          <div className="s-kendali">
+            <button type="button" className="s-pil s-suara" onClick={() => panggung.current?.tekanSuara()}>
+              <IkonSuara nyala={!bersuara} />
+              {bersuara ? 'Matikan suara' : 'Nyalakan suara'}
+            </button>
+            <button type="button" className="s-pil s-lewati" onClick={() => panggung.current?.lewati()}>Lewati</button>
+          </div>
         </div>
 
         <div className={`s-film ${bingkai.luas ? '' : 'polos'}`} id="film" data-bagian="film">

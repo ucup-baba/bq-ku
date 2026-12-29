@@ -48,8 +48,26 @@ export const kemajuanFilm = (p: number) => ({ q: jepit((p - 0.03) / 0.74), kutip
 export const geserMotto = (lebarLayar: number, lebarTulisan: number, z: number): number =>
   lebarLayar * 0.5 * (1 - z) - Math.max(0, lebarTulisan - lebarLayar) * z;
 
-/** Lama tayang tiap potongan pembuka (milidetik): tempat, jumlah santri, kemungkinan, lalu kata-katanya. Sekitar 9 detik. */
+/** Satu ketukan musik pembuka (milidetik). Semua potongan berganti tepat di ketukan. */
+export const KETUKAN = 475;
+/** Ketukan untuk tempat, jumlah santri, dan "kemungkinan", lalu untuk tiap kata. */
+const KETUKAN_AWAL = [4, 2, 4], KETUKAN_KATA = 2;
+/** Musiknya digubah untuk lima kata. */
+const KATA_MUSIK = 5;
+
+/** Lama tayang tiap potongan pembuka (milidetik): tempat, jumlah santri, kemungkinan, lalu kata-katanya. 9,5 detik untuk lima kata. */
 export function lamaAdegan(jumlahKata: number): number[] {
-  const kata = Array.from({ length: jumlahKata }, (_, i) => (i === 0 ? 1100 : i === jumlahKata - 1 ? 1050 : 950));
-  return [1900, 1100, 1500, ...kata];
+  return [...KETUKAN_AWAL, ...Array.from({ length: jumlahKata }, () => KETUKAN_KATA)].map(k => k * KETUKAN);
+}
+
+/**
+ * Potongan musik (detik) yang diputar berurutan supaya nada penutupnya selalu jatuh di "apa saja", berapa pun jumlah katanya.
+ * Kata yang kurang dilewati dari depan, kata yang lebih mengulang bagian pertamanya.
+ */
+export function susunSuara(jumlahKata: number, panjang: number): { pada: number; dari: number; lama: number }[] {
+  const d = KETUKAN / 1000, awal = KETUKAN_AWAL.reduce((a, b) => a + b) * d, kata = KETUKAN_KATA * d;
+  if (jumlahKata === KATA_MUSIK) return [{ pada: 0, dari: 0, lama: panjang }];
+  const depan = awal + Math.max(0, jumlahKata - KATA_MUSIK) * kata;
+  const lanjut = awal + Math.max(0, KATA_MUSIK - jumlahKata) * kata;
+  return [{ pada: 0, dari: 0, lama: depan }, { pada: depan, dari: lanjut, lama: panjang - lanjut }];
 }

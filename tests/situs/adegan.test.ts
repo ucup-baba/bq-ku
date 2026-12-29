@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { adeganFilm, BENDA_BAWAAN, filmPenuh, geserMotto, kemajuanFilm, lamaAdegan } from '@/lib/situs/adegan';
+import { adeganFilm, BENDA_BAWAAN, filmPenuh, geserMotto, KETUKAN, kemajuanFilm, lamaAdegan, susunSuara } from '@/lib/situs/adegan';
 
 const LAYAR = [
   { nama: 'laptop', layar: { lebar: 1440, tinggi: 900 }, titik: { x: 610, y: 170, r: 28 }, hp: false },
@@ -67,8 +67,17 @@ describe('hitungan lain', () => {
     expect(geserMotto(1000, 600, 1)).toBeCloseTo(0);
   });
   it('pembuka sekitar 9 detik dan jumlah potongannya mengikuti jumlah kata', () => {
-    expect(lamaAdegan(5)).toEqual([1900, 1100, 1500, 1100, 950, 950, 950, 1050]);
-    expect(lamaAdegan(1)).toEqual([1900, 1100, 1500, 1100]);
+    expect(lamaAdegan(5)).toEqual([1900, 950, 1900, 950, 950, 950, 950, 950]);
+    expect(lamaAdegan(1)).toEqual([1900, 950, 1900, 950]);
     expect(lamaAdegan(5).reduce((a, b) => a + b)).toBeLessThan(10_000);
+  });
+  it.each([1, 2, 3, 4, 5, 6, 8])('nada penutup musik jatuh tepat saat "apa saja" muncul (%i kata)', kata => {
+    const bagian = susunSuara(kata, 14), akhir = bagian[bagian.length - 1];
+    const usai = lamaAdegan(kata).reduce((a, b) => a + b) / 1000;
+    // Nada penutupnya ada di ketukan ke-20 berkas musik.
+    expect(akhir.pada + 20 * KETUKAN / 1000 - akhir.dari).toBeCloseTo(usai, 6);
+    expect(bagian[0]).toMatchObject({ pada: 0, dari: 0 });
+    for (const b of bagian) { expect(b.lama).toBeGreaterThan(0); expect(b.dari + b.lama).toBeLessThanOrEqual(14 + 1e-6); }
+    if (bagian[1]) expect(bagian[1].pada).toBeCloseTo(bagian[0].lama, 6);
   });
 });
