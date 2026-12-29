@@ -3,10 +3,12 @@ import Link from 'next/link';
 import { KepalaSitus } from '@/components/situs-publik/KepalaSitus';
 import { ambilGaleri } from '@/lib/situs/galeri-publik';
 import { srcSetGambar, urlGambar } from '@/lib/situs/gambar';
+import { kartuTautan } from '@/lib/situs/tautan';
 
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Galeri', description: 'Foto kegiatan dan keseharian santri Baitul Qowwam di Tempel, Sleman.', alternates: { canonical: '/galeri' },
+  ...kartuTautan({ jalur: '/galeri', kartu: 'galeri', alt: 'Galeri Baitul Qowwam' }),
 };
 
 /** Foto di layar pertama dimuat langsung, sisanya menyusul saat digulir. */

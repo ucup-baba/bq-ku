@@ -5,10 +5,12 @@ import { KepalaSitus } from '@/components/situs-publik/KepalaSitus';
 import { Tulisan } from '@/components/situs-publik/Tulisan';
 import { ambilSitus } from '@/lib/situs/data';
 import { nomorTampil, pesanAcara } from '@/lib/situs/kontak';
+import { kartuTautan } from '@/lib/situs/tautan';
 
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Tentang kami', description: 'Profil, alamat, dan legalitas Baitul Qowwam di Tempel, Sleman.', alternates: { canonical: '/tentang' },
+  ...kartuTautan({ jalur: '/tentang', kartu: 'tentang', alt: 'Tentang Baitul Qowwam' }),
 };
 
 export default async function HalamanTentang() {
