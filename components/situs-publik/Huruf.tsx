@@ -13,7 +13,7 @@ export function BisaJadi() {
 export function Merek() {
   return (
     <Link className="s-merek" href="/" data-bagian="merek">
-      <img src="/icons/logo-situs.webp" alt="" width={48} height={48} />
+      <img src="/icons/logo-situs.webp" alt="" width={36} height={36} />
       <span>Baitul Qowwam</span>
     </Link>
   );

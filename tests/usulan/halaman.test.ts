@@ -13,7 +13,7 @@ describe('halaman usulan pendaftaran', () => {
   });
   it('memberi alamat lengkap untuk pratinjau tautan', async () => {
     const html = await buka('contoh.test');
-    expect(html).toContain('property="og:image" content="https://contoh.test/usulan-pendaftaran-bq.jpg"');
+    expect(html).toContain('property="og:image" content="https://contoh.test/usulan-pendaftaran-bq.jpg?v=2"');
     expect(html).toContain('property="og:url" content="https://contoh.test/usulan-pendaftaran-bq"');
     expect(html).not.toContain('{{ASAL}}');
   });

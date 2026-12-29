@@ -18,6 +18,7 @@
 .dn .s-garis { display: inline-flex; align-items: center; min-width: 48px; min-height: 48px; padding: 0; border: 0; background: none; font-weight: 600 !important; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .dn .s-garis:hover { text-decoration-thickness: 3px; }
 .dn .s-merek, .dn .dn-balik { position: absolute; z-index: 30; top: .9rem; left: var(--tepi); display: inline-flex; align-items: center; gap: .65rem; min-height: 48px; font-weight: 700; font-size: 1.25rem; letter-spacing: -.01em; text-decoration: none; border: 0; background: none; padding: 0; }
+.dn .s-merek { gap: .5rem; font-size: 1.0625rem; }
 .dn[data-langkah="terima"] .s-merek { color: #fff; }
 .dn .s-merek, .dn .dn-balik { transition: color .2s .28s; }
 .dn .dn-balik:hover { text-decoration: underline; text-underline-offset: .25em; text-decoration-thickness: 2px; }

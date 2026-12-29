@@ -3,6 +3,9 @@ import type { Metadata } from 'next';
 /** Ukuran kartu yang muncul saat tautan dibagikan di WhatsApp dan media sosial. */
 export const UKURAN_KARTU = { width: 1200, height: 630 } as const;
 
+/** Naikkan setiap kali rupa kartunya berubah, supaya WhatsApp mengambil gambar yang baru. */
+const RUPA = '2';
+
 /**
  * Metadata kartu untuk satu halaman. `openGraph` milik halaman menggantikan milik layout seluruhnya, jadi nama situs ditulis lagi di sini.
  * `kartu` = nama kartu di situs, atau alamat lengkap untuk halaman di luar domain situs.
@@ -11,7 +14,7 @@ export const UKURAN_KARTU = { width: 1200, height: 630 } as const;
 export function kartuTautan({ jalur, kartu, alt, versi, judul, terbit }: {
   jalur: string; kartu: string; alt: string; versi?: string; judul?: string; terbit?: string;
 }): Pick<Metadata, 'openGraph' | 'twitter'> {
-  const gambar = { url: `${/^https?:/.test(kartu) ? kartu : `/kartu/${kartu}`}${versi ? `?v=${versi}` : ''}`, ...UKURAN_KARTU, type: 'image/jpeg', alt };
+  const gambar = { url: `${/^https?:/.test(kartu) ? kartu : `/kartu/${kartu}`}?v=${versi ? `${RUPA}-${versi}` : RUPA}`, ...UKURAN_KARTU, type: 'image/jpeg', alt };
   return {
     openGraph: {
       siteName: 'Baitul Qowwam', locale: 'id_ID', url: jalur, images: [gambar],

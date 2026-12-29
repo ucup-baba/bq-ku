@@ -134,8 +134,8 @@ async function lapisanTulisan(k: Kartu): Promise<Buffer> {
         {k.bawah && <div style={{ display: 'flex', maxWidth: k.latar ? 660 : 1100, whiteSpace: 'pre-wrap', marginTop: 26, fontSize: 37, lineHeight: 1.26, fontWeight: 700, letterSpacing: '-0.01em' }}>{k.bawah}</div>}
       </div>
       {/* Ditulis terakhir supaya bayangan foto tidak menutupi alas putih logonya. */}
-      <div style={{ position: 'absolute', top: 0, left: 0, display: 'flex', alignItems: 'center', gap: 16, padding: '16px 34px 16px 28px', background: '#fff', color: TINTA, borderBottomRightRadius: 44, fontSize: 42, fontWeight: 700, letterSpacing: '-0.01em' }}>
-        <img src={logo} width={72} height={72} alt="" />
+      <div style={{ position: 'absolute', top: 0, left: 0, display: 'flex', alignItems: 'center', gap: 12, padding: '12px 26px 12px 22px', background: '#fff', color: TINTA, borderBottomRightRadius: 32, fontSize: 30, fontWeight: 700, letterSpacing: '-0.01em' }}>
+        <img src={logo} width={48} height={48} alt="" />
         Baitul Qowwam
       </div>
     </div>,
