@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { alamatSitus, hostSitus, ruteHostSitus } from '@/lib/situs/domain';
+import { alamatSitus, hostSitus, ruteHostSitus, situsPercobaan } from '@/lib/situs/domain';
 
 describe('hostSitus', () => {
   it('cocok dengan daftar dipisah koma, abaikan port & huruf besar', () => {
@@ -22,6 +22,15 @@ describe('alamatSitus', () => {
   it('null bila situs belum dipasang', () => {
     expect(alamatSitus('')).toBeNull();
     expect(alamatSitus(undefined)).toBeNull();
+  });
+});
+
+describe('situsPercobaan', () => {
+  it('hanya alamat percobaan Vercel yang disembunyikan dari mesin pencari', () => {
+    expect(situsPercobaan('contoh.vercel.app')).toBe(true);
+    expect(situsPercobaan('www.contoh.org, contoh.vercel.app')).toBe(false);
+    expect(situsPercobaan('vercel.app.contoh.org')).toBe(false);
+    expect(situsPercobaan('')).toBe(false);
   });
 });
 
