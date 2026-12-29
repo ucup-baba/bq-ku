@@ -4,12 +4,14 @@ import { DonasiKlien } from '@/components/situs-publik/donasi/DonasiKlien';
 import { ambilSitus } from '@/lib/situs/data';
 import { alamatSitus } from '@/lib/situs/domain';
 import './donasi.css';
+import { kartuTautan } from '@/lib/situs/tautan';
 
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Donasi',
   description: 'Bantu santri Baitul Qowwam lewat transfer, QRIS, barang, atau buku. Nomor rekeningnya langsung terlihat.',
   alternates: { canonical: '/donasi' },
+  ...kartuTautan({ jalur: '/donasi', kartu: 'donasi', alt: 'Donasi untuk santri Baitul Qowwam' }),
 };
 
 /** Tulisan tangan di contoh surat. */

@@ -5,10 +5,12 @@ import { KepalaSitus } from '@/components/situs-publik/KepalaSitus';
 import { ambilSitus } from '@/lib/situs/data';
 import { tahunKabar, tanggalKabar, type KabarRingkas } from '@/lib/situs/kabar';
 import { ambilDaftarKabar } from '@/lib/situs/kabar-publik';
+import { kartuTautan } from '@/lib/situs/tautan';
 
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: 'Kabar', description: 'Cerita santri, kegiatan, dan pengumuman dari Baitul Qowwam di Tempel, Sleman.', alternates: { canonical: '/kabar' },
+  ...kartuTautan({ jalur: '/kabar', kartu: 'kabar', alt: 'Kabar Baitul Qowwam' }),
 };
 
 /** Yang tampil dengan foto; sisanya menjadi arsip per tahun. */
