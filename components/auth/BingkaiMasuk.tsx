@@ -4,7 +4,7 @@ export function BingkaiMasuk({ judul, children }: { judul: string; children: Rea
     <main className="flex min-h-dvh items-center justify-center bg-bq-bg px-4 py-10 text-bq-tinta">
       <div className="w-full max-w-sm">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icons/icon-192.png" alt="" width={64} height={64} className="h-16 w-16 rounded-2xl shadow-angkat" />
+        <img src="/icons/icon-192.png" alt="" width={48} height={48} className="h-12 w-12 rounded-xl shadow-angkat" />
         <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight">{judul}</h1>
         {children}
       </div>
