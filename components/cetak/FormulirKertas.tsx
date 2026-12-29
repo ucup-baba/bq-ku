@@ -179,7 +179,7 @@ export function KertasTatibLengkap({ tatib, tahun }: { tatib: Tatib; tahun: stri
       <div className="mt-[3mm] columns-2 gap-[7mm] text-[8.5pt] leading-snug">
         {tatib.butir.map(b => (
           <div key={b.id} className="mb-[4mm]">
-            <h3 className="break-after-avoid text-[10.5pt] font-extrabold">{b.judul}</h3>
+            <h3 className="break-after-avoid text-[10.5pt] font-extrabold">{b.pasal && `${b.pasal}. `}{b.judul}</h3>
             {(b.lengkap.length ? b.lengkap : b.inti).map((t, i) => <p key={i} className={`whitespace-pre-wrap break-words ${/^Pasal \d+/.test(t) ? 'mt-[1.5mm] break-after-avoid font-bold' : ''}`}>{t}</p>)}
           </div>
         ))}

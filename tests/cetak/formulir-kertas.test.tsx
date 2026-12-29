@@ -64,7 +64,7 @@ it('aturan pokok dicentang sebelum wawancara, teks lengkapnya untuk daftar ulang
   const tatib = { kelompok: 'AKHWAT', butir: [b('a', true), b('b')] } as never;
   const t = baca(<KertasTatib tahun="2027/2028" tatib={tatib} />), l = baca(<KertasTatibLengkap tahun="2027/2028" tatib={tatib} />);
   expect(t).toContain('Ringkas a.'); expect(t).not.toContain('Ringkas b.'); expect(t).toContain('saat daftar ulang');
-  for (const x of ['santri putri', 'Panjang a.', 'Panjang b.']) expect(l).toContain(x);
+  for (const x of ['santri putri', 'Pasal 1. Aturan a', 'Panjang a.', 'Panjang b.']) expect(l).toContain(x);
 });
 
 it('lembar daftar ulang memuat data calon, tetapi biayanya tetap kosong untuk disepakati', () => {
