@@ -1,4 +1,5 @@
 import { adeganFilm, jepit, kemajuanFilm, lamaAdegan, type Benda, type Layar, type Titik } from '@/lib/situs/adegan';
+import { suaraPembuka } from './suara';
 
 export const BATAS_HP = '(max-width: 760px)';
 const KUNCI_PEMBUKA = 'bq-pembuka';
@@ -17,21 +18,22 @@ setTimeout(function(){if(!d.hidup){d.mode='diam';d.ad='usai';delete d.huruf}},60
 const pernahLihat = () => { try { return !!sessionStorage.getItem(KUNCI_PEMBUKA); } catch { return false; } };
 const catatLihat = () => { try { sessionStorage.setItem(KUNCI_PEMBUKA, '1'); } catch { /* mode privat: pembuka akan diputar lagi */ } };
 
-export type Panggung = { lewati(): void; ulang(): void; keFilm(): void; tekanFilm(): void; lepas(): void };
-type Opsi = { benda: Record<'luas' | 'hp', Benda>; film: Record<'luas' | 'hp', string | null>; saatPutar: (jalan: boolean) => void };
+export type Panggung = { lewati(): void; tekanSuara(): void; putarBersuara(): void; keFilm(): void; tekanFilm(): void; lepas(): void };
+type Opsi = { benda: Record<'luas' | 'hp', Benda>; film: Record<'luas' | 'hp', string | null>; saatPutar: (jalan: boolean) => void; saatSuara: (nyala: boolean) => void };
 
 /** Pembuka beranda dan adegan titik "j" menjadi benda di film. Mengatur DOM langsung karena berubah di setiap bingkai gulir. */
-export function pasangPanggung(panggung: HTMLElement, { benda, film, saatPutar }: Opsi): Panggung {
+export function pasangPanggung(panggung: HTMLElement, { benda, film, saatPutar, saatSuara }: Opsi): Panggung {
   const akar = panggung.closest<HTMLElement>('.s-beranda')!;
   const bagian = (nama: string) => panggung.querySelector<HTMLElement>(`[data-bagian="${nama}"]`)!;
   const lekat = bagian('lekat'), buka = bagian('buka'), judul = bagian('judul'), hurufJ = bagian('huruf-j'), titikJ = bagian('titik');
   const bawah = bagian('bawah'), merek = bagian('merek'), wadah = bagian('film'), gambar = bagian('gambar'), kutip = bagian('kutip');
   const video = panggung.querySelector('video');
-  const lama = lamaAdegan(panggung.querySelectorAll('.s-adegan').length - 3);
+  const jumlahKata = panggung.querySelectorAll('.s-adegan').length - 3, lama = lamaAdegan(jumlahKata);
+  const suara = suaraPembuka();
   const kurangiGerak = matchMedia('(prefers-reduced-motion: reduce)'), layarHp = matchMedia(BATAS_HP);
   const hemat = !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   let layar: Layar = { lebar: 0, tinggi: 0 }, titik: Titik | null = null;
-  let antre = 0, jam = 0, giliran = 0, lepas = false, dijedaSendiri = false;
+  let antre = 0, jam = 0, giliran = 0, lepas = false, dijedaSendiri = false, bersuara = false;
 
   const tenang = () => kurangiGerak.matches || hemat;
   const versi = () => (layarHp.matches ? 'hp' : 'luas');
@@ -44,27 +46,36 @@ export function pasangPanggung(panggung: HTMLElement, { benda, film, saatPutar }
       if (v) akar.dataset[k] = v; else delete akar.dataset[k];
     }
   }
+  function aturSuara(nyala: boolean) { bersuara = nyala; if (!lepas) saatSuara(nyala); }
+  function matikanSuara(detik?: number) { suara.redam(detik); if (bersuara) aturSuara(false); }
   function selesai() {
     giliran++; clearTimeout(jam); catatLihat();
     // Tombol "Lewati" ikut hilang, jadi fokus papan ketik dipindah supaya tidak terlempar ke awal halaman.
-    const diLewati = panggung.contains(document.activeElement) && document.activeElement?.classList.contains('s-lewati');
+    const diLewati = panggung.querySelector('.s-kendali')?.contains(document.activeElement);
     if (akar.dataset.ad !== 'usai') tampilkan('usai');
     if (diLewati) bawah.querySelector('a')?.focus({ preventScroll: true });
   }
   async function mulai() {
     const g = ++giliran;
     clearTimeout(jam);
+    suara.redam(0.1);
     tampilkan(0);
     // Potongan pertama menunggu semua gambarnya siap, paling lama 2,5 detik, supaya tidak ada potongan yang kosong.
     const siap = Array.from(panggung.querySelectorAll<HTMLImageElement>('.s-adegan img'), i => i.decode?.().catch(() => {}));
-    await Promise.race([Promise.all(siap), new Promise(ok => setTimeout(ok, 2500))]);
+    const [adaSuara] = await Promise.all([bersuara && suara.tunggu(), Promise.race([Promise.all(siap), new Promise(ok => setTimeout(ok, 2500))])]);
+    if (lepas || g !== giliran) return;
+    if (bersuara && !adaSuara) aturSuara(false);
+    const jeda = bersuara ? suara.putar(jumlahKata, () => aturSuara(false)) : 0;
+    // Dihitung dari awal, bukan dari potongan sebelumnya, supaya gambar tidak makin tertinggal dari musiknya.
+    let batas = performance.now() + jeda;
     const maju = (n: number) => {
+      batas += lama[n];
       jam = window.setTimeout(() => {
         if (lepas || g !== giliran) return;
         if (n + 1 < lama.length) { tampilkan(n + 1); maju(n + 1); } else selesai();
-      }, lama[n]);
+      }, batas - performance.now());
     };
-    if (!lepas && g === giliran) maju(0);
+    maju(0);
   }
 
   function muatFilm() {
@@ -83,7 +94,7 @@ export function pasangPanggung(panggung: HTMLElement, { benda, film, saatPutar }
     if (!titik) return;
     const kotak = panggung.getBoundingClientRect();
     const p = jepit(-kotak.top / (panggung.offsetHeight - layar.tinggi)), { q, kutipan } = kemajuanFilm(p);
-    if (p > 0.01 && akar.dataset.ad !== 'usai') selesai();
+    if (p > 0.01 && akar.dataset.ad !== 'usai') { matikanSuara(); selesai(); }
 
     const a = adeganFilm(layar, titik, benda[versi()], layarHp.matches, q);
     wadah.style.visibility = q > 0 ? 'visible' : 'hidden';
@@ -121,7 +132,9 @@ export function pasangPanggung(panggung: HTMLElement, { benda, film, saatPutar }
   }
 
   const saatGulir = () => { antre ||= requestAnimationFrame(() => { antre = 0; gulir(); }); };
-  const saatUbahGerak = () => { if (tenang()) selesai(); ukur(); };
+  const saatUbahGerak = () => { if (tenang()) { matikanSuara(); selesai(); } ukur(); };
+  const saatSembunyi = () => { if (document.hidden) matikanSuara(0.1); };
+  const mulaiBersuara = () => { suara.siapkan(); aturSuara(true); scrollTo({ top: 0 }); mulai(); };
   const saatVideoJalan = () => { if (video) video.dataset.tampak = 'ya'; saatPutar(true); };
   const saatVideoJeda = () => saatPutar(false);
 
@@ -134,13 +147,15 @@ export function pasangPanggung(panggung: HTMLElement, { benda, film, saatPutar }
   document.fonts?.ready.then(ukur);
   addEventListener('scroll', saatGulir, { passive: true });
   addEventListener('resize', ukur);
+  document.addEventListener('visibilitychange', saatSembunyi);
   kurangiGerak.addEventListener('change', saatUbahGerak);
   video?.addEventListener('playing', saatVideoJalan);
   video?.addEventListener('pause', saatVideoJeda);
 
   return {
-    lewati: selesai,
-    ulang() { scrollTo({ top: 0 }); mulai(); },
+    lewati() { matikanSuara(); selesai(); },
+    tekanSuara() { if (bersuara) matikanSuara(); else mulaiBersuara(); },
+    putarBersuara: mulaiBersuara,
     keFilm() {
       if (akar.dataset.mode !== 'gerak') return wadah.scrollIntoView();
       const atas = panggung.getBoundingClientRect().top + scrollY;
@@ -153,7 +168,8 @@ export function pasangPanggung(panggung: HTMLElement, { benda, film, saatPutar }
       if (video.paused) video.play().catch(() => {}); else video.pause();
     },
     lepas() {
-      lepas = true; clearTimeout(jam); cancelAnimationFrame(antre);
+      lepas = true; clearTimeout(jam); cancelAnimationFrame(antre); suara.lepas();
+      document.removeEventListener('visibilitychange', saatSembunyi);
       removeEventListener('scroll', saatGulir);
       removeEventListener('resize', ukur);
       kurangiGerak.removeEventListener('change', saatUbahGerak);

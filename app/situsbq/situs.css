@@ -90,9 +90,11 @@ html:has(dialog[open]) { overflow: hidden; }
 .s-bawah { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem 4rem; }
 .s-bawah > p { max-width: 31em; font-size: clamp(1.1875rem, 1.6vw, 1.5rem); line-height: 1.4; text-wrap: pretty; }
 .s-bawah > div { flex: none; display: flex; flex-wrap: wrap; gap: .4rem 1rem; }
-.s-lewati { position: absolute; z-index: 3; right: var(--tepi); bottom: clamp(1.4rem, 3vw, 2.7rem); display: none; background: #fff; color: var(--tinta) !important; }
-.s-lewati:hover { background: var(--limau); }
-[data-latar='putih'] .s-lewati { background: var(--abu); }
+.s-kendali { position: absolute; z-index: 3; right: var(--tepi); bottom: clamp(1.4rem, 3vw, 2.7rem); display: none; gap: .6rem; }
+.s-kendali .s-pil { background: #fff; color: var(--tinta) !important; white-space: nowrap; }
+.s-kendali .s-pil:hover { background: var(--limau); }
+.s-kendali .s-suara { padding: 0 1.4rem 0 1.15rem; gap: .5rem; }
+[data-latar='putih'] .s-kendali .s-pil { background: var(--abu); }
 [data-mode='diam'] .s-ulang { display: none; }
 /* Kata yang sedang tampil */
 .s-judul .s-kata, .s-hitung .s-kata { visibility: hidden; }
@@ -101,7 +103,7 @@ html:has(dialog[open]) { overflow: hidden; }
 [data-ad='0'] .s-tempat, [data-ad='1'] .s-hitung, [data-ad='2'] .s-hitung { visibility: visible; }
 /* Gambar potongan baru dimuat saat pembuka diputar; yang sudah lewat tidak ikut mengunduh. */
 .s-beranda:not([data-ad='usai']) .s-adegan { display: block; visibility: hidden; }
-.s-beranda:not([data-ad='usai']) .s-lewati { display: inline-flex; }
+.s-beranda:not([data-ad='usai']) .s-kendali { display: inline-flex; }
 .s-beranda:not([data-ad='usai']) .s-bawah { visibility: hidden; }
 [data-ad='0'] .a0, [data-ad='1'] .a1, [data-ad='2'] .a2, [data-ad='3'] .a3, [data-ad='4'] .a4, [data-ad='5'] .a5, [data-ad='6'] .a6, [data-ad='7'] .a7, [data-ad='8'] .a8 { visibility: visible !important; }
 [data-ad='0'] .a0 img, [data-ad='3'] .a3 img, [data-ad='4'] .a4 img, [data-ad='5'] .a5 img, [data-ad='6'] .a6 img, [data-ad='7'] .a7 img, [data-ad='8'] .a8 img { animation: s-dorong 2.4s linear both; }
@@ -257,7 +259,7 @@ html:has(dialog[open]) { overflow: hidden; }
   .s-bawah > div { gap: 0 .75rem; font-size: 1.0625rem; }
   .s-bawah .s-pil { min-height: 52px; padding: 0 1.25rem; }
   .s-bawah .s-polos { min-height: 52px; padding: 0; gap: .4rem; }
-  .s-lewati { bottom: calc(var(--bilah) + 1rem); }
+  .s-kendali { bottom: calc(var(--bilah) + 1rem); }
 
   .s-film { aspect-ratio: .72; }
   .s-bola-film.luas { display: none; }
@@ -322,5 +324,8 @@ html:has(dialog[open]) { overflow: hidden; }
 /* HP paling kecil: nama tetap utuh di samping tombol Menu */
 @media (max-width: 370px) {
   .s-merek { gap: .45rem; font-size: .9375rem; }
+  .s-kendali { gap: .4rem; font-size: 1rem; }
+  .s-kendali .s-pil { min-height: 48px; padding: 0 1.05rem; }
+  .s-kendali .s-suara { padding: 0 1rem 0 .85rem; }
   .s-merek img { width: 32px; height: 32px; border-radius: 9px; }
 }
