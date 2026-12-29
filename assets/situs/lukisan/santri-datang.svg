@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 700">
+<defs>
+<linearGradient id="langit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8f5"/><stop offset="1" stop-color="#eaf6ff"/></linearGradient>
+<clipPath id="badan-l"><path d="M150 700V486c0-62 38-92 95-92s95 30 95 92v214Z"/></clipPath>
+<clipPath id="badan-p"><path d="M372 700l14-190c6-52 40-74 86-74s80 22 86 74l14 190Z"/></clipPath>
+<clipPath id="kepala-l"><ellipse cx="245" cy="312" rx="52" ry="60"/></clipPath>
+<clipPath id="kepala-p"><ellipse cx="472" cy="364" rx="41" ry="48"/></clipPath>
+</defs>
+<path d="M0 0h700v700H0Z" fill="url(#langit)"/>
+<circle cx="196" cy="126" r="42" fill="#ffe08a"/>
+<path transform="translate(120 -22)" d="M330 118c0-19 15-32 33-32 9-19 38-22 50-3 19-6 37 6 38 23 14 1 22 9 22 20 0 10-8 16-20 16H350c-12 0-20-9-20-24Z" fill="#fff"/>
+<path d="M0 396c70-66 150-74 226-34 90-62 190-66 270-18 70-34 140-26 204 12v120H0Z" fill="#9ad1ae"/>
+<path d="M0 436c120-54 250-40 360-12 120-34 230-36 340-6v90H0Z" fill="#6fba8d"/>
+<!-- pohon kelapa -->
+<g fill="none" stroke="#8a6440" stroke-width="13" stroke-linecap="round"><path d="M352 468c4-90-8-190-2-292"/><path d="M640 460c-6-84 4-150-10-226"/></g>
+<g fill="#2f9562"><g transform="translate(254 -102)"><path d="M96 276c-34-32-74-30-98-4 34-8 66-4 98 4Zm0 0c-10-42-44-62-78-52 32 8 56 24 78 52Zm0 0c10-44 40-64 74-58-30 10-52 28-74 58Zm0 0c36-28 72-24 94 6-32-12-62-14-94-6Zm0 0c-30-6-60 14-66 46 18-24 38-38 66-46Zm0 0c28 0 52 18 58 50-16-24-32-40-58-50Z"/></g><path d="M630 234c-36-32-78-28-102 0 34-10 68-8 102 0Zm0 0c-12-44-46-62-82-52 34 8 58 24 82 52Zm0 0c10-44 40-64 74-58-30 10-52 28-74 58Zm0 0c36-28 72-24 94 6-32-12-62-14-94-6Zm0 0c-32-6-62 14-68 48 18-26 40-40 68-48Zm0 0c28 0 52 18 58 50-16-24-32-40-58-50Z"/></g>
+<!-- asrama -->
+<path d="M352 292h238v176H352Z" fill="#fbefd8"/><path d="M548 292h42v176h-42Z" fill="#ecdcbc"/>
+<path d="M326 296l40-66h210l40 66Z" fill="#d97a52"/><path d="M326 284h290v12H326Z" fill="#b95f3c"/>
+<path d="M352 372h238v10H352Z" fill="#d9c49c"/>
+<g fill="#5b86c9"><path d="M372 312h34v42h-34Zm54 0h34v42h-34Zm54 0h34v42h-34ZM372 400h34v42h-34Z"/></g>
+<path d="M480 400h40v68h-40Z" fill="#8a6440"/>
+<path d="M0 462c200-22 480-22 700 0v238H0Z" fill="#83c79c"/>
+<path d="M478 460h46c-10 50 60 150 150 240H190c130-90 280-180 288-240Z" fill="#f4e3c0"/>
+<!-- santri putri -->
+<path d="M380 520c-14-52 4-82 30-88h124c26 6 44 36 30 88v90H380Z" fill="#e2703c"/>
+<path d="M372 700l14-190c6-52 40-74 86-74s80 22 86 74l14 190Z" fill="#f2b63c"/>
+<g clip-path="url(#badan-p)"><path d="M520 420h70v290h-52c10-90 8-190-18-290Z" fill="#d99a22"/></g>
+<path d="M472 288c-54 0-80 36-78 82 1 46-16 76-22 112 26 38 60 54 100 54s74-16 100-54c-6-36-21-66-22-112 2-46-24-82-78-82Z" fill="#5d7fd6"/>
+<path d="M472 288c54 0 80 36 78 82 1 46 16 76 22 112-20 30-46 46-76 52 30-60 38-150 14-236-10-6-22-10-38-10Z" fill="#4968ba"/>
+<ellipse cx="472" cy="364" rx="41" ry="48" fill="#e3ab84"/>
+<g clip-path="url(#kepala-p)"><path d="M494 300h30v130h-46c24-40 28-84 16-130Z" fill="#cf9670"/></g>
+<path d="M424 552h100c6 0 10 4 10 10v104c0 6-4 10-10 10H424Z" fill="#fff"/><path d="M416 546h100c6 0 10 4 10 10v104c0 6-4 10-10 10H416c-6 0-10-4-10-10V556c0-6 4-10 10-10Z" fill="#143091"/><path d="M438 578h56M438 598h36" stroke="#cdd8ff" stroke-width="8" stroke-linecap="round"/>
+<path d="M392 590c0 40 14 58 48 56" fill="none" stroke="#d99a22" stroke-width="42" stroke-linecap="round"/><path d="M552 590c2 44-14 62-48 60" fill="none" stroke="#d99a22" stroke-width="42" stroke-linecap="round"/>
+<circle cx="450" cy="645" r="19" fill="#e3ab84"/><circle cx="496" cy="650" r="19" fill="#e3ab84"/>
+<!-- santri putra -->
+<path d="M128 700V470c0-52 30-86 74-86h86c44 0 74 34 74 86v230Z" fill="#26335f"/>
+<path d="M116 424C102 402 94 378 92 352" fill="none" stroke="#e3ab84" stroke-width="36" stroke-linecap="round"/>
+<path d="M184 446c-34 6-60-10-74-38" fill="none" stroke="#3f9e84" stroke-width="54" stroke-linecap="round"/>
+<path d="M70 336c-6-20-2-40 4-40s8 12 9 22c0-16 2-32 8-32s8 14 8 30c2-12 5-24 11-22s4 22 0 44c-2 22-34 24-40-2Z" fill="#e3ab84"/>
+<path d="M150 700V486c0-62 38-92 95-92s95 30 95 92v214Z" fill="#56b89c"/>
+<g clip-path="url(#badan-l)"><path d="M284 380h70v330h-52c12-110 8-230-18-330Z" fill="#3f9e84"/></g>
+<path d="M221 350h48v48c0 30-48 30-48 0Z" fill="#cf9670"/>
+<path d="M192 404c10 76 8 146-4 210M298 404c-10 76-8 146 4 210" fill="none" stroke="#26335f" stroke-width="19"/>
+<ellipse cx="245" cy="312" rx="52" ry="60" fill="#e3ab84"/>
+<g clip-path="url(#kepala-l)"><path d="M272 240h40v150h-56c26-46 30-98 16-150Z" fill="#cf9670"/></g>
+<path d="M190 312c-8-52 16-84 58-84s64 32 54 84c-6-18-14-30-24-38-24 6-54 4-70-4-8 10-14 24-18 42Z" fill="#17203f"/>
+<path d="M344 578L302 532" fill="none" stroke="#e3ab84" stroke-width="32" stroke-linecap="round"/>
+<path d="M314 462c16 32 25 60 28 88" fill="none" stroke="#3f9e84" stroke-width="50" stroke-linecap="round"/>
+<circle cx="299" cy="530" r="21" fill="#e3ab84"/>
+</svg>

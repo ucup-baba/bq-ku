@@ -14,6 +14,10 @@ describe('kartuTautan', () => {
   });
 });
 
+it('kartuTautan menerima alamat lengkap untuk halaman di luar situs', () => {
+  expect(kartuTautan({ jalur: 'https://a.id/x', kartu: 'https://a.id/x/kartu', alt: 'X', versi: '1' }).openGraph).toMatchObject({ images: [{ url: 'https://a.id/x/kartu?v=1' }] });
+});
+
 describe('judulKartu', () => {
   it('judul pendek tidak diubah', () => expect(judulKartu('Santri BQ')).toBe('Santri BQ'));
   it('dipotong di batas kata tanpa tanda baca menggantung', () => {

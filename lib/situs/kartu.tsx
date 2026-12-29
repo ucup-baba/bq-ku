@@ -4,6 +4,7 @@ import path from 'path';
 import { ImageResponse } from 'next/og';
 import sharp from 'sharp';
 import { idYoutube, gambarYoutube } from '@/lib/youtube/alamat';
+import { tahunAjaran, type PengaturanPendaftaran } from '@/lib/pendaftaran/status';
 import { ambilSitus } from './data';
 import { rupiah } from './donasi';
 import { urlGambar } from './gambar';
@@ -13,20 +14,20 @@ import { ambilDaftarKabar, ambilKabar } from './kabar-publik';
 import { judulKartu, potongFoto, UKURAN_KARTU, type Bidik } from './tautan';
 
 type Kartu = {
-  foto: string | null; bidik: Bidik; judul: string[]; ukuran: number; atas?: string; bawah?: string;
+  foto: string | null; bidik: Bidik; /** Nama berkas di assets/situs/lukisan, dipakai sebagai ganti foto. */ lukisan?: string; judul: string[]; ukuran: number; atas?: string; bawah?: string;
   /** Judul kabar memakai titik putih biasa: di tengah kalimat titik warna mengganggu bacaan. */
   polos?: boolean;
-  /** Warna latar kartu donasi. Fotonya menjadi lingkaran di kanan, seperti di halaman donasi. */
+  /** Latar terang dengan foto bulat di kanan, seperti di halaman donasi. Dipakai kartu donasi dan pendaftaran. */
   latar?: string;
 };
 
 const TINTA = '#16112f';
 /** Sama dengan `--l-*` di donasi.css. */
-const LATAR_DONASI: Record<PilihanDonasi['warna'], string> = { biru: '#e2e8ff', oranye: '#ffe3d6', limau: '#eef6c0', mint: '#dbf1ea' };
+const LATAR: Record<PilihanDonasi['warna'], string> = { biru: '#e2e8ff', oranye: '#ffe3d6', limau: '#eef6c0', mint: '#dbf1ea' };
 const TITIK = ['#1d46e6', '#ff6420', '#cde72a'];
 /** Tinggi baris judul; letak titik huruf ikut dihitung dari sini. */
 const BARIS = 0.98;
-/** Garis tengah foto bulat di kartu donasi. */
+/** Garis tengah foto bulat. */
 const BOLA = 570;
 
 const pusat = (f: Foto): Bidik => ({ x: f.x / 100, y: f.y / 100 });
@@ -59,7 +60,7 @@ export async function isiKartu(nama: string[]): Promise<Kartu | null> {
     };
     case 'donasi': {
       const p = isi.donasi.pilihan.find(x => x.foto) ?? isi.donasi.pilihan[0];
-      return { ...dariFoto(p?.foto), judul: p ? ['Bisa jadi', p.kata] : ['Donasi'], ukuran: 124, atas: p && rupiah(p.nominal), latar: LATAR_DONASI[p?.warna ?? 'biru'] };
+      return { ...dariFoto(p?.foto), judul: p ? ['Bisa jadi', p.kata] : ['Donasi'], ukuran: 124, atas: p && rupiah(p.nominal), latar: LATAR[p?.warna ?? 'biru'] };
     }
     case 'kabar': return { ...sampul((await ambilDaftarKabar()).find(k => k.kategori !== 'KAJIAN'), film?.foto ?? null), judul: ['Kabar'], ukuran: 190 };
     case 'kajian': return { ...sampul((await ambilDaftarKabar()).find(k => k.kategori === 'KAJIAN'), isi.pembuka.foto), judul: [isi.kajian.judul], ukuran: 150 };
@@ -68,6 +69,13 @@ export async function isiKartu(nama: string[]): Promise<Kartu | null> {
     default: return null;
   }
 }
+
+/** Kartu formulir pendaftaran, yang halamannya ada di domain dasbor. Ajakan mengisi hanya muncul selama formulirnya dibuka. */
+export const isiKartuPendaftaran = (p: Pick<PengaturanPendaftaran, 'buka' | 'tahunMasuk'>): Kartu => ({
+  foto: null, bidik: { x: 0.5, y: 0.5 }, lukisan: 'santri-datang.svg', latar: LATAR.biru,
+  atas: `Tahun ajaran ${tahunAjaran(p.tahunMasuk)}`, judul: ['Pendaftaran', 'santri baru'], ukuran: 116,
+  bawah: `Untuk SMP, SMA, dan SMK.${p.buka ? '\nIsi dari HP, berkas boleh menyusul.' : ''}`,
+});
 
 async function muatAset() {
   const baca = (f: string) => fs.readFile(path.join(process.cwd(), 'assets', 'situs', 'fonts', f));
@@ -121,9 +129,9 @@ async function lapisanTulisan(k: Kartu): Promise<Buffer> {
     <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', fontFamily: 'Gabarito, GabaritoExt', color: k.latar ? TINTA : '#fff' }}>
       <div style={{ display: 'flex', flexDirection: 'column', padding: '150px 48px 44px 52px',
         ...(k.latar ? {} : { backgroundImage: 'linear-gradient(to top, rgba(22,17,47,.86) 0%, rgba(22,17,47,.64) 52%, rgba(22,17,47,.4) 74%, rgba(22,17,47,.1) 91%, rgba(22,17,47,0) 100%)' }) }}>
-        {k.atas && <div style={{ display: 'flex', marginBottom: 14, fontSize: k.latar ? 56 : 38, fontWeight: 700 }}>{k.atas}</div>}
+        {k.atas && <div style={{ display: 'flex', marginBottom: 14, fontSize: k.latar ? 50 : 38, fontWeight: 700 }}>{k.atas}</div>}
         <Judul {...k} />
-        {k.bawah && <div style={{ display: 'flex', marginTop: 26, fontSize: 37, lineHeight: 1.26, fontWeight: 700, letterSpacing: '-0.01em' }}>{k.bawah}</div>}
+        {k.bawah && <div style={{ display: 'flex', maxWidth: k.latar ? 660 : 1100, whiteSpace: 'pre-wrap', marginTop: 26, fontSize: 37, lineHeight: 1.26, fontWeight: 700, letterSpacing: '-0.01em' }}>{k.bawah}</div>}
       </div>
       {/* Ditulis terakhir supaya bayangan foto tidak menutupi alas putih logonya. */}
       <div style={{ position: 'absolute', top: 0, left: 0, display: 'flex', alignItems: 'center', gap: 16, padding: '16px 34px 16px 28px', background: '#fff', color: TINTA, borderBottomRightRadius: 44, fontSize: 42, fontWeight: 700, letterSpacing: '-0.01em' }}>
@@ -136,15 +144,22 @@ async function lapisanTulisan(k: Kartu): Promise<Buffer> {
   return Buffer.from(await gambar.arrayBuffer());
 }
 
-async function latarFoto(k: Kartu) {
+async function muatFoto(k: Kartu): Promise<Buffer | null> {
+  if (k.lukisan) return fs.readFile(path.join(process.cwd(), 'assets', 'situs', 'lukisan', k.lukisan));
   const res = k.foto ? await fetch(k.foto) : null;
   // Foto yang sudah dihapus diganti warna polos; gangguan lain dilempar supaya kartu terakhir yang berhasil tetap dipakai.
   if (res && res.status >= 500) throw new Error(`Gagal memuat foto kartu: ${res.status}`);
-  if (!res?.ok) return sharp({ create: { ...UKURAN_KARTU, channels: 3, background: k.latar ?? TINTA } });
-  const foto = sharp(Buffer.from(await res.arrayBuffer())), { width, height } = await foto.metadata();
+  return res?.ok ? Buffer.from(await res.arrayBuffer()) : null;
+}
+
+async function latarFoto(k: Kartu) {
+  const berkas = await muatFoto(k);
+  if (!berkas) return sharp({ create: { ...UKURAN_KARTU, channels: 3, background: k.latar ?? TINTA } });
+  const foto = sharp(berkas), { width, height } = await foto.metadata();
   if (k.latar) {
     const bulat = Buffer.from(`<svg width="${BOLA}" height="${BOLA}"><circle cx="${BOLA / 2}" cy="${BOLA / 2}" r="${BOLA / 2}"/></svg>`);
-    const bola = await foto.resize(BOLA, BOLA, { fit: 'cover' }).ensureAlpha().composite([{ input: bulat, blend: 'dest-in' }]).png().toBuffer();
+    const sisi = Math.min(width, height), geser = (pusat: number, panjang: number) => Math.round(Math.min(Math.max(pusat * panjang - sisi / 2, 0), panjang - sisi));
+    const bola = await foto.extract({ left: geser(k.bidik.x, width), top: geser(k.bidik.y, height), width: sisi, height: sisi }).resize(BOLA, BOLA).ensureAlpha().composite([{ input: bulat, blend: 'dest-in' }]).png().toBuffer();
     // Lingkarannya sedikit keluar dari tepi kanan kartu.
     const tampak = await sharp(bola).extract({ left: 0, top: 0, width: BOLA - 60, height: BOLA }).toBuffer();
     const polos = await sharp({ create: { ...UKURAN_KARTU, channels: 3, background: k.latar } }).composite([{ input: tampak, left: UKURAN_KARTU.width - BOLA + 60, top: (UKURAN_KARTU.height - BOLA) / 2 }]).png().toBuffer();
