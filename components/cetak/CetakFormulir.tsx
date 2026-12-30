@@ -1,39 +1,22 @@
 'use client';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Printer } from '@phosphor-icons/react';
 import { kelasInput } from '@/components/ui/kelas';
 import { TombolUtama } from '@/components/ui/Tombol';
 import { tahunAjaran } from '@/lib/pendaftaran/status';
 import type { Kelompok, Tatib } from '@/lib/wawancara/tatib';
+import { CSS_CETAK, KELAS_KERTAS, useSkalaA4 } from './a4';
 import { KertasDaftarUlang, KertasPendaftaran, KertasTatib, KertasTatibLengkap, KertasWawancara, type CalonDiterima, type Pengembalian } from './FormulirKertas';
 
 type Jenis = 'daftar' | 'ortu' | 'anak' | 'ulang' | Kelompok | `lengkap-${Kelompok}`;
-const LEBAR_A4 = 794;
-const CSS_CETAK = `
-@page { size: A4 portrait; margin: 10mm 14mm; }
-@media print {
-  /* Tanpa color-scheme terang, pinggiran kertas ikut hitam di mode gelap. */
-  html, body { background: #fff !important; color-scheme: light !important; }
-  .kertas { zoom: 1 !important; width: auto !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; }
-  .kertas + .kertas { break-before: page; }
-}`;
 
 /** Pilih lembar yang diperlukan, lihat hasilnya, lalu cetak atau simpan sebagai PDF. */
 export function CetakFormulir({ tahunMasuk, kontakWa, tatib, calon }: { calon: CalonDiterima | null; tahunMasuk: number; kontakWa: string | null; tatib: Record<Kelompok, Tatib | null> }) {
   const [pilih, setPilih] = useState<Jenis[]>([calon ? 'ulang' : 'daftar']);
   const [kembali, setKembali] = useState<Pengembalian>({ tempat: '', batas: '' });
-  const [skala, setSkala] = useState(1);
-  const wadah = useRef<HTMLDivElement>(null);
+  const { skala, wadah } = useSkalaA4();
   const tahun = tahunAjaran(tahunMasuk);
-
-  // Di HP, kertas A4 dikecilkan supaya terlihat utuh.
-  useEffect(() => {
-    const ukur = () => { if (wadah.current) setSkala(Math.min(1, wadah.current.clientWidth / LEBAR_A4)); };
-    ukur();
-    window.addEventListener('resize', ukur);
-    return () => window.removeEventListener('resize', ukur);
-  }, []);
 
   const lembar: { id: Jenis; label: string; isi: React.ReactNode | null }[] = [
     { id: 'daftar', label: 'Pendaftaran', isi: <KertasPendaftaran tahun={tahun} kontakWa={kontakWa} kembali={kembali} /> },
@@ -83,7 +66,7 @@ export function CetakFormulir({ tahunMasuk, kontakWa, tatib, calon }: { calon: C
         <div ref={wadah} className="min-w-0 space-y-6 print:space-y-0">
           {tampil.length === 0 && <p className="rounded-2xl border border-dashed border-bq-garis p-6 text-center text-bq-redup print:hidden">Pilih minimal satu lembar.</p>}
           {tampil.map((l, i) => (
-            <div key={l.id} style={{ zoom: skala }} className="kertas mx-auto w-[210mm] bg-white px-[14mm] py-[10mm] text-black shadow-angkat [color-scheme:light]">
+            <div key={l.id} style={{ zoom: skala }} className={KELAS_KERTAS}>
               {l.isi}
               {/* Formulir anak hanya satu muka. Baliknya dikosongkan supaya formulir berikutnya tidak menempel di lembar yang sama. */}
               {l.id === 'anak' && i < tampil.length - 1 && <div aria-hidden="true" data-balik-kosong className="hidden break-before-page print:block">&nbsp;</div>}

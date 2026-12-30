@@ -18,7 +18,7 @@ export type AksiCepat = { href: string; label: string; sub: string; ikon: KunciI
 export const BERANDA: ItemMenu = { href: '/', label: 'Beranda', ikon: 'beranda' };
 const DIREKTORI: ItemMenu = { href: '/santri', label: 'Data santri', pendek: 'Santri', ikon: 'direktori' };
 const PENDAFTARAN: ItemMenu = { href: '/pendaftaran', label: 'Pendaftaran', pendek: 'Calon', ikon: 'pendaftaran' };
-const SURAT_SANTRI: ItemMenu = { href: '/surat', label: 'Surat santri', ikon: 'surat', segera: true };
+const SURAT_SANTRI: ItemMenu = { href: '/surat', label: 'Surat santri', ikon: 'surat' };
 
 const RINGKASAN_DONATUR: ItemMenu = { href: '/donatur', label: 'Ringkasan donasi', ikon: 'ringkasan' };
 const DAFTAR_DONATUR: ItemMenu = { href: '/donatur/daftar', label: 'Daftar donatur', pendek: 'Donatur', ikon: 'donatur' };

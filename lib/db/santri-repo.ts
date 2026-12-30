@@ -2,6 +2,8 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPaths } from '@/lib/storage/signed';
 import { storagePathFromUrl, isPathSuratDonatur } from '@/lib/storage/paths';
 import { escapeOrFilterValue } from '@/lib/db/filters';
+import { nomorWali } from '@/lib/santri/pengingat';
+import type { Penerima } from '@/lib/surat/undangan';
 import { sudahSantri, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 
 export type StatusVerifikasi = 'PENDING' | 'VERIFIED' | 'REJECTED' | 'NEED_FIX';
@@ -165,6 +167,14 @@ export async function listSantri(client: SupabaseClient, filter?: SantriFilter):
   // Calon & yang ditolak punya halaman sendiri (/pendaftaran). Disaring di sini, bukan di query,
   // supaya direktori tetap jalan bila migrasi 0020 belum dijalankan.
   return attachSignedUrls(client, ((data || []) as Santri[]).filter(sudahSantri));
+}
+
+/** Santri aktif (bukan alumni atau calon) urut nama, hanya data yang dipakai untuk menyurati walinya. */
+export async function listPenerimaSurat(client: SupabaseClient): Promise<Penerima[]> {
+  const { data, error } = await client.from('santri').select('*').neq('jenjang', 'ALUMNI').order('namaLengkap');
+  if (error) throw new Error(`Gagal mengambil daftar penerima: ${error.message}`);
+  return ((data || []) as Santri[]).filter(sudahSantri)
+    .map(s => ({ id: s.id, nama: s.namaLengkap, gender: s.jenisKelamin, jenjang: s.jenjang, kelas: s.kelas, wa: nomorWali(s.kontakWali) }));
 }
 
 export async function updateSantri(client: SupabaseClient, id: string, patch: Partial<SantriInput>): Promise<Santri> {
