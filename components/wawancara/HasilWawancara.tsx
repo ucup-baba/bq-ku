@@ -54,7 +54,7 @@ function Soal({ s, isi, terkunci, onUbah, status, onUlang }: {
   );
 }
 
-/** Kesimpulan petugas per bagian, sarannya, lalu tombol selesai. */
+/** Kesimpulan pengurus dan petugas per bagian, saran pengurus, lalu tombol selesai. */
 export function HasilWawancara({ nilai, belumDitanya, terkunci, status, onUbah, onUlang, onTutup }: {
   nilai: Nilai; belumDitanya: number; terkunci: boolean; status: Record<string, StatusSimpan>;
   onUbah: (k: KunciNilai, i: IsiNilai, mengetik: boolean) => void; onUlang: (k: KunciNilai) => void; onTutup: (selesai: boolean) => Promise<string | null>;

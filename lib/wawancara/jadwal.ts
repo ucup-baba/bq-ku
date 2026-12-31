@@ -22,6 +22,9 @@ export function labelJadwal(iso: string): string {
   return `${tgl} pukul ${pecahJadwal(iso).jam.replace(':', '.')} WIB`;
 }
 
+/** Wawancara hanya hari Sabtu dan Minggu. */
+export const akhirPekan = (tanggal: string): boolean => [0, 6].includes(new Date(`${tanggal}T00:00:00Z`).getUTCDay());
+
 /** "9 Jan, 09.00", untuk daftar yang sempit. */
 export function labelJadwalPendek(iso: string): string {
   const tgl = new Date(iso).toLocaleDateString('id-ID', { timeZone: WIB, day: 'numeric', month: 'short' });
@@ -30,16 +33,22 @@ export function labelJadwalPendek(iso: string): string {
 
 export type RingkasWawancara = {
   santriId: string; ortuDikirimAt: string | null; anakDikirimAt: string | null; jadwalAt: string | null; selesaiAt: string | null;
+  /** Bertanya kepada orang tua. */
+  pengurus?: string | null;
+  /** Menemani anak dan mencatat. */
   petugas?: string | null;
 };
 
-/** Lama satu wawancara. Dalam rentang ini seorang petugas tidak bisa dijadwalkan untuk keluarga lain. */
+/** "Pak A dan Mbak B"; kosong bila belum ditentukan. */
+export const timWawancara = (w: Pick<RingkasWawancara, 'pengurus' | 'petugas'>): string => [w.pengurus, w.petugas].filter(Boolean).join(' dan ');
+
+/** Lama satu wawancara. Dalam rentang ini pengurus dan petugasnya tidak bisa dijadwalkan untuk keluarga lain. */
 export const MENIT_WAWANCARA = 75;
 
 /** Satu keterangan pendek untuk daftar pendaftar. */
 export function keadaanWawancara(w: RingkasWawancara | undefined): string {
   if (w?.selesaiAt) return 'Sudah wawancara';
-  if (w?.jadwalAt) return `Wawancara ${labelJadwalPendek(w.jadwalAt)}${w.petugas ? ` bersama ${w.petugas}` : ''}`;
+  if (w?.jadwalAt) return `Wawancara ${labelJadwalPendek(w.jadwalAt)}${timWawancara(w) && ` bersama ${timWawancara(w)}`}`;
   const n = [w?.ortuDikirimAt, w?.anakDikirimAt].filter(Boolean).length;
   return n === 2 ? 'Formulir terisi, belum dijadwalkan' : n === 1 ? 'Formulir terisi sebagian' : 'Formulir wawancara belum diisi';
 }

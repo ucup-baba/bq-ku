@@ -32,7 +32,7 @@ function Rincian({ judul, isi, awal }: { judul: string; isi: [string, React.Reac
 }
 
 /** Satu pendaftar: berkas & biodata untuk diperiksa, keputusan di samping. */
-export function DetailCalon({ santri, bolehHapus, wawancara, petugasLain, daftarUlang }: { santri: Santri; bolehHapus: boolean; petugasLain: string[]; daftarUlang: string | null; /** undefined = migrasi wawancara belum dijalankan. */ wawancara?: RingkasPanel | null }) {
+export function DetailCalon({ santri, bolehHapus, wawancara, timLain, daftarUlang }: { santri: Santri; bolehHapus: boolean; timLain: Record<'pengurus' | 'petugas', string[]>; daftarUlang: string | null; /** undefined = migrasi wawancara belum dijalankan. */ wawancara?: RingkasPanel | null }) {
   const wa = nomorWali(santri.kontakWali);
   const usia = calculateAge(santri.tanggalLahir);
   return (
@@ -42,7 +42,7 @@ export function DetailCalon({ santri, bolehHapus, wawancara, petugasLain, daftar
         aksi={<><LencanaStatus status={(santri.statusPendaftaran ?? 'CALON') as StatusPendaftaran} /><TombolIkon href={`/santri/${santri.id}/edit`} ikon={PencilSimple} label="Ubah biodata" /></>} />
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-6">
         <aside className="tanpa-scrollbar space-y-4 lg:sticky lg:top-6 lg:order-2 lg:-mx-4 lg:max-h-[calc(100dvh-1.5rem)] lg:overflow-y-auto lg:px-4 lg:pb-6">
-          {wawancara !== undefined && <PanelWawancara santriId={santri.id} nama={santri.namaLengkap} nomor={santri.nomorPendaftaran ?? ''} wa={wa} w={wawancara} masihCalon={(santri.statusPendaftaran ?? 'CALON') === 'CALON'} petugasLain={petugasLain} />}
+          {wawancara !== undefined && <PanelWawancara santriId={santri.id} nama={santri.namaLengkap} nomor={santri.nomorPendaftaran ?? ''} wa={wa} w={wawancara} masihCalon={(santri.statusPendaftaran ?? 'CALON') === 'CALON'} timLain={timLain} />}
           <PanelKeputusan santri={santri} daftarUlang={daftarUlang} />
         </aside>
         <div className="min-w-0 space-y-4">

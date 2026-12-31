@@ -34,7 +34,7 @@ function Pegangan() {
   return (
     <details open={buka} onToggle={e => setBuka(e.currentTarget.open)} className={`group ${kelasKartu('biasa', 'p-4 sm:p-5')}`}>
       <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 font-extrabold focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru [&::-webkit-details-marker]:hidden">
-        Pegangan petugas <CaretDown size={18} weight="bold" aria-hidden="true" className="transition-transform group-open:rotate-180" />
+        Urutan dan pegangan <CaretDown size={18} weight="bold" aria-hidden="true" className="transition-transform group-open:rotate-180" />
       </summary>
       <ul className="mt-3 space-y-2.5 text-sm leading-relaxed">{PEGANGAN.map(p => <li key={p}>{p}</li>)}</ul>
     </details>
@@ -87,7 +87,7 @@ export function RuangWawancara({ d }: { d: DataRuang }) {
     const terisi = p.kolom.filter(k => terjawab(j[k.kunci])).map(k => ({ label: p.kolom.length > 1 ? (labelUmum(k.label) ? '' : k.label) : '', nilai: tampilJawaban(k, j[k.kunci]) }));
     const daftar = p.dariDaftar?.(d.konteks);
     return (
-      <KartuTanya key={p.id} siapa={p.oleh === 'ortu' ? 'Orang tua' : d.panggilan} tanya={p.tanya} jawaban={terisi} gali={p.gali} contoh={p.contoh} langsung={p.langsung}
+      <KartuTanya key={p.id} siapa={p.oleh === 'ortu' ? 'Pengurus bertanya kepada orang tua' : `Petugas bertanya kepada ${d.panggilan}`} tanya={p.tanya} jawaban={terisi} gali={p.gali} contoh={p.contoh} langsung={p.langsung} hasil={p.hasil}
         lampiran={(daftar || (p.id === 'riwayatSekolah')) && (
           <div className="mt-2 text-sm">
             {daftar && <p className="text-bq-redup">{daftar}</p>}

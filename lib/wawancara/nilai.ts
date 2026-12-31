@@ -1,3 +1,4 @@
+import { BIAYA_PENUH } from './biaya';
 import type { Topik } from './pertanyaan';
 
 /** Hasil wawancara: satu pilihan dan satu kalimat alasan per bagian, tanpa angka yang dijumlahkan. */
@@ -17,7 +18,7 @@ export const PENILAIAN: SoalNilai[] = [
   {
     kunci: 'ekonomi', judul: 'Ekonomi', bantu: 'Hanya menentukan besar bantuan, bukan diterima atau tidaknya.',
     opsi: [
-      { nilai: 'PENUH', label: 'Biaya penuh', ket: 'Keluarga sanggup membayar penuh.' },
+      { nilai: 'PENUH', label: 'Biaya penuh', ket: `Sanggup ${BIAYA_PENUH}.` },
       { nilai: 'SUBSIDI_SEBAGIAN', label: 'Subsidi sebagian', ket: 'Isi perkiraan yang sanggup dibayar keluarga.' },
       { nilai: 'SUBSIDI_PENUH', label: 'Subsidi penuh', ket: 'Keluarga belum sanggup membayar.' },
       { nilai: 'DIBAHAS', label: 'Perlu dibahas', ket: 'Jawaban dan berkasnya belum sejalan, atau perlu kunjungan ke rumah.' },
@@ -32,7 +33,7 @@ export const PENILAIAN: SoalNilai[] = [
     ],
   },
   {
-    kunci: 'saran', judul: 'Saran petugas', bantu: 'Keputusan akhirnya tetap di panitia.',
+    kunci: 'saran', judul: 'Saran pengurus', bantu: 'Keputusan akhirnya di rapat pengurus.',
     opsi: [
       { nilai: 'DITERIMA', label: 'Diterima', ket: '' },
       { nilai: 'CATATAN', label: 'Diterima dengan catatan', ket: '' },
@@ -67,12 +68,14 @@ export type StatusCatatan = 'COCOK' | 'BERUBAH';
 export type IsiCatatan = { status?: StatusCatatan; jawaban?: string; catatan?: string; nama?: string | null; pada?: string };
 export type Catatan = Record<string, IsiCatatan>;
 
-/** Pegangan petugas, sama untuk semua wawancara. */
+/** Pegangan pengurus dan petugas, sama untuk semua wawancara. */
 export const PEGANGAN: string[] = [
-  'Mulai dari calon santri, dengan pertanyaan yang ringan.',
-  'Beri waktu bicara tanpa orang tua, di tempat yang tetap terlihat orang lain.',
+  'Bersama, 10 menit: kenalan, lalu jelaskan urutannya.',
+  'Petugas dan anak, 20 menit: pilih “Anak” di Akademik dan Tata tertib, termasuk tes baca Al-Qur’an. Orang tua menunggu bersama pengurus, di tempat yang tetap terlihat.',
+  'Pengurus dan orang tua, 20 menit: pengurus bertanya, petugas mencatat. Pilih “Orang tua”, lalu buka Ekonomi. Anak menunggu di luar.',
+  'Bersama lagi, 15 menit: bahas aturan yang masih ditanyakan. Setelah keluarga pulang, isi Hasil berdua.',
   'Ekonomi dan orang tua yang sudah wafat hanya dibicarakan dengan wali.',
-  'Jangan menjanjikan hasil. Keputusan ada di panitia.',
+  'Jangan menjanjikan hasil atau keringanan. Keduanya diputuskan di rapat pengurus.',
   'Catat kata-kata dan kejadiannya, bukan cap seperti “nakal” atau “malas”.',
   'Kalau anak bercerita pernah disakiti: dengarkan, jangan menginterogasi, jangan menjanjikan rahasia, dan sampaikan ke pengurus yang ditunjuk hari itu juga.',
 ];

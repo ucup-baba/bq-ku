@@ -7,7 +7,7 @@ import { calonDariToken } from '@/lib/db/pendaftaran-repo';
 import { ambilWawancaraKeluarga, konteksCalon, WawancaraBelumSiapError } from '@/lib/db/wawancara-repo';
 import { BERKAS_WAWANCARA, susunBerkasCalon } from '@/lib/pendaftaran/berkas';
 import { tanggalWib } from '@/lib/pendaftaran/status';
-import { bolehMengisi, labelJadwal } from '@/lib/wawancara/jadwal';
+import { bolehMengisi, labelJadwal, timWawancara } from '@/lib/wawancara/jadwal';
 import { BerkasSusulan } from '@/components/pendaftaran/BerkasSusulan';
 import { BingkaiPublik, kelasKertas } from '@/components/pendaftaran/Bingkai';
 import { kelasTombolUtama } from '@/components/ui/Tombol';
@@ -42,7 +42,7 @@ export default async function HalamanWawancaraKeluarga({ params, searchParams }:
         <div>
           <h1 className="text-3xl font-extrabold leading-tight tracking-tight">Wawancara {panggilan}</h1>
           <p className="mt-2 text-bq-redup">{w?.selesaiAt ? 'Wawancara sudah selesai. Panitia akan mengabarkan hasilnya.'
-            : semua ? 'Formulirnya sudah lengkap. Saat wawancara, petugas akan mengobrol dari jawaban ini.'
+            : semua ? 'Formulirnya sudah lengkap. Saat wawancara, kita mengobrol dari jawaban ini.'
               : 'Isi formulirnya dulu supaya saat bertemu tinggal mengobrol. Masing-masing sekitar 10 menit dan boleh dicicil di HP yang sama.'}</p>
         </div>
         {baru && <p role="status" className="flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-900 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-100"><CheckCircle size={20} weight="fill" aria-hidden="true" className="shrink-0" /> {baru.judul} sudah terkirim. Terima kasih.</p>}
@@ -50,7 +50,7 @@ export default async function HalamanWawancaraKeluarga({ params, searchParams }:
         <section aria-labelledby="judul-jadwal" className={`p-5 sm:p-6 ${kelasKertas}`}>
           <h2 id="judul-jadwal" className="text-sm font-bold text-bq-redup">Jadwal wawancara</h2>
           {w?.jadwalAt
-            ? <><p className="mt-1 text-xl font-extrabold leading-snug">{labelJadwal(w.jadwalAt)}</p><p className="mt-1">{w.tempat}</p>{w.petugas && <p>Didampingi {w.petugas}</p>}</>
+            ? <><p className="mt-1 text-xl font-extrabold leading-snug">{labelJadwal(w.jadwalAt)}</p><p className="mt-1">{w.tempat}</p>{timWawancara(w) && <p>Bersama {timWawancara(w)}</p>}</>
             : <p className="mt-1 font-semibold">Belum dijadwalkan. Panitia akan mengabari lewat WhatsApp.</p>}
         </section>
 
