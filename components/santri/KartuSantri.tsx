@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { kelasKartu } from '@/components/ui/Kartu';
 import { InisialUbin } from '@/components/ui/InisialUbin';
 import { BadgeBerkas } from './BadgeBerkas';
+import { TandaSantriBaru } from './TandaSantriBaru';
 import { keteranganJenjang, type SantriBaris } from './BarisSantri';
 
 /** Kartu galeri santri: foto tegak 3:4 (atau inisial), nama, jenjang, badge berkas. Seluruh kartu menuju detail. */
@@ -20,6 +21,7 @@ export function KartuSantri({ santri, indeks = 0, href }: { santri: SantriBaris;
       <span className="block min-w-0 p-2.5 md:p-3">
         <span className="line-clamp-2 text-sm font-bold leading-snug text-bq-tinta">{santri.namaLengkap}</span>
         <span className="mt-0.5 block truncate text-xs text-bq-redup">{keteranganJenjang(santri)}</span>
+        <TandaSantriBaru santri={santri} className="mt-1.5" />
       </span>
     </Link>
   );

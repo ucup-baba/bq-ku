@@ -6,8 +6,8 @@ import { nomorUndangan, pesanUndangan, saringPenerima, semesterDari, ttdUntuk, u
 import { labelHariTanggal } from '@/lib/surat/tanggal-undangan';
 
 const daftar: Penerima[] = [
-  { id: 'a', nama: 'Santri Contoh Satu', gender: 'IKHWAN', jenjang: 'SMP', kelas: '7', wa: '6281200000001' },
-  { id: 'b', nama: 'Santri Contoh Dua', gender: 'AKHWAT', jenjang: 'SMK', kelas: '10', wa: null },
+  { id: 'a', nama: 'Santri Contoh Satu', gender: 'IKHWAN', jenjang: 'SMP', kelas: '7', wa: '6281200000001', baru: null },
+  { id: 'b', nama: 'Santri Contoh Dua', gender: 'AKHWAT', jenjang: 'SMK', kelas: '10', wa: null, baru: null },
 ];
 const pengesah = { nama: 'Pengurus Contoh, S.T', ttd: 'data:image/png;base64,AAAA' };
 const u = { ...undanganAwal('2026-12-30'), tanggal: '2027-01-03' };
@@ -37,9 +37,17 @@ describe('isi undangan', () => {
     expect(pesanUndangan(u, null)).not.toContain('null');
   });
   it('menyaring penerima', () => {
-    expect(saringPenerima(daftar, { q: '', gender: 'AKHWAT', jenjang: 'SEMUA' }).map(p => p.id)).toEqual(['b']);
-    expect(saringPenerima(daftar, { q: 'satu', gender: 'SEMUA', jenjang: 'SMP' }).map(p => p.id)).toEqual(['a']);
+    expect(saringPenerima(daftar, { q: '', gender: 'AKHWAT', jenjang: 'SEMUA', masuk: 'SEMUA' }).map(p => p.id)).toEqual(['b']);
+    expect(saringPenerima(daftar, { q: 'satu', gender: 'SEMUA', jenjang: 'SMP', masuk: 'SEMUA' }).map(p => p.id)).toEqual(['a']);
   });
+});
+
+it('wali santri baru hanya diundang bila dipilih', () => {
+  const d = [...daftar, { ...daftar[0], id: 'c', baru: 2027 }];
+  const ids = (masuk: 'MONDOK' | 'BARU' | 'SEMUA') => saringPenerima(d, { q: '', gender: 'SEMUA', jenjang: 'SEMUA', masuk }).map(p => p.id);
+  expect(ids('MONDOK')).toEqual(['a', 'b']);
+  expect(ids('BARU')).toEqual(['c']);
+  expect(ids('SEMUA')).toEqual(['a', 'b', 'c']);
 });
 
 describe('halaman undangan', () => {

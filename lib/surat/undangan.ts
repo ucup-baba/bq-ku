@@ -5,7 +5,10 @@ export type Undangan = {
   acara: string; keterangan: string; tanggal: string; jam: string; tempat: string;
   pembuka: string; catatan: string; nomor: string; tanggalSurat: string; jabatan: string; nama: string;
 };
-export type Penerima = { id: string; nama: string; gender: 'IKHWAN' | 'AKHWAT'; jenjang: string; kelas: string; wa: string | null };
+export type Penerima = { id: string; nama: string; gender: 'IKHWAN' | 'AKHWAT'; jenjang: string; kelas: string; wa: string | null;
+  /** Tahun masuk bila sudah diterima tetapi belum mulai mondok. */
+  baru: number | null;
+};
 
 /** Desember sampai Mei bersiap atau menjalani semester genap, sisanya semester gasal. */
 export function semesterDari(hariIni: string): string {
@@ -57,10 +60,10 @@ export function pesanUndangan(u: Undangan, nama: string | null): string {
   ].filter(Boolean).join('\n\n');
 }
 
-export type SaringPenerima = { q: string; gender: 'SEMUA' | 'IKHWAN' | 'AKHWAT'; jenjang: 'SEMUA' | 'SMP' | 'SMA' | 'SMK' };
+export type SaringPenerima = { q: string; gender: 'SEMUA' | 'IKHWAN' | 'AKHWAT'; jenjang: 'SEMUA' | 'SMP' | 'SMA' | 'SMK'; masuk: 'MONDOK' | 'BARU' | 'SEMUA' };
 
 export function saringPenerima(daftar: Penerima[], f: SaringPenerima): Penerima[] {
   const q = f.q.trim().toLowerCase();
   return daftar.filter(p => (f.gender === 'SEMUA' || p.gender === f.gender) && (f.jenjang === 'SEMUA' || p.jenjang === f.jenjang)
-    && (!q || p.nama.toLowerCase().includes(q)));
+    && (f.masuk === 'SEMUA' || (f.masuk === 'BARU') === !!p.baru) && (!q || p.nama.toLowerCase().includes(q)));
 }

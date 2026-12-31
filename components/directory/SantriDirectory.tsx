@@ -4,6 +4,7 @@ import { MagnifyingGlass, X, Funnel, Users, SquaresFour, ListBullets, Plus } fro
 import { twMerge } from 'tailwind-merge';
 import type { Santri } from '@/lib/db/santri-repo';
 import { saringSantri, hitungGender, type FilterSantri } from '@/lib/santri/filter';
+import { tahunSantriBaru } from '@/lib/santri/baru';
 import { KepalaHalaman } from '@/components/ui/KepalaHalaman';
 import { Kartu } from '@/components/ui/Kartu';
 import { IkonUbin } from '@/components/ui/IkonUbin';
@@ -39,12 +40,13 @@ export function SantriDirectory({ initialSantriList, bolehTambah = false }: { in
   const ubah = (p: Partial<FilterSantri>) => setFilter(f => ({ ...f, ...p }));
 
   const tersaring = useMemo(() => saringSantri(initialSantriList, filter), [initialSantriList, filter]);
-  const jumlah = hitungGender(initialSantriList, filter.q, filter.jenjang);
+  const jumlah = hitungGender(initialSantriList, filter.q, filter.jenjang, filter.baru);
+  const jumlahBaru = useMemo(() => initialSantriList.filter(s => tahunSantriBaru(s)).length, [initialSantriList]);
 
   return (
     <div className="space-y-3 md:space-y-5">
       <KepalaHalaman judul="Data santri" sub="Cari santri, lihat CV & kelengkapan berkas."
-        aksi={mode.bacaSaja || !bolehTambah ? undefined : <TautanUtama href="/tambah" ikon={Plus} className="hidden lg:inline-flex">Santri baru</TautanUtama>} />
+        aksi={mode.bacaSaja || !bolehTambah ? undefined : <TautanUtama href="/tambah" ikon={Plus} className="hidden lg:inline-flex">Tambah santri</TautanUtama>} />
 
       <div className="sticky top-0 z-20 -mx-4 space-y-2 bg-bq-bg/90 px-4 py-2 backdrop-blur sm:-mx-8 sm:px-8">
         <div className="relative">
@@ -64,6 +66,13 @@ export function SantriDirectory({ initialSantriList, bolehTambah = false }: { in
               { value: 'AKHWAT', label: 'Akhwat', jumlah: jumlah.AKHWAT },
             ]} />
           <TombolIkon ikon={Funnel} label="Filter jenjang" ukuran="sm" onClick={() => setJenjangBuka(true)} aria-pressed={filter.jenjang !== 'SEMUA'} />
+          {jumlahBaru > 0 && (
+            <button type="button" aria-pressed={!!filter.baru} onClick={() => ubah({ baru: !filter.baru })}
+              className={twMerge('tekan h-10 rounded-full border px-3 text-xs font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-bq-biru',
+                filter.baru ? 'border-transparent bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-200' : 'border-bq-garis bg-bq-surface text-bq-redup')}>
+              Santri baru <span className="ml-0.5 tabular-nums">{jumlahBaru}</span>
+            </button>
+          )}
           {filter.jenjang !== 'SEMUA' && (
             <button type="button" onClick={() => ubah({ jenjang: 'SEMUA' })} aria-label={`Hapus filter jenjang ${LABEL_JENJANG[filter.jenjang]}`}
               className="tekan inline-flex h-10 items-center gap-1 rounded-full bg-sky-50 px-3 text-xs font-bold text-[#0B5FA5] dark:bg-sky-950/40 dark:text-sky-300">

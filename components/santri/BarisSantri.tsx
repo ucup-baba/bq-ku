@@ -3,8 +3,9 @@ import { kelasKartu } from '@/components/ui/Kartu';
 import { InisialUbin } from '@/components/ui/InisialUbin';
 import type { Santri } from '@/lib/db/santri-repo';
 import { BadgeBerkas } from './BadgeBerkas';
+import { TandaSantriBaru } from './TandaSantriBaru';
 
-export type SantriBaris = Pick<Santri, 'id' | 'namaLengkap' | 'jenjang' | 'kelas' | 'fotoProfilUrl' | 'fotoFormalUrl' | 'documents'>;
+export type SantriBaris = Pick<Santri, 'id' | 'namaLengkap' | 'jenjang' | 'kelas' | 'fotoProfilUrl' | 'fotoFormalUrl' | 'documents' | 'tahunMasuk'>;
 
 export function keteranganJenjang(s: Pick<Santri, 'jenjang' | 'kelas'>): string {
   return s.jenjang === 'ALUMNI' ? `Alumni · ${s.kelas}` : `${s.jenjang} · Kelas ${s.kelas}`;
@@ -21,6 +22,7 @@ export function BarisSantri({ santri, indeks = 0, href }: { santri: SantriBaris;
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-bold text-bq-tinta">{santri.namaLengkap}</span>
         <span className="block truncate text-xs text-bq-redup">{keteranganJenjang(santri)}</span>
+        <TandaSantriBaru santri={santri} className="mt-1" />
       </span>
       <BadgeBerkas docs={santri.documents} />
     </Link>
