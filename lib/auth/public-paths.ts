@@ -1,2 +1,2 @@
-export const PUBLIC_PATHS = ['/login', '/auth/callback', '/api/auth/logout', '/upload-mandiri', '/api/upload-mandiri', '/manifest.webmanifest', '/icon.png', '/apple-icon.png', '/sw.js', '/offline.html', '/bagikan', '/api/bagikan', '/pendaftaranbq', '/api/pendaftaranbq', '/usulan-pendaftaran-bq'];
+export const PUBLIC_PATHS = ['/login', '/auth/callback', '/api/auth/logout', '/upload-mandiri', '/api/upload-mandiri', '/manifest.webmanifest', '/icon.png', '/apple-icon.png', '/sw.js', '/offline.html', '/bagikan', '/api/bagikan', '/pendaftaranbq', '/api/pendaftaranbq', '/usulan-pendaftaran-bq', '/sop-pendaftaran-bq'];
 export const isPublicPath = (pathname: string) => PUBLIC_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'));

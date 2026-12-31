@@ -5,7 +5,7 @@ import { MENIT_WAWANCARA, type RingkasWawancara } from '@/lib/wawancara/jadwal';
 import type { Catatan, IsiCatatan, IsiNilai, KunciNilai, Nilai } from '@/lib/wawancara/nilai';
 import type { ButirTatib, Kelompok, Tatib } from '@/lib/wawancara/tatib';
 
-/** Tabel dari migrasi 0024 belum ada di database ini. */
+/** Tabel atau kolom dari migrasi 0024 dan 0025 belum ada di database ini. */
 export class WawancaraBelumSiapError extends Error {
   constructor() { super('Migrasi wawancara belum dijalankan'); this.name = 'WawancaraBelumSiapError'; }
 }
@@ -18,7 +18,7 @@ export type Wawancara = RingkasWawancara & {
   jawabanOrtu: Record<string, unknown>; jawabanAnak: Record<string, unknown>; tatibId: string | null;
   tempat: string | null; catatan: Catatan; nilai: Nilai;
 };
-const KOLOM_RINGKAS = 'santriId, ortuDikirimAt, anakDikirimAt, jadwalAt, selesaiAt, petugas';
+const KOLOM_RINGKAS = 'santriId, ortuDikirimAt, anakDikirimAt, jadwalAt, selesaiAt, pengurus, petugas';
 const KOLOM = `${KOLOM_RINGKAS}, jawabanOrtu, jawabanAnak, tatibId, tempat, catatan, nilai`;
 
 export async function ambilWawancara(client: SupabaseClient, santriId: string): Promise<Wawancara | null> {
@@ -96,20 +96,23 @@ export async function kirimJawaban(
 
 // --------------------------------------------------------------------- Petugas (RLS berlaku)
 
-/** Petugas ini sudah mendampingi keluarga lain di jam yang berdekatan. */
-export async function petugasBentrok(client: SupabaseClient, santriId: string, d: { jadwalAt: string; petugas: string }): Promise<boolean> {
+export type JadwalBaru = { jadwalAt: string; tempat: string; pengurus: string; petugas: string };
+
+/** Pengurus atau petugas yang sudah memegang keluarga lain di jam yang berdekatan, atau null. */
+export async function yangBentrok(client: SupabaseClient, santriId: string, d: JadwalBaru): Promise<'pengurus' | 'petugas' | null> {
   const geser = (menit: number) => new Date(Date.parse(d.jadwalAt) + menit * 60_000).toISOString();
-  const { data, error } = await client.from('wawancara').select('santriId').eq('petugas', d.petugas).neq('santriId', santriId).is('selesaiAt', null)
-    .gt('jadwalAt', geser(-MENIT_WAWANCARA)).lt('jadwalAt', geser(MENIT_WAWANCARA)).limit(1);
-  pastikan(error, 'memeriksa jadwal petugas');
-  return (data ?? []).length > 0;
+  const { data, error } = await client.from('wawancara').select('pengurus, petugas').neq('santriId', santriId).is('selesaiAt', null)
+    .gt('jadwalAt', geser(-MENIT_WAWANCARA)).lt('jadwalAt', geser(MENIT_WAWANCARA));
+  pastikan(error, 'memeriksa jadwal');
+  const sibuk = new Set((data ?? []).flatMap(w => [w.pengurus, w.petugas]).flatMap(n => (n ? [n.toLowerCase()] : [])));
+  return (['pengurus', 'petugas'] as const).find(k => sibuk.has(d[k].toLowerCase())) ?? null;
 }
 
-/** Nama petugas yang pernah dijadwalkan, untuk saran isian supaya ejaannya tetap sama. */
-export const namaPetugas = (daftar: RingkasWawancara[]): string[] =>
-  [...new Set(daftar.flatMap(w => w.petugas ?? []))].sort((a, b) => a.localeCompare(b, 'id'));
+/** Nama yang pernah dijadwalkan, untuk saran isian supaya ejaannya tetap sama. */
+export const namaTim = (daftar: RingkasWawancara[], k: 'pengurus' | 'petugas'): string[] =>
+  [...new Set(daftar.flatMap(w => w[k] ?? []))].sort((a, b) => a.localeCompare(b, 'id'));
 
-export async function simpanJadwal(client: SupabaseClient, santriId: string, d: { jadwalAt: string; tempat: string; petugas: string }): Promise<void> {
+export async function simpanJadwal(client: SupabaseClient, santriId: string, d: JadwalBaru): Promise<void> {
   const { data, error } = await client.from('wawancara').update({ ...d, updatedAt: new Date().toISOString() }).eq('santriId', santriId).select('santriId');
   pastikan(error, 'menyimpan jadwal');
   if ((data ?? []).length) return;

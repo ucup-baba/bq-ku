@@ -1,10 +1,11 @@
+import { yangBentrok } from '@/lib/db/wawancara-repo';
 import { describe, expect, it } from 'vitest';
 import { LANGKAH, perluTambahan, PERTANYAAN, tampilJawaban, type Konteks } from '@/lib/wawancara/pertanyaan';
 import { langkahBergalat, periksaBagian, periksaPertanyaan, periksaTatib } from '@/lib/wawancara/jawaban';
 import { bandingkanTatib, pisahTatib, type ButirTatib } from '@/lib/wawancara/tatib';
 import { kurangNilai } from '@/lib/wawancara/nilai';
-import { keadaanWawancara, labelJadwal, pecahJadwal, waktuJadwal } from '@/lib/wawancara/jadwal';
-import { tatibSchema } from '@/lib/validation/wawancara';
+import { akhirPekan, keadaanWawancara, labelJadwal, pecahJadwal, waktuJadwal } from '@/lib/wawancara/jadwal';
+import { tatibSchema, jadwalSchema } from '@/lib/validation/wawancara';
 
 const konteks = (d: Partial<Konteks> = {}): Konteks => ({ jenjang: 'SMP', kelas: '7', statusSosial: 'REGULER', pekerjaanOrtu: null, riwayatTahfidz: null, ...d });
 const butir: ButirTatib[] = ['satu', 'dua'].map(id => ({ id, judul: `Aturan ${id}`, pasal: '', inti: ['Contoh aturan'], lengkap: [] }));
@@ -125,6 +126,26 @@ describe('jadwal', () => {
     expect(keadaanWawancara({ ...w, ortuDikirimAt: 'x', anakDikirimAt: 'x' })).toBe('Formulir terisi, belum dijadwalkan');
     expect(keadaanWawancara({ ...w, jadwalAt: '2027-01-09T02:00:00Z' })).toBe('Wawancara 9 Jan, 09.00');
     expect(keadaanWawancara({ ...w, jadwalAt: '2027-01-09T02:00:00Z', selesaiAt: 'x' })).toBe('Sudah wawancara');
+    expect(keadaanWawancara({ ...w, jadwalAt: '2027-01-09T02:00:00Z', pengurus: 'A', petugas: 'B' })).toBe('Wawancara 9 Jan, 09.00 bersama A dan B');
+  });
+});
+
+describe('dua orang untuk satu keluarga', () => {
+  const isi = { tanggal: '2027-01-16', jam: '09:00', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: 'Petugas Uji' };
+  it('pengurus dan petugas wajib diisi dan tidak boleh orang yang sama', () => {
+    expect(jadwalSchema.safeParse(isi).success).toBe(true);
+    expect(jadwalSchema.safeParse({ ...isi, pengurus: '' }).success).toBe(false);
+    expect(jadwalSchema.safeParse({ ...isi, petugas: ' pengurus  uji' }).success).toBe(false);
+  });
+  it('mengenali Sabtu dan Minggu', () => {
+    expect(['2027-01-15', '2027-01-16', '2027-01-17', '2027-01-18'].map(akhirPekan)).toEqual([false, true, true, false]);
+  });
+  it.each([['Pengurus Uji', 'pengurus'], ['petugas uji', 'petugas'], ['Orang Lain', null]])('%s sedang memegang keluarga lain → %s', async (nama, hasil) => {
+    const q: Record<string, unknown> = {};
+    for (const k of ['select', 'neq', 'is', 'gt']) q[k] = () => q;
+    q.lt = async () => ({ data: [{ pengurus: nama, petugas: null }], error: null });
+    const klien = { from: () => q } as never;
+    expect(await yangBentrok(klien, 's1', { jadwalAt: '2027-01-16T02:00:00Z', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: 'Petugas Uji' })).toBe(hasil);
   });
 });
 

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const s = vi.hoisted(() => ({
   roles: ['ADMIN_SANTRI'] as string[], boleh: true, calon: null as any, keluarga: null as any, petugas: null as any, tatib: null as any,
-  tersimpan: true, terbuka: true, calonAda: true, belumSiap: false, bentrok: false, panggilan: [] as any[],
+  tersimpan: true, terbuka: true, calonAda: true, belumSiap: false, bentrok: null as string | null, panggilan: [] as any[],
 }));
 const T = 'a'.repeat(43);
 const TATIB = '0f9c1c1e-6b1e-4c2e-9d55-3a4d3f1b2c3d';
@@ -30,7 +30,7 @@ vi.mock('@/lib/db/wawancara-repo', async asli => {
     ambilWawancara: async () => { if (s.belumSiap) throw new m.WawancaraBelumSiapError(); return s.petugas; },
     konteksCalon: async () => ({ jenjang: 'SMP', kelas: '7', statusSosial: 'REGULER', pekerjaanOrtu: null, riwayatTahfidz: null, jenisKelamin: 'IKHWAN', namaPanggilan: null }),
     tatibUntuk: async () => s.tatib,
-    kirimJawaban: catat('kirim', () => s.tersimpan), simpanJadwal: catat('jadwal', () => undefined), petugasBentrok: catat('bentrok', () => s.bentrok),
+    kirimJawaban: catat('kirim', () => s.tersimpan), simpanJadwal: catat('jadwal', () => undefined), yangBentrok: catat('bentrok', () => s.bentrok),
     catat: catat('catat', () => s.terbuka), tutupWawancara: catat('tutup', () => true), simpanTatib: catat('tatib', () => ({ id: TATIB })),
   };
 });
@@ -49,7 +49,7 @@ const butir = [{ id: 'satu', judul: 'Aturan satu', pasal: '', inti: ['Contoh'], 
 
 beforeEach(() => {
   Object.assign(s, {
-    roles: ['ADMIN_SANTRI'], boleh: true, calon: { id: 's1', statusPendaftaran: 'CALON' }, keluarga: null, petugas: { nilai }, tersimpan: true, terbuka: true, calonAda: true, belumSiap: false, bentrok: false, panggilan: [],
+    roles: ['ADMIN_SANTRI'], boleh: true, calon: { id: 's1', statusPendaftaran: 'CALON' }, keluarga: null, petugas: { nilai }, tersimpan: true, terbuka: true, calonAda: true, belumSiap: false, bentrok: null, panggilan: [],
     tatib: { id: TATIB, kelompok: 'IKHWAN', judul: 'x', createdAt: '', butir },
   });
   vi.spyOn(console, 'error').mockImplementation(() => {});
@@ -99,12 +99,12 @@ describe('formulir keluarga', () => {
 
 const petugas = () => Promise.all([
   CATAT(req({ kolom: 'catatan', kunci: 'hp', isi: { status: 'COCOK' } }), ctx), TUTUP(req({ selesai: true }), ctx),
-  JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', petugas: ' Petugas  Uji ' }), ctx), SIMPAN_TATIB(req({ kelompok: 'AKHWAT', judul: 'Contoh', butir })),
+  JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: ' Petugas  Uji ' }), ctx), SIMPAN_TATIB(req({ kelompok: 'AKHWAT', judul: 'Contoh', butir })),
 ]);
 describe('petugas', () => {
   it('Admin Santri boleh semuanya', async () => {
     expect((await petugas()).map(r => r.status)).toEqual([200, 200, 200, 201]);
-    expect(s.panggilan.find(p => p[0] === 'jadwal')).toEqual(['jadwal', 's1', { jadwalAt: '2027-01-09T02:00:00.000Z', tempat: 'Kantor', petugas: 'Petugas Uji' }]);
+    expect(s.panggilan.find(p => p[0] === 'jadwal')).toEqual(['jadwal', 's1', { jadwalAt: '2027-01-09T02:00:00.000Z', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: 'Petugas Uji' }]);
     expect(s.panggilan.find(p => p[0] === 'tatib')[2]).toBe('u1');
   });
   it.each(['VIEWER', 'PENGURUS', 'ADMIN_DONATUR', 'PUSTAKAWAN', 'HUMAS'])('%s ditolak', async r => {
@@ -125,22 +125,22 @@ describe('petugas', () => {
   it('hasil yang belum lengkap menahan penutupan, tetapi membuka lagi selalu bisa', async () => {
     s.petugas = { nilai: { ...nilai, saran: undefined } };
     const r = await TUTUP(req({ selesai: true }), ctx);
-    expect([r.status, (await r.json()).error]).toEqual([400, 'Saran petugas belum dinilai.']);
+    expect([r.status, (await r.json()).error]).toEqual([400, 'Saran pengurus belum dinilai.']);
     expect((await TUTUP(req({ selesai: false }), ctx)).status).toBe(200);
   });
-  it('satu petugas tidak bisa dijadwalkan untuk dua keluarga di jam yang sama', async () => {
-    s.bentrok = true;
-    const r = await JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', petugas: 'Petugas Uji' }), ctx);
+  it('satu orang tidak bisa dijadwalkan untuk dua keluarga di jam yang sama', async () => {
+    s.bentrok = 'petugas';
+    const r = await JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: 'Petugas Uji' }), ctx);
     expect(r.status).toBe(409);
-    expect((await r.json()).fields.petugas).toContain('Petugas Uji sudah mendampingi');
+    expect((await r.json()).fields.petugas).toContain('Petugas Uji sudah mewawancarai');
     expect(s.panggilan.some(p => p[0] === 'jadwal')).toBe(false);
-    s.bentrok = false;
-    expect((await JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', petugas: '' }), ctx)).status).toBe(400);
+    s.bentrok = null;
+    expect((await JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: '' }), ctx)).status).toBe(400);
   });
   it('jadwal: tanggal salah → 400, bukan pendaftar → 404; migrasi belum jalan → 409', async () => {
-    expect((await JADWAL(req({ tanggal: '2027-02-30', jam: '09:00', tempat: 'Kantor', petugas: ' Petugas  Uji ' }), ctx)).status).toBe(400);
+    expect((await JADWAL(req({ tanggal: '2027-02-30', jam: '09:00', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: ' Petugas  Uji ' }), ctx)).status).toBe(400);
     s.calonAda = false;
-    expect((await JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', petugas: ' Petugas  Uji ' }), ctx)).status).toBe(404);
+    expect((await JADWAL(req({ tanggal: '2027-01-09', jam: '09:00', tempat: 'Kantor', pengurus: 'Pengurus Uji', petugas: ' Petugas  Uji ' }), ctx)).status).toBe(404);
     s.calonAda = true; s.belumSiap = true;
     expect((await petugas()).map(r => r.status)).toEqual([409, 409, 409, 409]);
   });

@@ -17,15 +17,15 @@ export function TandaSimpan({ status, onUlang }: { status?: StatusSimpan; onUlan
 }
 
 /** Satu pertanyaan di layar petugas: jawaban keluarga, pegangan, lalu hasil tanya jawabnya. */
-export function KartuTanya({ siapa, tanya, jawaban, lampiran, gali, contoh, isi, onUbah, label = LABEL_BAWAAN, langsung, terkunci, status, onUlang }: {
+export function KartuTanya({ siapa, tanya, jawaban, lampiran, gali, contoh, isi, onUbah, label = LABEL_BAWAAN, langsung, hasil, terkunci, status, onUlang }: {
   siapa: string; tanya: string; jawaban: { label: string; nilai: string }[] | null; lampiran?: React.ReactNode;
   gali?: string; contoh?: string; isi: IsiCatatan; onUbah: (isi: IsiCatatan, mengetik: boolean) => void;
-  label?: Record<StatusCatatan, string>; langsung?: boolean; terkunci: boolean; status?: StatusSimpan; onUlang: () => void;
+  label?: Record<StatusCatatan, string>; langsung?: boolean; hasil?: string[]; terkunci: boolean; status?: StatusSimpan; onUlang: () => void;
 }) {
   const id = useId();
   // Tanpa jawaban keluarga tidak ada yang bisa cocok atau berubah: petugas cukup menandai sudah bertanya.
   const tanpaJawaban = !jawaban?.length;
-  const pilihan: [StatusCatatan | '', string][] = tanpaJawaban && label === LABEL_BAWAAN
+  const pilihan: [string, string][] = hasil ? [['', 'Belum dites'], ...hasil.map((h): [string, string] => [h, h])] : tanpaJawaban && label === LABEL_BAWAAN
     ? [['', 'Belum ditanyakan'], ['COCOK', 'Sudah ditanyakan']]
     : [['', 'Belum ditanyakan'], ['COCOK', label.COCOK], ['BERUBAH', label.BERUBAH]];
   const tampilJawaban = tanpaJawaban ? !langsung && label === LABEL_BAWAAN : isi.status === 'BERUBAH' && label === LABEL_BAWAAN;
@@ -52,13 +52,13 @@ export function KartuTanya({ siapa, tanya, jawaban, lampiran, gali, contoh, isi,
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
         <div role="radiogroup" aria-label={`Hasil: ${tanya}`} className="flex flex-wrap gap-2">
           {pilihan.map(([v, teks]) => {
-            const aktif = (isi.status ?? '') === v;
+            const aktif = (hasil ? isi.jawaban ?? '' : isi.status ?? '') === v;
             return (
               <label key={v} className={twMerge('tekan inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-bold transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-bq-biru',
                 terkunci ? 'cursor-default' : 'cursor-pointer hover:border-bq-biru', aktif
-                  ? v === 'COCOK' ? 'border-bq-tombol bg-bq-tombol text-white' : v === 'BERUBAH' ? 'border-bq-jingga bg-orange-50 text-orange-900 dark:bg-orange-950/40 dark:text-orange-100' : 'border-bq-garis bg-slate-100 text-bq-tinta dark:bg-white/10'
+                  ? v === 'COCOK' || (hasil && v) ? 'border-bq-tombol bg-bq-tombol text-white' : v === 'BERUBAH' ? 'border-bq-jingga bg-orange-50 text-orange-900 dark:bg-orange-950/40 dark:text-orange-100' : 'border-bq-garis bg-slate-100 text-bq-tinta dark:bg-white/10'
                   : 'border-bq-garis text-bq-redup')}>
-                <input type="radio" name={`${id}-status`} checked={aktif} disabled={terkunci} className="sr-only" onChange={() => onUbah({ ...isi, status: v || undefined }, false)} />
+                <input type="radio" name={`${id}-status`} checked={aktif} disabled={terkunci} className="sr-only" onChange={() => onUbah(hasil ? { ...isi, status: v ? 'COCOK' : undefined, jawaban: v || undefined } : { ...isi, status: (v || undefined) as StatusCatatan | undefined }, false)} />
                 {teks}
               </label>
             );

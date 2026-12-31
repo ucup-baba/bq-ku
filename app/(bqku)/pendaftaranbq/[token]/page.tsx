@@ -6,7 +6,7 @@ import { ambilWawancaraKeluarga, WawancaraBelumSiapError, type WawancaraKeluarga
 import { susunBerkasCalon } from '@/lib/pendaftaran/berkas';
 import { tahunAjaran, waktuDaftarUlang, tanggalWib, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { statusBerkas } from '@/lib/santri/ringkasan';
-import { bolehMengisi, labelJadwal } from '@/lib/wawancara/jadwal';
+import { bolehMengisi, labelJadwal, timWawancara } from '@/lib/wawancara/jadwal';
 import { PesanGalat } from '@/components/ui/PesanGalat';
 import { kelasTombolUtama } from '@/components/ui/Tombol';
 import { AksiBukti } from '@/components/pendaftaran/AksiBukti';
@@ -44,7 +44,7 @@ function BagianWawancara({ w, token }: { w: WawancaraKeluarga | null; token: str
   return (
     <section aria-labelledby="judul-wawancara" className="border-y border-bq-garis py-5">
       <h2 id="judul-wawancara" className="text-lg font-extrabold">Wawancara</h2>
-      {w?.jadwalAt && !w.selesaiAt && <p className="mt-1 font-bold">{labelJadwal(w.jadwalAt)}, {w.tempat}{w.petugas && `, bersama ${w.petugas}`}</p>}
+      {w?.jadwalAt && !w.selesaiAt && <p className="mt-1 font-bold">{labelJadwal(w.jadwalAt)}, {w.tempat}{timWawancara(w) && `, bersama ${timWawancara(w)}`}</p>}
       <p className="mt-1 text-bq-redup">{w?.selesaiAt ? 'Sudah selesai. Panitia akan mengabarkan hasilnya.'
         : lengkap ? `Formulirnya sudah lengkap.${w?.jadwalAt ? '' : ' Jadwalnya akan dikabarkan panitia lewat WhatsApp.'}`
           : 'Langkah berikutnya: isi formulir wawancara. Ada bagian orang tua dan bagian calon santri.'}</p>

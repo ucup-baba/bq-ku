@@ -1,3 +1,5 @@
+import { BIAYA_PENUH } from './biaya';
+
 /**
  * Pertanyaan wawancara calon santri: satu sumber untuk formulir keluarga, layar petugas, dan pemeriksaan server.
  * `gali` dan `contoh` adalah pedoman petugas dan tidak pernah tampil ke keluarga.
@@ -25,6 +27,8 @@ export type Pertanyaan = {
   tambahan?: boolean;
   /** Tidak ada di formulir; ditanyakan petugas tanpa orang tua. */
   langsung?: boolean;
+  /** Hasil yang tinggal dipilih petugas, untuk hal yang dites di tempat. */
+  hasil?: string[];
   gali: string; contoh: string;
   /** Yang sudah ditulis saat mendaftar; ditampilkan, tidak ditanyakan ulang. */
   dariDaftar?: (k: Konteks) => string | null;
@@ -76,8 +80,13 @@ export const PERTANYAAN: Pertanyaan[] = [
       { kunci: 'hafalan', label: 'Hafalan', jenis: 'teks', opsional: true, petunjuk: 'Contoh: juz 30 sampai surah An-Naba' },
     ],
     dariDaftar: k => (k.riwayatTahfidz ? `Hafalan saat mendaftar: ${k.riwayatTahfidz}` : null),
-    gali: 'Minta baca tiga sampai lima baris, lalu catat tingkatnya. Dipakai untuk menentukan kelompok halaqoh.',
-    contoh: 'Coba baca bagian yang paling kamu hafal dulu, santai aja.',
+    gali: 'Tanyakan sehari-hari ngaji dengan siapa dan seberapa sering.', contoh: 'Di rumah biasanya ngaji jam berapa, sama siapa?',
+  },
+  {
+    id: 'tesQuran', topik: 'akademik', oleh: 'anak', langsung: true, tanya: 'Tes baca Al-Qur’an: QS. Maryam ayat 1–5', kolom: [],
+    hasil: ['Lancar dan tajwidnya baik', 'Lancar, tajwidnya perlu dibenahi', 'Terbata-bata', 'Belum bisa'],
+    gali: 'Buka mushaf dan minta anak membaca sendiri. Ayat 1 berisi huruf tanpa harakat yang dibaca nama hurufnya: Kaf, Ha, Ya, ‘Ain, Shad. Yang jarang membaca biasanya ragu di sini. Di ayat 2–5, dengarkan kelancaran, panjang pendek, dan dengungnya. Kalau anak masih Iqra, cukup minta membaca Iqra-nya. Dipakai untuk menentukan kelompok halaqoh.',
+    contoh: 'Santai aja, dibaca pelan-pelan juga boleh.',
   },
   {
     id: 'kegiatan', topik: 'akademik', oleh: 'anak', tanya: 'Kegiatan apa yang pernah kamu ikuti, dan apa yang mau dicoba di sini?',
@@ -125,12 +134,12 @@ export const PERTANYAAN: Pertanyaan[] = [
   },
   {
     id: 'biaya', topik: 'ekonomi', oleh: 'ortu', tanya: 'Berapa biaya bulanan yang sanggup dibayar?',
-    petunjuk: 'Jawaban ini hanya untuk menentukan besar bantuan, bukan diterima atau tidaknya.',
+    petunjuk: `Biaya penuh: ${BIAYA_PENUH}. Jawaban ini hanya untuk menentukan besar bantuan, bukan diterima atau tidaknya.`,
     kolom: [
       { kunci: 'biaya', label: 'Pilih salah satu', jenis: 'pilih', opsi: opsi(['PENUH', 'Biaya penuh'], ['SEBAGIAN', 'Sebagian'], ['BELUM', 'Belum sanggup']) },
       { kunci: 'biayaSanggup', label: 'Yang sanggup dibayar per bulan', jenis: 'rupiah', bila: adalah('biaya', 'SEBAGIAN') },
     ],
-    gali: 'Lebih baik angka kecil yang lancar daripada besar tetapi macet.', contoh: 'Kalau bulan itu sepi, angka segini masih aman?',
+    gali: `Biaya penuh: ${BIAYA_PENUH}. Lebih baik angka kecil yang lancar daripada besar tetapi macet. Jangan menjanjikan keringanan, itu diputuskan pengurus di rapat.`, contoh: 'Kalau bulan itu sepi, angka segini masih aman?',
   },
   {
     id: 'bantuan', topik: 'ekonomi', oleh: 'ortu', tanya: 'Bantuan apa yang sudah diterima?',
