@@ -10,7 +10,7 @@ import { PesanGalat } from '@/components/ui/PesanGalat';
 import { kelasTombolUtama, TombolUtama } from '@/components/ui/Tombol';
 import type { Santri } from '@/lib/db/santri-repo';
 import { pesanBelumDiterima, pesanDiterima, pesanTautan, tautanWa } from '@/lib/pendaftaran/pesan';
-import { tanggalWib, type StatusPendaftaran } from '@/lib/pendaftaran/status';
+import { HARI_TAUTAN, tanggalWib, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 import { nomorWali } from '@/lib/santri/pengingat';
 import { statusBerkas } from '@/lib/santri/ringkasan';
 import { kirimApi, pesanGalat } from './kirim';
@@ -130,7 +130,7 @@ export function PanelKeputusan({ santri, daftarUlang }: { santri: Santri; daftar
 
       <LembarBawah buka={dialog === 'tautan'} onTutup={tutup} judul="Tautan untuk wali">
         <div className="space-y-4">
-          <p className="text-sm">Lewat tautan ini wali bisa melihat status dan mengirim berkas tanpa login. Berlaku 60 hari.</p>
+          <p className="text-sm">Lewat tautan ini wali bisa melihat status dan mengirim berkas tanpa login. Berlaku {HARI_TAUTAN} hari.</p>
           {tautan
             ? <p className="break-all rounded-2xl border border-bq-garis p-3 text-sm">{tautan}</p>
             : !galat && <p role="status" className="rounded-2xl border border-bq-garis p-3 text-sm text-bq-redup">Menyiapkan tautan…</p>}

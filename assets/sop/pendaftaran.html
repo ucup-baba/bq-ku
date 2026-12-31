@@ -102,18 +102,18 @@ kbd{font:inherit;font-weight:700;color:var(--blue2);background:var(--mint);borde
 .geser label{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;font-weight:700}
 .geser output{font-size:30px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;color:var(--blue2)}
 input[type=range]{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--green)}
-.hari{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+.hari{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px}
 .hari div{display:grid;gap:4px;align-content:end;text-align:center;font-size:13px;line-height:1.25;color:var(--soft)}
 .hari u{display:block;height:clamp(9px,1.5vh,16px);border-radius:4px;background:var(--line);text-decoration:none}
 .hari u.on{background:var(--green)}
 .angka{font-size:clamp(28px,3.4vw,44px);font-weight:800;line-height:1.1;letter-spacing:-.02em}
 /* kalender */
 .kal{position:relative;padding-top:34px}
-.bln{position:absolute;inset:0;display:grid;grid-template-columns:31fr 28fr 31fr 30fr 31fr}
+.bln{position:absolute;inset:0;display:grid;grid-template-columns:31fr 28fr 31fr 30fr 31fr 30fr}
 .bln span{border-left:1px solid var(--line);padding-left:8px;font-size:14px;font-weight:700;color:var(--soft)}
 .brs{position:relative;height:66px}.brs p{font-size:15px;font-weight:700;background:var(--mint);width:max-content;padding-right:8px;position:relative}
-.brs button{position:absolute;top:24px;height:36px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:0 10px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.brs .h{background:var(--green)}.brs .t{background:var(--sun);color:#111a3a}
+.brs button{position:absolute;top:24px;height:36px;border:0;border-radius:10px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:0 5px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brs .h{background:var(--green)}.brs .t{background:var(--sun);color:#111a3a}.brs .p{background:#fff;color:var(--soft);box-shadow:inset 0 0 0 1px var(--line)}
 .mati{opacity:.22;filter:grayscale(1)}
 .ket{min-height:84px}
 /* ketentuan */
@@ -141,7 +141,7 @@ nav small{display:none}
  .tetap{grid-template-columns:minmax(0,1fr)}
  nav ol{display:none}nav small{display:block;flex:1;text-align:center;font-size:15px;font-weight:700}
 }
-@media(max-width:600px){.seg button{padding:0 14px}.bln span{padding-left:4px;font-size:13px}.brs button span{display:none}.hari{gap:4px}.pilih button{font-size:17px}}
+@media(max-width:600px){.seg button{padding:0 14px}.bln span{padding-left:4px;font-size:13px}.brs button span{display:none}.hari{gap:3px}.hari div{font-size:12px}.pilih button{font-size:17px}}
 @page{size:A4;margin:11mm 12mm}
 @media print{
  html,body{height:auto;overflow:visible;display:block;background:#fff}
@@ -208,7 +208,7 @@ nav small{display:none}
 </div></section>
 
 <section id="hari-wawancara" aria-label="Hari"><div class="in">
- <div><h2>Berapa hari wawancara yang dipakai?</h2><p class="sub">Sabtu dan Minggu, 16 Januari–7 Februari, disesuaikan dengan jumlah pendaftar. Geser sesuai keadaannya.</p></div>
+ <div><h2>Berapa hari wawancara yang dipakai?</h2><p class="sub">Sabtu dan Minggu sebelum puasa, lalu setelah Lebaran, disesuaikan dengan jumlah pendaftar. Geser sesuai keadaannya.</p></div>
  <div class="dua">
   <div class="geser" id="geser">
    <label for="kel">Keluarga yang mendaftar<output id="oKel"></output><input id="kel" type="range" min="5" max="80" step="5" value="25"></label>
@@ -220,7 +220,7 @@ nav small{display:none}
 </div></section>
 
 <section id="kalender" class="mint" aria-label="Kalender"><div class="in">
- <div><h2>Gelombang 2 hanya dibuka kalau masih ada kursi</h2><p class="sub">Coba dua keadaan setelah pengumuman 14 Februari.</p></div>
+ <div><h2>Gelombang 2 hanya dibuka kalau masih ada kursi</h2><p class="sub">Coba dua keadaan setelah pengumuman 4 April.</p></div>
  <div class="seg" id="kursi" role="group" aria-label="Keadaan kursi"></div>
  <div class="kal" id="kal"></div>
  <div class="ket" id="ketKal" aria-live="polite"></div>
@@ -271,12 +271,12 @@ const keTahap=n=>{tekan($('tahap'),n);atur(meja,n)};
 
 /* ---------- alur ---------- */
 const L=[
- ['Daftar','1–31 Januari',['Wali mengisi formulir di HP, lalu mendapat nomor dan tautan pribadi.','Wali mengisi formulir kertas dan mengumpulkannya dalam amplop tertutup. Petugas menyalinnya ke sistem, dan wali membawa pulang tanda terima.'],['Yang jauh tidak perlu bolak-balik hanya untuk mengambil formulir.','Orang tua yang tidak terbiasa dengan HP tetap punya kesempatan yang sama.']],
+ ['Daftar','1 Januari–28 Februari',['Wali mengisi formulir di HP, lalu mendapat nomor dan tautan pribadi.','Wali mengisi formulir kertas dan mengumpulkannya dalam amplop tertutup. Petugas menyalinnya ke sistem, dan wali membawa pulang tanda terima.'],['Yang jauh tidak perlu bolak-balik hanya untuk mengambil formulir.','Orang tua yang tidak terbiasa dengan HP tetap punya kesempatan yang sama.']],
  ['Berkas','Boleh menyusul',['Wali memotret KK, akta, KTP, dan ijazah, lalu mengirimnya lewat tautan itu.','Wali melampirkan fotokopi. Petugas memotretnya dan memasukkannya ke data yang sama.'],['Kelihatan siapa yang berkasnya masih kurang, jadi kita tinggal mengingatkan yang perlu.']],
  ['Formulir wawancara','Sebelum hari wawancara',['Orang tua dan anak mengisi bagiannya masing-masing, sekitar 10 menit, termasuk menjawab 6 aturan pokok.','Diisi di kertas, lewat telepon, atau dikosongkan dan ditanyakan saat bertemu.'],['Waktu bertemu dipakai untuk mendengarkan, bukan untuk mencatat dari nol.']],
- ['Wawancara','Sabtu dan Minggu, 16 Januari–7 Februari',['Petugas mengobrol dengan anak dan mengetes baca Al-Qur’an. Pengurus berbicara dengan orang tua, petugas mencatat langsung di aplikasi.'],['Soal ekonomi dibicarakan dengan pengurus, dan yang bertanya tidak perlu sambil menulis.']],
- ['Pengumuman','Minggu, 14 Februari',['Pengurus membahas hasilnya bersama. Hari itu semua keluarga dikabari satu per satu lewat WhatsApp atau telepon.'],['Tidak ada yang menunggu lebih lama dari yang lain, dan nama yang belum diterima tidak dipajang.']],
- ['Daftar ulang','Paling lambat Minggu, 21 Februari',['Keluarga datang membawa berkas asli, membaca tata tertib lengkap, lalu menandatanganinya bersama kesanggupan biaya.'],['Kesepakatannya jelas untuk kedua pihak, dan kita tahu kursi mana yang benar-benar terisi.']]];
+ ['Wawancara','Sabtu dan Minggu, 16 Januari–7 Februari dan 20–28 Maret',['Petugas mengobrol dengan anak dan mengetes baca Al-Qur’an. Pengurus berbicara dengan orang tua, petugas mencatat langsung di aplikasi.'],['Soal ekonomi dibicarakan dengan pengurus, dan yang bertanya tidak perlu sambil menulis.']],
+ ['Pengumuman','Minggu, 4 April',['Pengurus membahas hasilnya bersama. Hari itu semua keluarga dikabari satu per satu lewat WhatsApp atau telepon.'],['Rapat dan kabarnya tidak bertabrakan dengan puasa, mudik, dan syawalan. Nama yang belum diterima juga tidak dipajang.']],
+ ['Daftar ulang','Paling lambat Minggu, 18 April',['Keluarga datang membawa berkas asli, membaca tata tertib lengkap, lalu menandatanganinya bersama kesanggupan biaya.'],['Kesepakatannya jelas untuk kedua pihak, dan kita tahu kursi mana yang benar-benar terisi.']]];
 let cara=0,lk=0;
 const alur=()=>{tekan($('cara'),cara);$('jalur').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===lk);b.classList.toggle('lewat',i<lk)});
  const [,,a,w]=L[lk];$('isiAlur').innerHTML=`<div><h3>Yang terjadi</h3><p class="besar">${a[cara]||a[0]}</p></div><div class="why"><h3>Kenapa begini</h3><p class="besar">${w[cara]||w[0]}</p></div>`};
@@ -300,34 +300,34 @@ $('lembarT').onclick=e=>{const b=e.target.closest('[data-i]');if(!b)return;const
 /* ---------- panduan petugas: slide dan lembar cetak memakai isi yang sama ---------- */
 const PERAN=['Petugas','Pengurus','Keluarga'];
 const D=[
- ['Pendaftaran','1–31 Januari',[
+ ['Pendaftaran','1 Januari–28 Februari',[
   ['Buka nama calon di menu [Pendaftaran].','Periksa tiap berkas: [Setujui] atau [Minta ganti].','Tagih berkas yang kurang lewat [Minta berkas ke wali].'],
-  ['Tentukan siapa saja yang mewawancarai, dan Sabtu atau Minggu mana yang bisa.'],
+  ['Tentukan siapa saja yang mewawancarai, dan Sabtu atau Minggu mana yang bisa.','Yang daftar bulan Januari diusahakan selesai sebelum puasa, sisanya setelah Lebaran.'],
   ['Isi formulir dan kirim foto berkas. Berkas boleh menyusul.','Simpan tautan tanda buktinya.']]],
  ['Jadwal dan formulir','Setelah data masuk',[
   ['Klik [Atur jadwal], isi tanggal, jam, tempat, pengurus, dan petugas, lalu [Simpan jadwal].','Klik [Buka di WhatsApp], lalu kirim pesannya.','Sebelum hari wawancara, cek kedua formulir sudah terisi. Kalau belum, klik [Minta isi formulir].'],
   ['Kabari petugas kalau berhalangan, supaya jadwalnya bisa diganti.','Sebelum keluarga masuk, baca jawaban formulirnya bersama petugas, terutama bagian ekonomi.'],
   ['Terima jadwal dan tautan lewat WhatsApp.','Orang tua dan anak mengisi bagiannya masing-masing.']]],
- ['Wawancara','Sabtu dan Minggu, 16 Januari–7 Februari',[
+ ['Wawancara','Sabtu dan Minggu, 16 Januari–7 Februari dan 20–28 Maret',[
   ['Klik [Mulai wawancara] di halaman calon.','Bersama anak, pilih [Anak]. Tanyakan, tandai [Cocok] atau [Berubah], lalu tes baca QS. Maryam ayat 1–5.','Saat pengurus berbicara dengan orang tua, catat jawabannya.','Setelah keluarga pulang, isi [Hasil] bersama pengurus, lalu [Tandai selesai].'],
   ['Temani orang tua menunggu selama petugas bersama anak.','Tanyakan ekonomi dan keadaan keluarga mengikuti pertanyaan di layar.','Jelaskan biaya penuh. Jangan menjanjikan diterima atau mendapat keringanan.','Tentukan penilaian dan sarannya, petugas yang mengisi.'],
   ['Orang tua dan anak datang bersama, sekali saja.','Bawa rapor dan berkas yang belum terkirim.']]],
- ['Rapat keputusan','8–13 Februari',[
+ ['Rapat keputusan','29 Maret–3 April',[
   ['Buka hasil tiap calon untuk dibahas.','Catat keputusannya di luar aplikasi dulu. Jangan klik [Terima] sebelum hari pengumuman.'],
   ['Bahas semua calon bersama, bukan sendiri-sendiri.','Isi kursinya: 5 putra dan 6 putri. Putuskan juga kalau perlu ada kursi tambahan.','Putuskan keringanan biaya tiap keluarga yang membutuhkan.'],
   ['Menunggu pengumuman.']]],
- ['Pengumuman','Minggu, 14 Februari',[
+ ['Pengumuman','Minggu, 4 April',[
   ['Klik [Terima] atau [Tidak diterima] sesuai hasil rapat.','Klik [Kabari wali], lalu kirim pesannya. Yang tidak memakai WhatsApp ditelepon.'],
   ['Pastikan semua keluarga dikabari di hari yang sama.','Jawab kalau ada wali yang menanyakan alasannya.'],
   ['Terima kabar lewat WhatsApp atau telepon, atau lihat status di tautannya.']]],
- ['Daftar ulang','Paling lambat Minggu, 21 Februari',[
+ ['Daftar ulang','Paling lambat Minggu, 18 April',[
   ['Klik [Cetak lembar daftar ulang], centang juga tata tertib lengkapnya.','Cocokkan berkas asli, dampingi keluarga membaca, baru minta tanda tangan.'],
   ['Pastikan biaya di lembarnya sesuai keputusan rapat.','Kalau ada yang batal, putuskan siapa penggantinya.'],
   ['Datang membawa berkas asli.','Baca tata tertib lengkap, lalu tanda tangan.']]]];
 const INGAT=[['Status di tautan wali langsung berubah begitu [Terima] atau [Tidak diterima] diklik.','WhatsApp tidak terkirim sendiri. Pesannya sudah disiapkan, petugas yang menekan kirim.','Pengurus atau petugas yang sama dijadwalkan dengan jarak minimal 75 menit.','Alasan tidak diterima hanya terlihat oleh panitia. Jangan dikirim ke wali.'],
   ['Jawaban ekonomi menentukan besar bantuan, bukan diterima atau tidaknya.','Cukup kisaran penghasilan. Jangan menekan minta angka pasti.','Orang tua yang sudah wafat hanya dibicarakan dengan wali, tanpa anak.','Kalau anak bercerita pernah disakiti, tindak lanjuti hari itu juga.']],
  KERTAS=['Beri formulir dari [Cetak formulir].','Salin pendaftarannya lewat [Lihat formulir]. Selesaikan sebelum pendaftaran ditutup, karena setelah itu tidak bisa disalin.','Salin jawaban wawancaranya lewat [Bantu isikan] di halaman calon.','Paling banyak 20 pendaftaran per jam dari satu jaringan internet.'],
- TETAP=[['Kursi','5 putra dan 6 putri'],['Kursi tambahan','Bisa dibuka untuk SMP dengan biaya penuh','Kalau peminatnya banyak. Diputuskan di rapat, tanpa mengurangi 11 kursi yang sudah ada.'],['Biaya penuh','Rp2.000.000 di awal, lalu Rp700.000 per bulan','Uang masuk dan SPP.'],['Keringanan biaya','Diputuskan pengurus','Di rapat keputusan, bukan saat wawancara.'],['Wawancara','Sabtu dan Minggu, 16 Januari–7 Februari','Dua orang untuk satu keluarga: pengurus dan petugas.'],['Pengumuman','Minggu, 14 Februari','Daftar ulang di Baitul Qowwam, paling lambat Minggu, 21 Februari.'],['Tata tertib','6 aturan pokok sebelum wawancara','Lengkapnya dibaca dan ditandatangani saat daftar ulang.'],['WhatsApp panitia','0858-8866-6369']];
+ TETAP=[['Yang diterima','Masuk kelas 7 SMP dan kelas 10 SMA/SMK','Untuk sementara belum menerima pindahan.'],['Pendaftaran','1 Januari–28 Februari'],['Kursi','5 putra dan 6 putri'],['Kursi tambahan','Bisa dibuka untuk SMP dengan biaya penuh','Kalau peminatnya banyak. Diputuskan di rapat, tanpa mengurangi 11 kursi yang sudah ada.'],['Biaya penuh','Rp2.000.000 di awal, lalu Rp700.000 per bulan','Uang masuk dan SPP.'],['Keringanan biaya','Diputuskan pengurus','Di rapat keputusan, bukan saat wawancara.'],['Wawancara','Sabtu dan Minggu, 16 Januari–7 Februari dan 20–28 Maret','Dua orang untuk satu keluarga: pengurus dan petugas.'],['Pengumuman','Minggu, 4 April','Daftar ulang di Baitul Qowwam, paling lambat Minggu, 18 April.'],['Tata tertib','6 aturan pokok sebelum wawancara','Lengkapnya dibaca dan ditandatangani saat daftar ulang.'],['WhatsApp panitia','0858-8866-6369']];
 $('tetap').innerHTML=TETAP.map(([a,b,c])=>`<div><dt>${a}</dt><dd>${b}${c?`<span>${c}</span>`:''}</dd></div>`).join('');
 const tombol=t=>t.replace(/\[(.+?)\]/g,'<kbd>$1</kbd>'), butir=a=>a.map(x=>`<li>${tombol(x)}</li>`).join('');
 $('langkahP').innerHTML=D.map(d=>`<button><b>${d[0]}</b><em>${d[1]}</em></button>`).join('');
@@ -337,7 +337,7 @@ $('peran').innerHTML=PERAN.map(p=>`<button>${p}</button>`).join('');[...$('peran
 [...$('langkahP').children].forEach((b,i)=>b.onclick=()=>{lp=i;isiPanduan();if(innerWidth<=900)$('kerja').scrollIntoView({block:'nearest',behavior:pelan.matches?'auto':'smooth'})});isiPanduan();
 const lembarCetak=n=>`<header><img src="${document.querySelector('#mulai img').src}" alt="" width="46" height="46"><div><h1>Panduan ${PERAN[n].toLowerCase()} pendaftaran</h1><p>Santri baru Baitul Qowwam, tahun ajaran 2027/2028. WhatsApp panitia 0858-8866-6369.${n?'':' Masuk lewat bq-ku.vercel.app dengan akun Google yang sudah didaftarkan.'}</p></div></header>
 <table><colgroup><col style="width:21%"><col style="width:50%"><col></colgroup><thead><tr><th>Tahap</th><th>${PERAN[n]}</th><th>Keluarga</th></tr></thead><tbody>${D.map((d,i)=>`<tr><th scope="row"><b>${i+1}. ${d[0]}</b>${d[1]}</th><td><ol>${butir(d[2][n])}</ol></td><td>${d[2][2].join(' ')}</td></tr>`).join('')}</tbody></table>
-<div class="bawah"><div><h2>Yang perlu diingat</h2><ul>${butir(INGAT[n])}</ul></div><div>${n?`<h2>Ketentuan</h2><ul>${TETAP.slice(0,4).map(([a,b])=>`<li>${a}: ${b}.</li>`).join('')}</ul>`:`<h2>Keluarga yang memakai kertas</h2><ul>${butir(KERTAS)}</ul>`}</div></div>
+<div class="bawah"><div><h2>Yang perlu diingat</h2><ul>${butir(INGAT[n])}</ul></div><div>${n?`<h2>Ketentuan</h2><ul>${TETAP.slice(0,6).map(([a,b])=>`<li>${a}: ${b}.</li>`).join('')}</ul>`:`<h2>Keluarga yang memakai kertas</h2><ul>${butir(KERTAS)}</ul>`}</div></div>
 ${n?'':'<p class="kaki">Tulisan berlatar hijau adalah nama tombol atau menu di aplikasi.</p>'}`;
 $('cetak').innerHTML=lembarCetak(0);
 document.querySelectorAll('[data-cetak]').forEach(b=>b.onclick=()=>{$('cetak').innerHTML=lembarCetak(+b.dataset.cetak);print()});
@@ -349,7 +349,7 @@ const K=[
  ['Semua memakai pedoman yang sama','Hasilnya tergantung siapa yang mewawancarai.','Setiap anak ditanya hal yang sama, jadi adil dan bisa dibandingkan.'],
  ['Hanya 6 aturan pokok di awal','Keluarga disodori belasan pasal sekaligus, lalu asal setuju tanpa sempat membaca.','Yang paling berpengaruh dibaca sungguh-sungguh sebelum memutuskan mondok. Lengkapnya tetap dibaca sebelum tanda tangan.'],
  ['Ekonomi ditanyakan ke semua keluarga','Yang butuh bantuan merasa dibedakan sejak awal.','Semua mendapat pertanyaan yang sama. Jawabannya menentukan besar bantuan, bukan diterima atau tidaknya.'],
- ['Diumumkan per gelombang, serentak','Seperti tahun lalu, semua menunggu sampai akhir. Keluarga yang daftar paling awal menunggu paling lama.','Gelombang 1 sudah tahu hasilnya 14 Februari dan masih sempat menyiapkan sekolah.','MBS Yogyakarta juga mengumumkan per gelombang.','https://psb24.mbs.sch.id/'],
+ ['Diumumkan per gelombang, serentak','Seperti tahun lalu, semua menunggu sampai akhir. Keluarga yang daftar paling awal menunggu paling lama.','Gelombang 1 sudah tahu hasilnya 4 April dan masih sempat menyiapkan sekolah.','MBS Yogyakarta juga mengumumkan per gelombang.','https://psb24.mbs.sch.id/'],
  ['Tidak ada status cadangan','Keluarga digantung, dan panitia harus mengurus daftar tambahan.','Hasilnya hanya diterima atau belum diterima. Kalau masih ada kursi, kita buka gelombang 2.','Darush Sholihin juga meniadakan gelombang 2 kalau kuotanya sudah terpenuhi.','https://darushsholihin.com/6438-informasi-penerimaan-santri-baru-pondok-pesantren-yatim-dan-dhuafa-darush-sholihin-tahun-ajaran-2024-2025.html'],
  ['Formulir kertas tetap ada','Keluarga yang tidak punya HP atau sinyal bisa terlewat, padahal bisa jadi mereka yang paling perlu.','Kertas dan HP masuk ke daftar yang sama, jadi panitia tidak mengurus dua tumpukan data.'],
  ['Ada daftar ulang dan tanda tangan','Yang sudah diterima bisa batal tanpa kabar, atau kaget soal biaya dan aturan.','Biaya, tata tertib, dan kontak darurat disepakati sebelum anak masuk.','Pesantren Gratis Klaten juga memakai tanda tangan perjanjian saat santri datang.','https://www.pesantrengratis.or.id/ppdb']];
@@ -359,28 +359,31 @@ const kenapa=n=>{tekan($('pilih'),n);const k=K[n];$('alasan').innerHTML=`<div><h
 [...$('pilih').children].forEach((b,i)=>b.onclick=()=>kenapa(i));kenapa(0);
 
 /* ---------- hitung petugas ---------- */
-const H=['16 Jan','17 Jan','23 Jan','24 Jan','30 Jan','31 Jan','6 Feb','7 Feb'];
+const H=['16 Jan','17 Jan','23 Jan','24 Jan','30 Jan','31 Jan','6 Feb','7 Feb','20 Mar','21 Mar','27 Mar','28 Mar'];
 const hitung=()=>{const k=+$('kel').value,p=+$('ptg').value,s=+$('per').value,cap=p*s,d=Math.ceil(k/cap);$('oKel').value=k;$('oPtg').value=p;$('oPer').value=s;
- const cukup=d<=8,min=Math.ceil(k/(8*s)),hari=H.slice(0,d);$('hasil').textContent=cukup?`Cukup ${d} hari`:`Belum cukup, butuh ${d} hari`;
- $('hasil2').textContent=cukup?`Misalnya ${hari.length>1?hari.slice(0,-1).join(', ')+' dan '+hari.at(-1):hari[0]}. ${d>=7?'Hampir semua hari terpakai, lebih aman menambah satu pasang.':'Sisakan satu hari di 6–7 Februari untuk yang mendaftar paling akhir.'}`:`Hanya ada 8 hari Sabtu dan Minggu. ${min<=5?`Perlu ${min} pasang`:'Tambah keluarga per pasang'}, atau tambah hari wawancara.`;
+ const cukup=d<=H.length,min=Math.ceil(k/(H.length*s)),hari=H.slice(0,d);$('hasil').textContent=cukup?`Cukup ${d} hari`:`Belum cukup, butuh ${d} hari`;
+ $('hasil2').textContent=cukup?`Misalnya ${hari.length>1?hari.slice(0,-1).join(', ')+' dan '+hari.at(-1):hari[0]}. ${d>=11?'Hampir semua hari terpakai, lebih aman menambah satu pasang.':'Yang mendaftar setelah puasa mulai bisa dijadwalkan 20–28 Maret.'}`:`Hanya ada ${H.length} hari Sabtu dan Minggu. ${min<=5?`Perlu ${min} pasang`:'Tambah keluarga per pasang'}, atau tambah hari wawancara.`;
  let sisa=k;$('hari').innerHTML=H.map(h=>{const n=Math.min(cap,sisa);sisa-=n;return `<div>${Array.from({length:cap},(_,i)=>`<u class="${i>=cap-n?'on':''}"></u>`).join('')}${h.replace(' ','<br>')}</div>`}).join('');
  $('hari').style.setProperty('--t',cap);$('hari').querySelectorAll('u').forEach(u=>u.style.height=Math.max(4,Math.min(16,Math.floor(210/cap)-4))+'px')};
 $('geser').oninput=hitung;hitung();
 
 /* ---------- kalender ---------- */
-const hr=(b,t)=>[0,31,59,90,120][b-1]+t-1, G=[
- [['1–31 Januari',1,1,1,31,'','Pendaftaran gelombang 1','1–31 Januari. Bersamaan dengan itu, yang formulirnya sudah lengkap boleh langsung dijadwalkan.'],0],
- [['16 Jan–7 Feb',1,16,2,7,'h','Wawancara gelombang 1','Sabtu dan Minggu, 16 Januari–7 Februari. Seluruhnya 8 hari.'],0],
- [['14 Feb',2,14,2,21,'t','Pengumuman dan daftar ulang','Diumumkan Minggu 14 Februari, lalu daftar ulang. Paling lambat 21 Februari.'],0],
- [['1 April–15 Mei',4,1,5,15,'','Pendaftaran gelombang 2','1 April–15 Mei, hanya untuk kursi yang masih kosong.'],1],
- [['17 April–23 Mei',4,17,5,23,'h','Wawancara gelombang 2','Sabtu dan Minggu, 17 April–23 Mei. Tanggal 15–16 Mei dikosongkan karena berdekatan dengan Iduladha.'],1],
- [['30 Mei',5,30,5,31,'t','Pengumuman gelombang 2','Minggu, 30 Mei, dengan cara yang sama.'],1]];
+const hr=(b,t)=>[0,31,59,90,120,151][b-1]+t-1, G=[
+ [['1 Jan–28 Feb',1,1,2,28,'','Pendaftaran gelombang 1','1 Januari–28 Februari. Bersamaan dengan itu, yang formulirnya sudah lengkap boleh langsung dijadwalkan.'],0,0],
+ [['16 Jan–7 Feb',1,16,2,7,'h','Wawancara gelombang 1, sebelum puasa','Sabtu dan Minggu, 16 Januari–7 Februari. Seluruhnya 8 hari.'],0,1],
+ [['20–28',3,20,3,28,'h','Wawancara gelombang 1, setelah Lebaran','Sabtu dan Minggu, 20–28 Maret, untuk yang mendaftar bulan Februari. Seluruhnya 4 hari.'],0,1],
+ [['4 Apr',4,4,4,18,'t','Pengumuman dan daftar ulang','Diumumkan Minggu, 4 April, lalu daftar ulang. Paling lambat 18 April.'],0,2],
+ [['19 Apr–16 Mei',4,19,5,16,'','Pendaftaran gelombang 2','19 April–16 Mei, hanya untuk kursi yang masih kosong.'],1,0],
+ [['1–30 Mei',5,1,5,30,'h','Wawancara gelombang 2','Sabtu dan Minggu, 1–30 Mei. Tanggal 15–16 Mei dikosongkan karena berdekatan dengan Iduladha.'],1,1],
+ [['6 Jun',6,6,6,13,'t','Pengumuman gelombang 2','Minggu, 6 Juni, dengan cara yang sama.'],1,2],
+ [['Puasa',2,8,3,9,'p','Puasa','Sekitar 8 Februari–9 Maret. Pendaftaran tetap berjalan, wawancara libur dulu.'],0,3],
+ [['Syawalan',3,10,4,3,'p','Lebaran dan syawalan','Lebaran 10–11 Maret menurut kalender pemerintah. Pengumuman menunggu syawalan reda.'],0,3]];
 let sisaKursi=0;
 $('kursi').innerHTML='<button>Kursi sudah penuh</button><button>Masih ada kursi</button>';
-$('kal').innerHTML=`<div class="bln">${['Jan','Feb','Mar','Apr','Mei'].map(b=>`<span>${b}</span>`).join('')}</div>`+[0,1,2].map(r=>`<div class="brs"><p>${['Daftar','Wawancara','Hasil'][r]}</p>${[G[r],G[r+3]].map(([g,w],i)=>{const a=hr(g[1],g[2]),z=hr(g[3],g[4])+1;const lebar=(z-a)/151*100;return `<button data-g="${r+i*3}" data-w="${w}" class="${g[5]}" style="${lebar<6?`right:${(151-z)/151*100}%;width:max(${lebar}%,${innerWidth>600?72:24}px)`:`left:${a/151*100}%;width:${lebar}%`}" aria-label="${g[6]}"><span>${g[0]}</span></button>`}).join('')}</div>`).join('');
+$('kal').innerHTML=`<div class="bln">${['Jan','Feb','Mar','Apr','Mei','Jun'].map(b=>`<span>${b}</span>`).join('')}</div>`+['Daftar','Wawancara','Hasil','Puasa dan syawalan'].map((n,r)=>`<div class="brs"><p>${n}</p>${G.map(([g,w,b],i)=>{if(b!==r)return '';const a=hr(g[1],g[2]),z=hr(g[3],g[4])+1;return `<button data-g="${i}" data-w="${w}" class="${g[5]}" style="left:${a/181*100}%;width:${(z-a)/181*100}%" aria-label="${g[6]}"><span>${g[0]}</span></button>`}).join('')}</div>`).join('');
 const ketKal=(j,t)=>$('ketKal').innerHTML=`<h3>${j}</h3><p class="sub" style="margin-top:4px">${t}</p>`;
 const kal=()=>{tekan($('kursi'),sisaKursi);$('kal').querySelectorAll('[data-w="1"]').forEach(b=>{b.classList.toggle('mati',!sisaKursi);b.disabled=!sisaKursi});
- sisaKursi?ketKal('Gelombang 2 dibuka 1 April','Hanya untuk kursi yang tersisa, dengan alur dan pertanyaan yang sama persis.'):ketKal('Penerimaan selesai di bulan Februari','Gelombang 2 ditiadakan. Sejak awal kita umumkan: “Gelombang 2 hanya dibuka kalau masih ada kursi.”')};
+ sisaKursi?ketKal('Gelombang 2 dibuka 19 April','Hanya untuk kursi yang tersisa, dengan alur dan pertanyaan yang sama persis.'):ketKal('Penerimaan selesai di bulan April','Gelombang 2 ditiadakan. Sejak awal kita umumkan: “Gelombang 2 hanya dibuka kalau masih ada kursi.”')};
 [...$('kursi').children].forEach((b,i)=>b.onclick=()=>{sisaKursi=i;kal()});$('kal').onclick=e=>{const b=e.target.closest('[data-g]');if(b){const g=G[b.dataset.g][0];ketKal(g[6],g[7])}};kal();
 
 /* ---------- pindah slide ---------- */

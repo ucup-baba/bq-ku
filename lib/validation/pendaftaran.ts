@@ -1,7 +1,8 @@
 import { z } from 'zod';
-import { kelasCocokJenjang, normalizeWa, optionalText, santriBase } from './santri';
+import { normalizeWa, optionalText, santriBase } from './santri';
 import { zodFieldErrors } from './errors';
 import { KATEGORI_DAFTAR, UKURAN_MAKS } from '@/lib/pendaftaran/berkas';
+import { kelasMasuk } from '@/lib/pendaftaran/pilihan';
 
 /** Usia wajar calon SMP–SMA/SMK; menangkap salah ketik tahun (mis. tahun ini alih-alih tahun lahir). */
 const USIA_MIN = 8;
@@ -26,19 +27,16 @@ const keluarga = santriBase
   });
 
 const sekolah = santriBase
-  .pick({ kelas: true, riwayatTahfidz: true })
+  .pick({ riwayatTahfidz: true })
   .extend({
     jenjang: z.enum(['SMP', 'SMA', 'SMK'], { message: 'Pilih jenjang yang dituju' }),
     asalSekolahSebelumnya: z.string({ message: 'Sekolah asal wajib diisi' }).trim().min(2, 'Sekolah asal wajib diisi'),
-    sekolahSekarang: optionalText,
   });
-
-const PESAN_KELAS = { path: ['kelas'], message: 'Kelas tidak sesuai jenjang (SMP 7–9, SMA/SMK 10–12)' };
 
 export const LANGKAH_DAFTAR = [
   { id: 1, label: 'Calon santri', judul: 'Data calon santri', skema: calon },
   { id: 2, label: 'Keluarga', judul: 'Orang tua dan alamat', skema: keluarga },
-  { id: 3, label: 'Sekolah', judul: 'Sekolah', skema: sekolah.refine(kelasCocokJenjang, PESAN_KELAS) },
+  { id: 3, label: 'Sekolah', judul: 'Sekolah', skema: sekolah },
   { id: 4, label: 'Berkas', judul: 'Foto berkas', skema: null },
   { id: 5, label: 'Periksa', judul: 'Periksa lalu kirim', skema: null },
 ] as const;
@@ -49,15 +47,15 @@ export const pendaftaranSchema = calon.merge(keluarga).merge(sekolah)
   .extend({
     setuju: z.literal(true, { message: 'Centang pernyataan ini untuk mengirim' }),
     // Izin untuk website terpisah dari persetujuan pendaftaran, dan boleh tidak dicentang.
-    izinNama: z.boolean().default(false), izinFoto: z.boolean().default(false),
+    izinNama: z.boolean().default(false),
   })
-  .refine(kelasCocokJenjang, PESAN_KELAS)
   .superRefine((d, ctx) => {
     for (const [k, v] of Object.entries(d)) {
       if (typeof v === 'string' && v.length > PANJANG_MAKS) ctx.addIssue({ code: 'custom', path: [k], message: `Maksimal ${PANJANG_MAKS} huruf` });
     }
   })
-  .transform(({ setuju: _setuju, sekolahSekarang, ...d }) => ({ ...d, sekolahSekarang: sekolahSekarang ?? 'Belum ditentukan' }));
+  // Sekolah tujuannya ditentukan setelah diterima, lalu diisi panitia.
+  .transform(({ setuju: _setuju, ...d }) => ({ ...d, kelas: kelasMasuk(d.jenjang), sekolahSekarang: 'Belum ditentukan' }));
 export type DataPendaftaran = z.infer<typeof pendaftaranSchema>;
 
 /** Galat satu langkah formulir, memakai skema yang sama dengan server. */
