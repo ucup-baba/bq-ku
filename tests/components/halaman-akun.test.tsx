@@ -7,7 +7,6 @@ vi.mock('next/link', () => ({
 vi.mock('@/components/auth/AuthProvider', () => ({
   useAuth: () => ({ user: { nama: 'Ucup', email: 'u@x' }, roles: ['SUPERADMIN'], rooms: ['santri', 'donatur', 'lembaga'], canManageUsers: true, logout: async () => {} }),
 }));
-vi.mock('@/components/theme/ThemeProvider', () => ({ useTheme: () => ({ theme: 'light', toggleTheme: () => {} }) }));
 const n = vi.hoisted(() => ({ daftar: [] as object[] }));
 vi.mock('@/components/notifikasi/NotifikasiProvider', () => ({ useNotifikasi: () => ({ daftar: n.daftar, total: n.daftar.length, muatUlang: () => {} }) }));
 

@@ -1,11 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { SignOut, Sun, Moon, WarningCircle, EnvelopeSimple, DeviceMobile, Export, PlusSquare } from '@phosphor-icons/react';
+import { SignOut, WarningCircle, EnvelopeSimple, DeviceMobile, Export, PlusSquare } from '@phosphor-icons/react';
 import { usePasangAplikasi } from '@/components/pwa/usePasangAplikasi';
 import { SaklarKelolaBerkas } from './SaklarKelolaBerkas';
 import { BarisAi } from './BarisAi';
 import { useAuth } from '@/components/auth/AuthProvider';
-import { useTheme } from '@/components/theme/ThemeProvider';
 import { useNotifikasi } from '@/components/notifikasi/NotifikasiProvider';
 import { getRoleLabel } from '@/lib/auth/roles';
 import { BarisNotifikasi, SemuaBeres } from '@/components/notifikasi/BarisNotifikasi';
@@ -16,10 +15,9 @@ import { InisialUbin } from '@/components/ui/InisialUbin';
 
 const kelasJudulBagian = 'block px-1 text-sm font-extrabold text-bq-tinta';
 
-/** Halaman Akun: profil, notifikasi, pasang aplikasi, pengaturan, tema, keluar. */
+/** Halaman Akun: profil, notifikasi, pasang aplikasi, pengaturan, keluar. */
 export function HalamanAkun() {
   const { user, roles, rooms, logout } = useAuth();
-  const { theme, toggleTheme } = useTheme();
   const { daftar, muatUlang } = useNotifikasi();
   const [konfirmasiKeluar, setKonfirmasiKeluar] = useState(false);
   const [keluar, setKeluar] = useState(false);
@@ -30,7 +28,6 @@ export function HalamanAkun() {
   useEffect(() => { muatUlang(); }, [muatUlang]);
 
   const superadmin = roles.includes('SUPERADMIN');
-  const gelap = theme === 'dark';
 
   const handleKeluar = async () => {
     try { setKeluar(true); await logout(); } catch (err) { console.error('Logout error:', err); setKeluar(false); }
@@ -104,7 +101,7 @@ export function HalamanAkun() {
             )}
           </section>
 
-          <section aria-labelledby="judul-pengaturan" className="space-y-2.5">
+          {(superadmin || statusPasang !== 'tersembunyi') && <section aria-labelledby="judul-pengaturan" className="space-y-2.5">
             <h2 id="judul-pengaturan" className={kelasJudulBagian}>Pengaturan</h2>
 
             {statusPasang !== 'tersembunyi' && (
@@ -151,21 +148,7 @@ export function HalamanAkun() {
             {superadmin && <BarisAi />}
 
             {superadmin && <SaklarKelolaBerkas />}
-
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-bq-garis p-3.5">
-              <span className="flex items-center gap-3">
-                <IkonUbin ikon={gelap ? Moon : Sun} warna="jingga" />
-                <span>
-                  <span className="block text-sm font-bold text-bq-tinta">Tema tampilan</span>
-                  <span className="block text-xs text-bq-redup">{gelap ? 'Mode gelap aktif' : 'Mode terang aktif'}</span>
-                </span>
-              </span>
-              <button type="button" onClick={toggleTheme}
-                className="tekan rounded-xl border border-bq-garis px-3.5 h-10 text-xs font-bold text-bq-tinta hover:bg-slate-100 dark:hover:bg-slate-800">
-                Ganti {gelap ? 'terang' : 'gelap'}
-              </button>
-            </div>
-          </section>
+          </section>}
 
           <div className="lg:hidden">{tombolKeluar}</div>
         </div>

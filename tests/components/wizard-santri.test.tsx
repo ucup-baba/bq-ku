@@ -5,7 +5,7 @@ vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn(), back: vi.
 vi.mock('next/link', () => ({
   default: ({ href, children, ...p }: { href: string; children: React.ReactNode }) => <a href={href} {...p}>{children}</a>,
 }));
-vi.mock('@/components/theme/ThemeProvider', () => ({ useTheme: () => ({ genderTheme: 'IKHWAN', setGenderTheme: vi.fn(), theme: 'light' }) }));
+vi.mock('@/components/theme/ThemeProvider', () => ({ useTheme: () => ({ genderTheme: 'IKHWAN', setGenderTheme: vi.fn() }) }));
 vi.mock('@/components/forms/DocumentUploadBox', () => ({ DocumentUploadBox: () => <div data-mock="upload" /> }));
 vi.mock('@/components/modals/DocumentGuardModal', () => ({ DocumentGuardModal: () => null }));
 
