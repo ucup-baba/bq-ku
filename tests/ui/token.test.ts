@@ -6,12 +6,13 @@ const css = readFileSync('app/globals.css', 'utf8');
 const TOKEN = ['bg', 'surface', 'garis', 'tinta', 'redup', 'hijau', 'biru', 'jingga'];
 
 describe('token desain', () => {
-  it('setiap token didefinisikan untuk tema terang dan gelap', () => {
-    const terang = css.slice(css.indexOf(':root'), css.indexOf('.dark'));
-    const gelap = css.slice(css.indexOf('.dark'));
-    for (const t of TOKEN) {
-      expect(terang).toContain(`--bq-${t}:`);
-      expect(gelap).toContain(`--bq-${t}:`);
+  it('setiap token didefinisikan', () => {
+    for (const t of TOKEN) expect(css).toContain(`--bq-${t}:`);
+  });
+  it('tampilan selalu terang, juga saat perangkat bermode gelap', () => {
+    expect(css).toContain('color-scheme: only light;');
+    for (const f of ['app/globals.css', 'components/theme/ThemeProvider.tsx', 'assets/sop/pendaftaran.html', 'public/offline.html']) {
+      expect(readFileSync(f, 'utf8'), f).not.toMatch(/prefers-color-scheme|light-dark\(|color-scheme: ?dark|add\('dark'\)/);
     }
   });
   it('Tailwind memetakan warna bq ke CSS variable', () => {
