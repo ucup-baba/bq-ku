@@ -25,7 +25,7 @@ export async function generateMetadata(): Promise<Metadata> {
       : 'Informasi pendaftaran santri baru Baitul Qowwam.',
     ...kartuTautan({
       jalur: alamat, kartu: `${alamat}/kartu`, alt: `Pendaftaran santri baru Baitul Qowwam tahun ajaran ${tahunAjaran(p.tahunMasuk)}`,
-      judul: `Pendaftaran santri baru ${tahunAjaran(p.tahunMasuk)}`, versi: `${p.tahunMasuk}${p.buka ? 'buka' : 'tutup'}`,
+      judul: `Pendaftaran santri baru ${tahunAjaran(p.tahunMasuk)}`, versi: `${p.tahunMasuk}k7-10${p.buka ? 'buka' : 'tutup'}`,
     }),
   };
 }

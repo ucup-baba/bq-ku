@@ -1,5 +1,5 @@
 import { BERKAS_DAFTAR } from '@/lib/pendaftaran/berkas';
-import { IZIN, JENJANG, KEADAAN, KELAMIN, kelasUntuk, KET_IZIN, PERNYATAAN, TANYA_IZIN } from '@/lib/pendaftaran/pilihan';
+import { IZIN, JENJANG, KEADAAN, KELAMIN, KET_IZIN, KET_JENJANG, PERNYATAAN, TANYA_IZIN } from '@/lib/pendaftaran/pilihan';
 import { cariPertanyaan, labelUmum, LANGKAH, pemicuKolom, type Bagian, type Kolom, type Pertanyaan } from '@/lib/wawancara/pertanyaan';
 import { NAMA_KELOMPOK, pisahTatib, type Tatib } from '@/lib/wawancara/tatib';
 import { Centang, Garis, Judul, Kepala, Kotak, KotakAngka, TandaTangan } from './kertas';
@@ -49,10 +49,8 @@ export function KertasPendaftaran({ tahun, kontakWa, kembali }: { tahun: string;
       <section className="mt-[14mm] flex break-before-page flex-col print:mt-0 print:min-h-[275mm]">
         <h3 className="text-[12pt] font-extrabold">3. Sekolah</h3>
         <div className="mt-[2.5mm] grid grid-cols-2 gap-x-[8mm] gap-y-[3.5mm]">
-          <Centang label="Jenjang yang akan ditempuh" opsi={JENJANG} />
-          <Centang label="Masuk ke kelas" opsi={[...kelasUntuk('SMP'), ...kelasUntuk('SMA')].map(k => ({ label: k.nilai }))} />
-          <Garis label="Sekolah asal" ket="terakhir atau yang sekarang" />
-          <Garis label="Sekolah tujuan" ket="kalau sudah tahu" />
+          <Centang label="Jenjang yang akan ditempuh" ket={KET_JENJANG.replace(/^U/, 'u').replace(/\.$/, '')} opsi={JENJANG} className="col-span-2" />
+          <Garis label="Sekolah asal" ket="terakhir atau yang sekarang" className="col-span-2" />
           <Garis label="Hafalan Al-Qur’an" ket="boleh kosong, contoh: juz 30" className="col-span-2" />
         </div>
 
@@ -63,7 +61,7 @@ export function KertasPendaftaran({ tahun, kontakWa, kembali }: { tahun: string;
 
         <Judul>5. {TANYA_IZIN}</Judul>
         <p className="mt-[1mm] text-[10pt]">{KET_IZIN}</p>
-        <Centang opsi={IZIN.map(([, label]) => ({ label }))} />
+        <Centang opsi={[{ label: IZIN }]} />
 
         <Judul>6. Pernyataan orang tua atau wali</Judul>
         <p className="mt-[1mm] text-[10pt]">{PERNYATAAN}</p>

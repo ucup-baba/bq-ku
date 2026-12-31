@@ -44,10 +44,10 @@ describe('izin publikasi', () => {
   });
   it('pendaftaran tetap tersimpan walau izinnya gagal dicatat, dan izin tidak ikut di baris utama', async () => {
     hasil = { data: null, error: { code: 'PGRST204', message: 'kolom' } };
-    await expect(buatCalon(c, { nik: '1', izinNama: true, izinFoto: false } as any, 2027)).resolves.toEqual({ id: 's1', nomor: 'PSB-1' });
+    await expect(buatCalon(c, { nik: '1', izinNama: true } as any, 2027)).resolves.toEqual({ id: 's1', nomor: 'PSB-1' });
     expect(masuk[0]).not.toHaveProperty('izinNama');
-    expect(ubah[0]).toMatchObject({ izinNama: true, izinFoto: false, izinDiubahOleh: null });
-    await buatCalon(c, { nik: '1', izinNama: false, izinFoto: false } as any, 2027);
+    expect(ubah[0]).toMatchObject({ izinNama: true, izinDiubahOleh: null });
+    await buatCalon(c, { nik: '1', izinNama: false } as any, 2027);
     expect(ubah).toHaveLength(1);
   });
 });

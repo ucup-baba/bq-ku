@@ -39,3 +39,6 @@ export function waktuDaftarUlang(p: Pick<PengaturanPendaftaran, 'daftarUlangSamp
   const tgl = new Date(`${p.daftarUlangSampai}T00:00:00+07:00`).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   return `paling lambat ${tgl}${p.daftarUlangTempat ? ` di ${p.daftarUlangTempat}` : ''}`;
 }
+
+/** Masa berlaku tautan wali: cukup dari hari pertama mendaftar sampai daftar ulang. */
+export const HARI_TAUTAN = 180;

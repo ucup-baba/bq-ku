@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { bacaPengaturan, type PengaturanPendaftaran, type StatusPendaftaran } from '@/lib/pendaftaran/status';
+import { HARI_TAUTAN, bacaPengaturan, type PengaturanPendaftaran, type StatusPendaftaran } from '@/lib/pendaftaran/status';
 import type { DokRingkas } from '@/lib/santri/ringkasan';
 import type { DataPendaftaran } from '@/lib/validation/pendaftaran';
 import { DuplicateNikError } from '@/lib/db/santri-repo';
@@ -41,7 +41,7 @@ export async function ambilPengaturan(client: SupabaseClient): Promise<Pengatura
 }
 
 /** Simpan pendaftar baru sebagai CALON. Nomor & tanggal daftar diisi trigger database. */
-export async function buatCalon(client: SupabaseClient, { izinNama, izinFoto, ...d }: DataPendaftaran, tahunMasuk: number): Promise<{ id: string; nomor: string }> {
+export async function buatCalon(client: SupabaseClient, { izinNama, ...d }: DataPendaftaran, tahunMasuk: number): Promise<{ id: string; nomor: string }> {
   // Dicek dulu supaya kiriman ganda tidak menghabiskan nomor urut; indeks unik tetap penjaga terakhir.
   const { data: ada } = await client.from('santri').select('id').eq('nik', d.nik).maybeSingle();
   if (ada) throw new DuplicateNikError(ada.id as string);
@@ -53,14 +53,12 @@ export async function buatCalon(client: SupabaseClient, { izinNama, izinFoto, ..
   if (error?.code === '23505') throw new DuplicateNikError('');
   if (error) throw new Error(`Gagal menyimpan pendaftaran: ${error.message}`);
   // Izin yang gagal dicatat dianggap tidak ada; pendaftarannya tetap sah.
-  if (izinNama || izinFoto) {
-    const { error: galatIzin } = await ubahIzin(client, data.id as string, { izinNama, izinFoto }, null);
+  if (izinNama) {
+    const { error: galatIzin } = await ubahIzin(client, data.id as string, { izinNama }, null);
     if (galatIzin) console.error('Izin publikasi tidak tercatat:', galatIzin.message);
   }
   return { id: data.id as string, nomor: data.nomorPendaftaran as string };
 }
-
-const HARI_TAUTAN = 60;
 
 /** Tautan pribadi wali: hanya hash-nya yang disimpan, jadi tautan lama tidak bisa ditampilkan ulang. */
 export async function buatTautan(admin: SupabaseClient, santriId: string): Promise<{ token: string; berlakuSampai: string }> {

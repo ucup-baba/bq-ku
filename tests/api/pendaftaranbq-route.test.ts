@@ -41,7 +41,7 @@ import { DuplicateNikError } from '@/lib/db/santri-repo';
 
 const isian = {
   namaLengkap: 'Ahmad Fauzan', nik: '3201010101010001', tempatLahir: 'Bogor', tanggalLahir: `${new Date().getFullYear() - 12}-01-02`, jenisKelamin: 'IKHWAN',
-  statusSosial: 'REGULER', kontakWali: '081234567890', alamat: 'Jl. Melati 5, Ciomas, Bogor', jenjang: 'SMP', kelas: '7', asalSekolahSebelumnya: 'SDN 1', setuju: true,
+  statusSosial: 'REGULER', kontakWali: '081234567890', alamat: 'Jl. Melati 5, Ciomas, Bogor', jenjang: 'SMP', asalSekolahSebelumnya: 'SDN 1', setuju: true,
 };
 const req = (b: unknown) => ({ text: async () => (typeof b === 'string' ? b : JSON.stringify(b)), json: async () => b, headers: new Headers({ 'x-real-ip': '1.2.3.4' }) }) as any;
 
@@ -61,10 +61,10 @@ describe('POST /api/pendaftaranbq', () => {
     expect(db.disimpan[0].tahun).toBe(2027);
     expect(db.disimpan[0]).not.toHaveProperty('statusPendaftaran');
   });
-  it('izin website terpisah, dan tidak dicentang berarti tidak', async () => {
+  it('izin nama terpisah, tidak dicentang berarti tidak, dan izin foto tidak lagi diterima', async () => {
     await POST(req(isian));
-    await POST(req({ ...isian, izinFoto: true }));
-    expect(db.disimpan.map(d => [d.izinNama, d.izinFoto])).toEqual([[false, false], [false, true]]);
+    await POST(req({ ...isian, izinNama: true, izinFoto: true }));
+    expect(db.disimpan.map(d => [d.izinNama, d.izinFoto])).toEqual([[false, undefined], [true, undefined]]);
   });
   it.each([
     ['ditutup', () => { db.buka = false; }, isian, 403],

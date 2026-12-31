@@ -167,12 +167,6 @@ export const PERTANYAAN: Pertanyaan[] = [
     kolom: [{ kunci: 'sanggupSebagian', label: 'Boleh lebih dari satu', jenis: 'banyak', opsi: opsi(['SAKU', 'Uang saku'], ['SERAGAM', 'Seragam'], ['TRANSPORT', 'Transport'], ['BULANAN', 'Uang bulanan'], ['TIDAK_ADA', 'Belum ada']) }],
     gali: 'Jelaskan apa yang ditanggung BQ dan apa yang tidak, supaya tidak ada salah paham.', contoh: 'Seragam dan transport pulang, kira-kira aman?',
   },
-  {
-    id: 'kunjungan', topik: 'ekonomi', oleh: 'ortu', syarat: perluTambahan, tambahan: true, tanya: 'Bersedia dikunjungi di rumah?',
-    petunjuk: 'Bukan syarat. Tujuannya mengenal keluarga.',
-    kolom: [{ kunci: 'kunjungan', label: 'Pilih salah satu', jenis: 'pilih', opsi: opsi(['YA', 'Ya, bersedia'], ['DIBICARAKAN', 'Dibicarakan dulu']) }],
-    gali: 'Bukan syarat. Tujuannya mengenal keluarga, bukan memeriksa.', contoh: 'Enaknya hari apa kalau kami main ke rumah?',
-  },
   // ------------------------------------------------------------------ Tata tertib dan kesiapan mondok
   {
     id: 'inginMondok', topik: 'tatib', oleh: 'anak', tanya: 'Siapa yang paling ingin kamu mondok?', petunjuk: 'Jujur saja, tidak ada jawaban yang salah.',
@@ -221,7 +215,7 @@ export const PERTANYAAN: Pertanyaan[] = [
 export const LANGKAH: Record<Bagian, { id: string; label: string; judul: string; pertanyaan: string[] }[]> = {
   ortu: [
     { id: 'anak', label: 'Tentang anak', judul: 'Tentang anak Anda', pertanyaan: ['riwayatSekolah', 'kesehatan', 'siapOrtu'] },
-    { id: 'ekonomi', label: 'Ekonomi', judul: 'Ekonomi keluarga', pertanyaan: ['penghasilan', 'kisaran', 'tanggungan', 'penanggung', 'biaya', 'bantuan', 'pengasuh', 'pengeluaran', 'sanggupSebagian', 'kunjungan'] },
+    { id: 'ekonomi', label: 'Ekonomi', judul: 'Ekonomi keluarga', pertanyaan: ['penghasilan', 'kisaran', 'tanggungan', 'penanggung', 'biaya', 'bantuan', 'pengasuh', 'pengeluaran', 'sanggupSebagian'] },
     { id: 'tatib', label: 'Tata tertib', judul: 'Tata tertib pondok', pertanyaan: [] },
   ],
   anak: [

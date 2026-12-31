@@ -21,7 +21,7 @@ export const PENILAIAN: SoalNilai[] = [
       { nilai: 'PENUH', label: 'Biaya penuh', ket: `Sanggup ${BIAYA_PENUH}.` },
       { nilai: 'SUBSIDI_SEBAGIAN', label: 'Subsidi sebagian', ket: 'Isi perkiraan yang sanggup dibayar keluarga.' },
       { nilai: 'SUBSIDI_PENUH', label: 'Subsidi penuh', ket: 'Keluarga belum sanggup membayar.' },
-      { nilai: 'DIBAHAS', label: 'Perlu dibahas', ket: 'Jawaban dan berkasnya belum sejalan, atau perlu kunjungan ke rumah.' },
+      { nilai: 'DIBAHAS', label: 'Perlu dibahas', ket: 'Jawaban dan berkasnya belum sejalan.' },
     ],
   },
   {

@@ -31,7 +31,7 @@ function TautanTidakBerlaku() {
     <BingkaiPublik>
       <div className="flex flex-1 flex-col items-start justify-center py-16">
         <h1 className="text-3xl font-extrabold tracking-tight">Tautan ini tidak berlaku</h1>
-        <p className="mt-3 max-w-md text-bq-redup">Tautannya mungkin tidak tersalin utuh atau sudah lewat 60 hari. Minta tautan baru ke panitia dengan menyebutkan nomor pendaftaran.</p>
+        <p className="mt-3 max-w-md text-bq-redup">Tautannya mungkin tidak tersalin utuh atau sudah habis masa berlakunya. Minta tautan baru ke panitia dengan menyebutkan nomor pendaftaran.</p>
         <Link href="/pendaftaranbq" className="mt-6 inline-flex h-11 items-center rounded-2xl border border-bq-garis bg-bq-surface px-5 text-sm font-bold hover:border-bq-biru">Ke halaman pendaftaran</Link>
       </div>
     </BingkaiPublik>

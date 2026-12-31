@@ -74,7 +74,7 @@ export async function isiKartu(nama: string[]): Promise<Kartu | null> {
 export const isiKartuPendaftaran = (p: Pick<PengaturanPendaftaran, 'buka' | 'tahunMasuk'>): Kartu => ({
   foto: null, bidik: { x: 0.5, y: 0.5 }, lukisan: 'santri-datang.svg', latar: LATAR.biru,
   atas: `Tahun ajaran ${tahunAjaran(p.tahunMasuk)}`, judul: ['Pendaftaran', 'santri baru'], ukuran: 116,
-  bawah: `Untuk SMP, SMA, dan SMK.${p.buka ? '\nIsi dari HP, berkas boleh menyusul.' : ''}`,
+  bawah: `Kelas 7 SMP dan 10 SMA/SMK.${p.buka ? '\nIsi dari HP, berkas boleh menyusul.' : ''}`,
 });
 
 async function muatAset() {

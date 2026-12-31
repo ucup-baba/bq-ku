@@ -17,8 +17,9 @@ describe('formulir pendaftaran kertas', () => {
   it('memuat semua isian, pilihan, berkas, dan pernyataan formulir online', () => {
     const t = baca(<KertasPendaftaran tahun="2027/2028" kontakWa={null} kembali={kosong} />);
     for (const label of ['Nama lengkap calon santri', 'Nama panggilan', 'Jenis kelamin', 'NIK', 'NISN', 'Tempat lahir', 'Tanggal lahir', 'Nama ayah', 'Nama ibu',
-      'Nomor WhatsApp wali', 'Pekerjaan orang tua', 'Nomor kartu keluarga', 'Alamat rumah', 'Jenjang', 'kelas', 'Sekolah asal', 'Sekolah tujuan', 'Hafalan',
-      ...KEADAAN.map(k => k.label), ...BERKAS_DAFTAR.map(b => b.label), ...IZIN.map(i => i[1]), PERNYATAAN]) expect(t).toContain(label);
+      'Nomor WhatsApp wali', 'Pekerjaan orang tua', 'Nomor kartu keluarga', 'Alamat rumah', 'Jenjang', 'SMP (kelas 7)', 'SMK (kelas 10)', 'Sekolah asal', 'Hafalan',
+      ...KEADAAN.map(k => k.label), ...BERKAS_DAFTAR.map(b => b.label), IZIN, PERNYATAAN]) expect(t).toContain(label);
+    for (const x of ['Sekolah tujuan', 'Masuk ke kelas', 'Foto anak saya']) expect(t).not.toContain(x);
     expect(t).toContain('Nomor pendaftaran');
   });
 

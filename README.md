@@ -20,7 +20,7 @@ Next.js 16 + Supabase (Auth, Postgres, Storage). Node 22.
 - Isi tanggal dan tempat daftar ulang di **Pengaturan** sebelum pengumuman. Keduanya masuk ke pesan WhatsApp calon yang diterima dan tautan walinya; lembar tanda tangannya dicetak dari halaman calon.
 - `/sop-pendaftaran-bq` menampilkan SOP pendaftaran untuk pengurus dan petugas, tanpa perlu masuk (`/usulan-pendaftaran-bq` diarahkan ke sini). Slide **Panduan** bisa dicetak jadi satu halaman untuk petugas dan satu untuk pengurus; ganti nama tombolnya di sana kalau tombol di aplikasi berubah. Isinya di `assets/sop/pendaftaran.html`, gambar pratinjau tautannya di `public/sop-pendaftaran-bq.jpg`. Biaya penuhnya juga ada di `lib/wawancara/biaya.ts`.
 - Pendaftar disimpan di tabel `santri` bertanda `statusPendaftaran = 'CALON'` dan baru masuk Direktori setelah diterima. Santri yang ditambahkan panitia langsung bertanda `DITERIMA`.
-- Wali mendapat tautan tanda bukti (60 hari) untuk melihat status dan menyusulkan berkas.
+- Wali mendapat tautan tanda bukti (180 hari) untuk melihat status dan menyusulkan berkas.
 - Uji aturan aksesnya: jalankan `supabase/tests/pendaftaran.sql` di SQL Editor; semua perubahannya dibatalkan otomatis.
 
 ## Test

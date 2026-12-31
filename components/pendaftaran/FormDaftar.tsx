@@ -6,7 +6,7 @@ import { PesanGalat } from '@/components/ui/PesanGalat';
 import { TombolUtama } from '@/components/ui/Tombol';
 import { bacaDraf, hapusDraf, simpanDraf } from '@/lib/draf';
 import { labelBerkasDaftar, BERKAS_DAFTAR, type KategoriDaftar } from '@/lib/pendaftaran/berkas';
-import { IZIN, JENJANG, KEADAAN, KELAMIN, kelasUntuk, KET_IZIN, PERNYATAAN, TANYA_IZIN } from '@/lib/pendaftaran/pilihan';
+import { IZIN, JENJANG, KEADAAN, KELAMIN, kelasMasuk, KET_IZIN, KET_JENJANG, PERNYATAAN, TANYA_IZIN } from '@/lib/pendaftaran/pilihan';
 import { simpanBukti } from '@/lib/pendaftaran/bukti-tersimpan';
 import { unggahBerkas } from '@/lib/pendaftaran/unggah';
 import { tahunAjaran } from '@/lib/pendaftaran/status';
@@ -20,7 +20,7 @@ import { PilihBerkas, type BerkasTerpilih } from './PilihBerkas';
 const KOSONG = {
   namaLengkap: '', namaPanggilan: '', jenisKelamin: '', nik: '', nisn: '', tempatLahir: '', tanggalLahir: '',
   statusSosial: '', namaAyah: '', namaIbu: '', pekerjaanOrtu: '', noKk: '', kontakWali: '', alamat: '',
-  jenjang: '', kelas: '', asalSekolahSebelumnya: '', sekolahSekarang: '', riwayatTahfidz: '',
+  jenjang: '', asalSekolahSebelumnya: '', riwayatTahfidz: '',
 };
 type Data = typeof KOSONG;
 type Nama = keyof Data;
@@ -33,11 +33,12 @@ const rapikanData = (d: Data): Data => ({
 const RINGKAS: { langkah: IdLangkahDaftar; judul: string; baris: [string, Nama][] }[] = [
   { langkah: 1, judul: 'Calon santri', baris: [['Nama lengkap', 'namaLengkap'], ['Nama panggilan', 'namaPanggilan'], ['Jenis kelamin', 'jenisKelamin'], ['NIK', 'nik'], ['NISN', 'nisn'], ['Tempat lahir', 'tempatLahir'], ['Tanggal lahir', 'tanggalLahir']] },
   { langkah: 2, judul: 'Keluarga', baris: [['Keadaan orang tua', 'statusSosial'], ['Nama ayah', 'namaAyah'], ['Nama ibu', 'namaIbu'], ['Pekerjaan', 'pekerjaanOrtu'], ['Nomor KK', 'noKk'], ['WhatsApp wali', 'kontakWali'], ['Alamat', 'alamat']] },
-  { langkah: 3, judul: 'Sekolah', baris: [['Jenjang', 'jenjang'], ['Kelas', 'kelas'], ['Sekolah asal', 'asalSekolahSebelumnya'], ['Sekolah tujuan', 'sekolahSekarang'], ['Hafalan', 'riwayatTahfidz']] },
+  { langkah: 3, judul: 'Sekolah', baris: [['Jenjang', 'jenjang'], ['Sekolah asal', 'asalSekolahSebelumnya'], ['Hafalan', 'riwayatTahfidz']] },
 ];
 const tampilkan = (n: Nama, v: string): string => {
   if (n === 'jenisKelamin') return KELAMIN.find(o => o.nilai === v)?.label ?? v;
   if (n === 'statusSosial') return KEADAAN.find(o => o.nilai === v)?.label ?? v;
+  if (n === 'jenjang') return `${v} kelas ${kelasMasuk(v)}`;
   if (n === 'nik' || n === 'noKk') return formatNikDisplay(v);
   if (n === 'tanggalLahir') return formatDateIndonesian(v);
   return v;
@@ -80,7 +81,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
   const [data, setData] = useState<Data>(KOSONG);
   const [berkas, setBerkas] = useState<BerkasTerpilih>({});
   const [setuju, setSetuju] = useState(false);
-  const [izin, setIzin] = useState({ izinNama: false, izinFoto: false });
+  const [izinNama, setIzinNama] = useState(false);
   const [situsWeb, setSitusWeb] = useState('');
   const [aktif, setAktif] = useState<IdLangkahDaftar>(1);
   const [tertinggi, setTertinggi] = useState(1);
@@ -128,7 +129,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
   };
 
   const ubah = (n: Nama) => (v: string) => {
-    setData(d => ({ ...d, [n]: v, ...(n === 'jenjang' && v !== d.jenjang ? { kelas: '' } : {}) }));
+    setData(d => ({ ...d, [n]: v }));
     setGalat(({ [n]: _dibuang, ...sisa }) => sisa);
   };
   const rapikan = () => setData(rapikanData);
@@ -140,7 +141,7 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
     setKirim({ teks: 'Menyimpan data…', persen: 5 });
     let hasil: { nomor: string; token: string };
     try {
-      const res = await fetch('/api/pendaftaranbq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, ...izin, setuju, situsWeb }) });
+      const res = await fetch('/api/pendaftaranbq', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...data, izinNama, setuju, situsWeb }) });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         setKirim(null);
@@ -230,11 +231,9 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
           )}
           {aktif === 3 && (
             <div className="grid gap-5 sm:grid-cols-2">
-              <Pilihan {...p('jenjang')} label="Jenjang yang akan ditempuh" opsi={JENJANG} kolom="grid-cols-3" className="sm:col-span-2" />
-              {data.jenjang && <Pilihan {...p('kelas')} label="Masuk ke kelas" opsi={kelasUntuk(data.jenjang)} kolom="grid-cols-3" className="sm:col-span-2" />}
+              <Pilihan {...p('jenjang')} label="Jenjang yang akan ditempuh" petunjuk={KET_JENJANG} opsi={JENJANG} kolom="grid-cols-3" className="sm:col-span-2" />
               <Isian {...p('asalSekolahSebelumnya')} label="Sekolah asal" petunjuk="Sekolah terakhir atau yang sekarang" autoComplete="off" />
-              <Isian {...p('sekolahSekarang')} label="Sekolah tujuan" opsional petunjuk="Bila sudah tahu" autoComplete="off" />
-              <Isian {...p('riwayatTahfidz')} label="Hafalan Al-Qur'an" opsional petunjuk="Contoh: juz 30 dan surah Al-Mulk" className="sm:col-span-2" autoComplete="off" />
+              <Isian {...p('riwayatTahfidz')} label="Hafalan Al-Qur'an" opsional petunjuk="Contoh: juz 30 dan surah Al-Mulk" autoComplete="off" />
             </div>
           )}
           {aktif === 4 && <PilihBerkas berkas={berkas} onUbah={setBerkas} />}
@@ -265,12 +264,10 @@ export function FormDaftar({ tahunMasuk }: { tahunMasuk: number }) {
               <fieldset aria-describedby="ket-izin">
                 <legend className="font-extrabold">{TANYA_IZIN}</legend>
                 <p id="ket-izin" className="mt-1 text-sm text-bq-redup">{KET_IZIN}</p>
-                {IZIN.map(([k, teks]) => (
-                  <label key={k} className="flex min-h-11 cursor-pointer items-center gap-3 pt-2">
-                    <input type="checkbox" name={k} checked={izin[k]} onChange={e => setIzin(i => ({ ...i, [k]: e.target.checked }))} className="h-5 w-5 shrink-0 accent-bq-tombol" />
-                    <span>{teks}</span>
-                  </label>
-                ))}
+                <label className="flex min-h-11 cursor-pointer items-center gap-3 pt-2">
+                  <input type="checkbox" name="izinNama" checked={izinNama} onChange={e => setIzinNama(e.target.checked)} className="h-5 w-5 shrink-0 accent-bq-tombol" />
+                  <span>{IZIN}</span>
+                </label>
               </fieldset>
               <div>
                 <label className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 ${galat.setuju ? 'border-rose-400' : 'border-bq-garis'}`}>
