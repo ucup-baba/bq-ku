@@ -7,7 +7,7 @@ export function SantriTerbaru({ santri, className }: { santri: SantriBaris[]; cl
     <section aria-labelledby="judul-santri-terbaru" className={twMerge('space-y-2', className)}>
       <h2 id="judul-santri-terbaru" className="px-1 text-sm font-extrabold text-bq-tinta">Santri terbaru</h2>
       {santri.length === 0 ? (
-        <p className="px-1 text-sm text-bq-redup">Belum ada santri. Tambahkan lewat tombol Santri baru.</p>
+        <p className="px-1 text-sm text-bq-redup">Belum ada santri. Tambahkan lewat tombol Tambah santri.</p>
       ) : (
         <ul data-audit-daftar className="grid grid-cols-1 gap-2 md:grid-cols-2 xl:grid-cols-3">
           {santri.slice(0, 5).map((s, i) => (

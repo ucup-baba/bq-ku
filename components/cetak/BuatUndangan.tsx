@@ -14,7 +14,8 @@ import { SuratUndangan } from './SuratUndangan';
 const KUNCI = 'undangan_wali';
 type Tujuan = 'semua' | 'nama';
 type Simpanan = { undangan: Undangan; terkirim: string[]; tujuan?: Tujuan; pakaiTtd?: boolean };
-const SEMUA: SaringPenerima = { q: '', gender: 'SEMUA', jenjang: 'SEMUA' };
+// Santri baru belum mondok, jadi walinya tidak ikut terundang kecuali dipilih.
+const SEMUA: SaringPenerima = { q: '', gender: 'SEMUA', jenjang: 'SEMUA', masuk: 'MONDOK' };
 
 type Isian = { n: keyof Undangan; label: string; ket?: string; tipe?: 'date' | 'time' | 'panjang'; maks?: number; contoh?: string; separuh?: boolean };
 const ACARA: Isian[] = [
@@ -102,6 +103,9 @@ export function BuatUndangan({ penerima, hariIni, pengesah }: { penerima: Peneri
               <a href={`https://wa.me/?text=${encodeURIComponent(pesanUndangan(u, null))}`} target="_blank" rel="noopener noreferrer" className={`${kelasTombolLembut} w-full`}><WhatsappLogo size={18} weight="fill" className="text-bq-hijau" aria-hidden="true" /> Kirim ke grup WhatsApp</a>
             )}
             {!umum && (<>
+            {penerima.some(p => p.baru) && (
+              <ChipPilihan label="Sudah mondok atau santri baru" nilai={saring.masuk} onPilih={masuk => setSaring(s => ({ ...s, masuk }))} opsi={[{ value: 'MONDOK', label: 'Sudah mondok' }, { value: 'BARU', label: 'Santri baru' }, { value: 'SEMUA', label: 'Semua' }]} />
+            )}
             <ChipPilihan label="Putra atau putri" nilai={saring.gender} onPilih={gender => setSaring(s => ({ ...s, gender }))} opsi={[{ value: 'SEMUA', label: 'Semua' }, { value: 'IKHWAN', label: 'Putra' }, { value: 'AKHWAT', label: 'Putri' }]} />
             <ChipPilihan label="Jenjang" nilai={saring.jenjang} onPilih={jenjang => setSaring(s => ({ ...s, jenjang }))} opsi={[{ value: 'SEMUA', label: 'Semua jenjang' }, { value: 'SMP', label: 'SMP' }, { value: 'SMA', label: 'SMA' }, { value: 'SMK', label: 'SMK' }]} />
             <input type="search" aria-label="Cari nama santri" placeholder="Cari nama santri" value={saring.q} onChange={e => setSaring(s => ({ ...s, q: e.target.value }))} className={kelasInput} />
@@ -114,7 +118,7 @@ export function BuatUndangan({ penerima, hariIni, pengesah }: { penerima: Peneri
                   <li key={p.id} className="flex items-center gap-2 py-1 pl-4 pr-2">
                     <label className="flex min-h-12 min-w-0 flex-1 cursor-pointer items-center gap-3">
                       <input type="checkbox" checked={ikut} className="h-5 w-5 shrink-0 accent-bq-tombol" onChange={() => setLewati(l => (ikut ? [...l, p.id] : l.filter(x => x !== p.id)))} />
-                      <span className="min-w-0"><span className="block truncate text-sm font-bold">{p.nama}</span><span className="block text-xs text-bq-redup">{p.jenjang} kelas {p.kelas}</span></span>
+                      <span className="min-w-0"><span className="block truncate text-sm font-bold">{p.nama}</span><span className="block text-xs text-bq-redup">{p.jenjang} kelas {p.kelas}{p.baru && <strong className="text-violet-800 dark:text-violet-200">, santri baru {p.baru}</strong>}</span></span>
                     </label>
                     {!p.wa ? <span className="shrink-0 px-2 text-xs text-bq-redup">Tanpa nomor</span> : (
                       <>

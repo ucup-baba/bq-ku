@@ -95,7 +95,7 @@ export function susunMenu(roles: UserRole[]): KelompokMenu[] {
 /** Tindakan membuat data baru yang boleh dilakukan peran ini. */
 export function aksiCepat(roles: UserRole[]): AksiCepat[] {
   const out: AksiCepat[] = [];
-  if (canEditSantri(roles)) out.push({ href: '/tambah', label: 'Santri baru', sub: 'Isi data dan pindai berkas', ikon: 'direktori', ruang: 'santri' });
+  if (canEditSantri(roles)) out.push({ href: '/tambah', label: 'Tambah santri', sub: 'Isi data dan pindai berkas', ikon: 'direktori', ruang: 'santri' });
   if (canManageDonatur(roles)) out.push({ href: '/donatur/surat/baru', label: 'Surat donatur', sub: 'Catat donasi dan buat ucapan terima kasih', ikon: 'surat', ruang: 'donatur' });
   if (canManageSitus(roles)) out.push({ href: '/situs/kabar/baru', label: 'Kabar baru', sub: 'Tulis cerita atau kegiatan untuk website', ikon: 'kabar', ruang: 'situs' });
   return out;

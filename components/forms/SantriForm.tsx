@@ -86,7 +86,7 @@ export function SantriForm({ initialData, isEditing = false, onSuccess }: Santri
     return (
       <div className="mx-auto max-w-5xl space-y-5">
         <KepalaHalaman
-          judul={isEditing ? 'Edit data santri' : 'Santri baru'}
+          judul={isEditing ? 'Edit data santri' : 'Tambah santri'}
           sub="Lengkapi data santri, lalu simpan."
           kembali={{ href: kembaliKe, label: isEditing ? 'Kembali ke profil santri' : 'Kembali ke data santri' }}
         />
@@ -112,7 +112,7 @@ export function SantriForm({ initialData, isEditing = false, onSuccess }: Santri
   return (
     <div className="space-y-4 pb-28 md:pb-0">
       <KepalaHalaman
-        judul={isEditing ? 'Edit data santri' : 'Santri baru'}
+        judul={isEditing ? 'Edit data santri' : 'Tambah santri'}
         sub={`Langkah ${aktif} dari 4 · ${info.judul}`}
         subTampilDiHp
         kembali={{ href: kembaliKe, label: isEditing ? 'Kembali ke profil santri' : 'Kembali ke data santri' }}

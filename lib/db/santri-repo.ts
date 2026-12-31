@@ -2,6 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { signPaths } from '@/lib/storage/signed';
 import { storagePathFromUrl, isPathSuratDonatur } from '@/lib/storage/paths';
 import { escapeOrFilterValue } from '@/lib/db/filters';
+import { tahunSantriBaru } from '@/lib/santri/baru';
 import { nomorWali } from '@/lib/santri/pengingat';
 import type { Penerima } from '@/lib/surat/undangan';
 import { sudahSantri, type StatusPendaftaran } from '@/lib/pendaftaran/status';
@@ -174,7 +175,7 @@ export async function listPenerimaSurat(client: SupabaseClient): Promise<Penerim
   const { data, error } = await client.from('santri').select('*').neq('jenjang', 'ALUMNI').order('namaLengkap');
   if (error) throw new Error(`Gagal mengambil daftar penerima: ${error.message}`);
   return ((data || []) as Santri[]).filter(sudahSantri)
-    .map(s => ({ id: s.id, nama: s.namaLengkap, gender: s.jenisKelamin, jenjang: s.jenjang, kelas: s.kelas, wa: nomorWali(s.kontakWali) }));
+    .map(s => ({ id: s.id, nama: s.namaLengkap, gender: s.jenisKelamin, jenjang: s.jenjang, kelas: s.kelas, wa: nomorWali(s.kontakWali), baru: tahunSantriBaru(s) }));
 }
 
 export async function updateSantri(client: SupabaseClient, id: string, patch: Partial<SantriInput>): Promise<Santri> {

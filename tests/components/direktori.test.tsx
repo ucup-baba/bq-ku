@@ -15,7 +15,7 @@ const santri = [
 
 describe('SantriDirectory', () => {
   const h = renderToStaticMarkup(<SantriDirectory initialSantriList={santri} />);
-  it('tombol Santri baru hanya untuk yang boleh menambah', () => {
+  it('tombol Tambah santri hanya untuk yang boleh menambah', () => {
     expect(h).not.toContain('href="/tambah"');
     expect(renderToStaticMarkup(<SantriDirectory initialSantriList={santri} bolehTambah />)).toContain('href="/tambah"');
   });
